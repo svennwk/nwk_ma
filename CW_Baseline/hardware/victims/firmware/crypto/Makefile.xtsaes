@@ -1,0 +1,6 @@
+########
+CRYPTO_LIB = XTS-AES
+SRC += aes-independant.c xts.c aescrypt.c aeskey.c aestab.c
+CDEFS += -DXTSAES
+VPATH += :$(FIRMWAREPATH)/crypto/$(CRYPTO_LIB)
+EXTRAINCDIRS += $(FIRMWAREPATH)/crypto/$(CRYPTO_LIB)

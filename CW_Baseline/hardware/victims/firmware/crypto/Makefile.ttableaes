@@ -1,0 +1,6 @@
+########
+CRYPTO_LIB = TTABLE-AES
+SRC += opensslAes.c aes-independant.c aes_local.h opensslAes.h
+CDEFS += -DTTABLEAES
+VPATH += :$(FIRMWAREPATH)/crypto/$(CRYPTO_LIB)
+EXTRAINCDIRS += $(FIRMWAREPATH)/crypto/$(CRYPTO_LIB)

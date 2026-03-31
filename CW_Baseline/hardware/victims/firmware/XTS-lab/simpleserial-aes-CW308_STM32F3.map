@@ -1,0 +1,1321 @@
+Archive member included to satisfy reference by file (symbol)
+
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-calloc.o)
+                              objdir-CW308_STM32F3/aes-independant.o (calloc)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-errno.o)
+                              objdir-CW308_STM32F3/stm32f3_sysmem.o (__errno)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-exit.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o (exit)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-impure.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-exit.o) (_global_impure_ptr)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-init.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o (__libc_init_array)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memcpy-stub.o)
+                              objdir-CW308_STM32F3/aes-independant.o (memcpy)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memset.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o (memset)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-callocr.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-calloc.o) (_calloc_r)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-callocr.o) (_malloc_r)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sbrkr.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o) (_sbrk_r)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o)
+                              objdir-CW308_STM32F3/aes-independant.o (snprintf)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sprintf.o)
+                              objdir-CW308_STM32F3/aes-independant.o (sprintf)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-strcpy.o)
+                              objdir-CW308_STM32F3/aes-independant.o (strcpy)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-strlen.o)
+                              objdir-CW308_STM32F3/aes-independant.o (strlen)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-mlock.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o) (__malloc_lock)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o) (_svfprintf_r)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-vfprintf_i.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o) (_printf_i)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-reent.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sbrkr.o) (errno)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-mlock.o) (__retarget_lock_acquire_recursive)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memchr.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o) (memchr)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memmove.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o) (memmove)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-freer.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o) (_free_r)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-reallocr.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o) (_realloc_r)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-msizer.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-reallocr.o) (_malloc_usable_size_r)
+/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libnosys.a(_exit.o)
+                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-exit.o) (_exit)
+
+Discarded input sections
+
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crti.o
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crti.o
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crti.o
+ .data          0x0000000000000000        0x4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+ .rodata        0x0000000000000000       0x24 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+ .text          0x0000000000000000       0x7c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+ .ARM.extab     0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+ .ARM.exidx     0x0000000000000000       0x10 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+ .ARM.attributes
+                0x0000000000000000       0x1c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+ .text          0x0000000000000000        0x0 objdir-CW308_STM32F3/simpleserial-aes.o
+ .data          0x0000000000000000        0x2 objdir-CW308_STM32F3/simpleserial-aes.o
+ .bss           0x0000000000000000        0x0 objdir-CW308_STM32F3/simpleserial-aes.o
+ .text.get_pt   0x0000000000000000       0x2a objdir-CW308_STM32F3/simpleserial-aes.o
+ .text.reset    0x0000000000000000        0x4 objdir-CW308_STM32F3/simpleserial-aes.o
+ .text.enc_multi_getpt
+                0x0000000000000000       0x3c objdir-CW308_STM32F3/simpleserial-aes.o
+ .text.enc_multi_setnum
+                0x0000000000000000       0x10 objdir-CW308_STM32F3/simpleserial-aes.o
+ .text          0x0000000000000000        0x0 objdir-CW308_STM32F3/simpleserial.o
+ .data          0x0000000000000000        0x0 objdir-CW308_STM32F3/simpleserial.o
+ .text.ss_crc   0x0000000000000000       0x2a objdir-CW308_STM32F3/simpleserial.o
+ .text          0x0000000000000000        0x0 objdir-CW308_STM32F3/stm32f3_hal.o
+ .data          0x0000000000000000        0x0 objdir-CW308_STM32F3/stm32f3_hal.o
+ .text.change_err_led
+                0x0000000000000000       0x18 objdir-CW308_STM32F3/stm32f3_hal.o
+ .text.change_ok_led
+                0x0000000000000000       0x18 objdir-CW308_STM32F3/stm32f3_hal.o
+ .text          0x0000000000000000        0x0 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .data          0x0000000000000000        0x4 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .text.HAL_NVIC_SetPriority
+                0x0000000000000000       0x64 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .text.HAL_InitTick
+                0x0000000000000000        0xc objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .text.HAL_IncTick
+                0x0000000000000000        0x2 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .text.HAL_RCC_GetSysClockFreq
+                0x0000000000000000        0x6 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .text.HAL_RCC_GetPCLK1Freq
+                0x0000000000000000        0x6 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .text.HAL_RCC_GetPCLK2Freq
+                0x0000000000000000        0x6 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .text          0x0000000000000000        0x0 objdir-CW308_STM32F3/stm32f3_sysmem.o
+ .data          0x0000000000000000        0x0 objdir-CW308_STM32F3/stm32f3_sysmem.o
+ .text          0x0000000000000000        0x0 objdir-CW308_STM32F3/aes-independant.o
+ .text.send_internal_key
+                0x0000000000000000       0x4c objdir-CW308_STM32F3/aes-independant.o
+ .text          0x0000000000000000        0x0 objdir-CW308_STM32F3/xts.o
+ .data          0x0000000000000000        0x0 objdir-CW308_STM32F3/xts.o
+ .bss           0x0000000000000000        0x0 objdir-CW308_STM32F3/xts.o
+ .text.xor_block
+                0x0000000000000000       0x84 objdir-CW308_STM32F3/xts.o
+ .text.xor_block_aligned
+                0x0000000000000000       0x24 objdir-CW308_STM32F3/xts.o
+ .text.xts_encrypt_sector
+                0x0000000000000000       0xc4 objdir-CW308_STM32F3/xts.o
+ .text.xts_decrypt_sector
+                0x0000000000000000       0xe8 objdir-CW308_STM32F3/xts.o
+ .text          0x0000000000000000        0x0 objdir-CW308_STM32F3/aescrypt.o
+ .data          0x0000000000000000        0x0 objdir-CW308_STM32F3/aescrypt.o
+ .bss           0x0000000000000000        0x0 objdir-CW308_STM32F3/aescrypt.o
+ .text.aes_decrypt
+                0x0000000000000000      0xde0 objdir-CW308_STM32F3/aescrypt.o
+ .text          0x0000000000000000        0x0 objdir-CW308_STM32F3/aeskey.o
+ .data          0x0000000000000000        0x0 objdir-CW308_STM32F3/aeskey.o
+ .bss           0x0000000000000000        0x0 objdir-CW308_STM32F3/aeskey.o
+ .text          0x0000000000000000        0x0 objdir-CW308_STM32F3/aestab.o
+ .data          0x0000000000000000        0x0 objdir-CW308_STM32F3/aestab.o
+ .bss           0x0000000000000000        0x0 objdir-CW308_STM32F3/aestab.o
+ .text.aes_init
+                0x0000000000000000        0x4 objdir-CW308_STM32F3/aestab.o
+ .text          0x0000000000000000       0x14 objdir-CW308_STM32F3/stm32f3_startup.o
+ .data          0x0000000000000000        0x0 objdir-CW308_STM32F3/stm32f3_startup.o
+ .bss           0x0000000000000000        0x0 objdir-CW308_STM32F3/stm32f3_startup.o
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-calloc.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-calloc.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-calloc.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-errno.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-errno.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-errno.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-exit.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-exit.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-exit.o)
+ .text.exit     0x0000000000000000       0x28 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-exit.o)
+ .debug_frame   0x0000000000000000       0x28 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-exit.o)
+ .ARM.attributes
+                0x0000000000000000       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-exit.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-impure.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-impure.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-impure.o)
+ .rodata._global_impure_ptr
+                0x0000000000000000        0x4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-impure.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-init.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-init.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-init.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memcpy-stub.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memcpy-stub.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memcpy-stub.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memset.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memset.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memset.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-callocr.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-callocr.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-callocr.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sbrkr.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sbrkr.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sbrkr.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o)
+ .text._snprintf_r
+                0x0000000000000000       0x5e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sprintf.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sprintf.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sprintf.o)
+ .text._sprintf_r
+                0x0000000000000000       0x38 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sprintf.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-strcpy.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-strcpy.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-strcpy.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-strlen.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-strlen.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-mlock.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-mlock.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-mlock.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+ .text.__ssprint_r
+                0x0000000000000000       0xf6 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-vfprintf_i.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-vfprintf_i.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-vfprintf_i.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-reent.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-reent.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-reent.o)
+ .text.cleanup_glue
+                0x0000000000000000       0x1a /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-reent.o)
+ .text._reclaim_reent
+                0x0000000000000000       0xb8 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-reent.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .text.__retarget_lock_init
+                0x0000000000000000        0x2 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .text.__retarget_lock_init_recursive
+                0x0000000000000000        0x2 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .text.__retarget_lock_close
+                0x0000000000000000        0x2 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .text.__retarget_lock_close_recursive
+                0x0000000000000000        0x2 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .text.__retarget_lock_acquire
+                0x0000000000000000        0x2 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .text.__retarget_lock_try_acquire
+                0x0000000000000000        0x4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .text.__retarget_lock_try_acquire_recursive
+                0x0000000000000000        0x4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .text.__retarget_lock_release
+                0x0000000000000000        0x2 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .bss.__lock___arc4random_mutex
+                0x0000000000000000        0x1 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .bss.__lock___at_quick_exit_mutex
+                0x0000000000000000        0x1 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .bss.__lock___atexit_recursive_mutex
+                0x0000000000000000        0x1 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .bss.__lock___dd_hash_mutex
+                0x0000000000000000        0x1 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .bss.__lock___env_recursive_mutex
+                0x0000000000000000        0x1 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .bss.__lock___sfp_recursive_mutex
+                0x0000000000000000        0x1 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .bss.__lock___sinit_recursive_mutex
+                0x0000000000000000        0x1 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .bss.__lock___tz_mutex
+                0x0000000000000000        0x1 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memchr.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memchr.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memmove.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memmove.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memmove.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-freer.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-freer.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-freer.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-reallocr.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-reallocr.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-reallocr.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-msizer.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-msizer.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-msizer.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libnosys.a(_exit.o)
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libnosys.a(_exit.o)
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libnosys.a(_exit.o)
+ .text._exit    0x0000000000000000        0x4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libnosys.a(_exit.o)
+ .debug_frame   0x0000000000000000       0x20 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libnosys.a(_exit.o)
+ .ARM.attributes
+                0x0000000000000000       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libnosys.a(_exit.o)
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtend.o
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtend.o
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtend.o
+ .rodata        0x0000000000000000       0x24 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtend.o
+ .eh_frame      0x0000000000000000        0x4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtend.o
+ .ARM.attributes
+                0x0000000000000000       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtend.o
+ .text          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtn.o
+ .data          0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtn.o
+ .bss           0x0000000000000000        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtn.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+RAM              0x0000000020000000 0x000000000000a000 xrw
+ROM              0x0000000008000000 0x0000000000040000 xr
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crti.o
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+LOAD objdir-CW308_STM32F3/simpleserial-aes.o
+LOAD objdir-CW308_STM32F3/simpleserial.o
+LOAD objdir-CW308_STM32F3/stm32f3_hal.o
+LOAD objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+LOAD objdir-CW308_STM32F3/stm32f3_sysmem.o
+LOAD objdir-CW308_STM32F3/aes-independant.o
+LOAD objdir-CW308_STM32F3/xts.o
+LOAD objdir-CW308_STM32F3/aescrypt.o
+LOAD objdir-CW308_STM32F3/aeskey.o
+LOAD objdir-CW308_STM32F3/aestab.o
+LOAD objdir-CW308_STM32F3/stm32f3_startup.o
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libm.a
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libm.a
+START GROUP
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/libgcc.a
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libc_nano.a
+END GROUP
+START GROUP
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/libgcc.a
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libc_nano.a
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libnosys.a
+END GROUP
+START GROUP
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/libgcc.a
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libc_nano.a
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libnosys.a
+END GROUP
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtend.o
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtn.o
+                0x000000002000a000                _estack = 0x2000a000
+                0x0000000000000000                _Min_Heap_Size = 0x0
+                0x0000000000000400                _Min_Stack_Size = 0x400
+
+.isr_vector     0x0000000008000000      0x188
+                0x0000000008000000                . = ALIGN (0x4)
+ *(.isr_vector)
+ .isr_vector    0x0000000008000000      0x188 objdir-CW308_STM32F3/stm32f3_startup.o
+                0x0000000008000000                g_pfnVectors
+                0x0000000008000188                . = ALIGN (0x4)
+
+.text           0x0000000008000190     0x51e8
+                0x0000000008000190                . = ALIGN (0x4)
+ *(.text)
+ .text          0x0000000008000190       0x40 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+ .text          0x00000000080001d0       0x10 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-strlen.o)
+                0x00000000080001d0                strlen
+ .text          0x00000000080001e0       0xa0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memchr.o)
+                0x00000000080001e0                memchr
+ *(.text*)
+ .text.set_enc_key
+                0x0000000008000280        0xa objdir-CW308_STM32F3/simpleserial-aes.o
+                0x0000000008000280                set_enc_key
+ .text.set_twk_key
+                0x000000000800028a        0xa objdir-CW308_STM32F3/simpleserial-aes.o
+                0x000000000800028a                set_twk_key
+ .text.set_ptx  0x0000000008000294        0xa objdir-CW308_STM32F3/simpleserial-aes.o
+                0x0000000008000294                set_ptx
+ .text.set_sec_addr
+                0x000000000800029e       0x12 objdir-CW308_STM32F3/simpleserial-aes.o
+                0x000000000800029e                set_sec_addr
+ .text.set_sec_len
+                0x00000000080002b0        0xe objdir-CW308_STM32F3/simpleserial-aes.o
+                0x00000000080002b0                set_sec_len
+ *fill*         0x00000000080002be        0x2 
+ .text.init_sec_enc
+                0x00000000080002c0       0x20 objdir-CW308_STM32F3/simpleserial-aes.o
+                0x00000000080002c0                init_sec_enc
+ .text.enc_round
+                0x00000000080002e0       0x20 objdir-CW308_STM32F3/simpleserial-aes.o
+                0x00000000080002e0                enc_round
+ .text.enc_round_gfless
+                0x0000000008000300       0x24 objdir-CW308_STM32F3/simpleserial-aes.o
+                0x0000000008000300                enc_round_gfless
+ .text.do_gf    0x0000000008000324       0x20 objdir-CW308_STM32F3/simpleserial-aes.o
+                0x0000000008000324                do_gf
+ .text.inject_tweak
+                0x0000000008000344       0x18 objdir-CW308_STM32F3/simpleserial-aes.o
+                0x0000000008000344                inject_tweak
+ .text.startup.main
+                0x000000000800035c       0xa8 objdir-CW308_STM32F3/simpleserial-aes.o
+                0x000000000800035c                main
+ .text.check_version
+                0x0000000008000404        0x4 objdir-CW308_STM32F3/simpleserial.o
+                0x0000000008000404                check_version
+ .text.hex_decode
+                0x0000000008000408       0x78 objdir-CW308_STM32F3/simpleserial.o
+                0x0000000008000408                hex_decode
+ .text.simpleserial_addcmd_flags
+                0x0000000008000480       0x2c objdir-CW308_STM32F3/simpleserial.o
+                0x0000000008000480                simpleserial_addcmd_flags
+ .text.simpleserial_addcmd
+                0x00000000080004ac        0x6 objdir-CW308_STM32F3/simpleserial.o
+                0x00000000080004ac                simpleserial_addcmd
+ *fill*         0x00000000080004b2        0x2 
+ .text.simpleserial_init
+                0x00000000080004b4       0x2c objdir-CW308_STM32F3/simpleserial.o
+                0x00000000080004b4                simpleserial_init
+ .text.simpleserial_put
+                0x00000000080004e0       0x40 objdir-CW308_STM32F3/simpleserial.o
+                0x00000000080004e0                simpleserial_put
+ .text.ss_num_commands
+                0x0000000008000520       0x24 objdir-CW308_STM32F3/simpleserial.o
+                0x0000000008000520                ss_num_commands
+ .text.ss_get_commands
+                0x0000000008000544       0x50 objdir-CW308_STM32F3/simpleserial.o
+                0x0000000008000544                ss_get_commands
+ .text.simpleserial_get
+                0x0000000008000594       0xc8 objdir-CW308_STM32F3/simpleserial.o
+                0x0000000008000594                simpleserial_get
+ .text.platform_init
+                0x000000000800065c       0x80 objdir-CW308_STM32F3/stm32f3_hal.o
+                0x000000000800065c                platform_init
+ .text.init_uart
+                0x00000000080006dc       0x7c objdir-CW308_STM32F3/stm32f3_hal.o
+                0x00000000080006dc                init_uart
+ .text.trigger_setup
+                0x0000000008000758       0x48 objdir-CW308_STM32F3/stm32f3_hal.o
+                0x0000000008000758                trigger_setup
+ .text.trigger_high
+                0x00000000080007a0        0xe objdir-CW308_STM32F3/stm32f3_hal.o
+                0x00000000080007a0                trigger_high
+ .text.trigger_low
+                0x00000000080007ae        0xe objdir-CW308_STM32F3/stm32f3_hal.o
+                0x00000000080007ae                trigger_low
+ .text.getch    0x00000000080007bc       0x34 objdir-CW308_STM32F3/stm32f3_hal.o
+                0x00000000080007bc                getch
+ .text.putch    0x00000000080007f0       0x20 objdir-CW308_STM32F3/stm32f3_hal.o
+                0x00000000080007f0                putch
+ .text.HAL_GetTick
+                0x0000000008000810       0x10 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                0x0000000008000810                HAL_GetTick
+ .text.HAL_RCC_OscConfig
+                0x0000000008000820      0x4dc objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                0x0000000008000820                HAL_RCC_OscConfig
+ .text.HAL_RCC_ClockConfig
+                0x0000000008000cfc      0x14c objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                0x0000000008000cfc                HAL_RCC_ClockConfig
+ .text.HAL_GPIO_Init
+                0x0000000008000e48      0x188 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                0x0000000008000e48                HAL_GPIO_Init
+ .text.HAL_GPIO_WritePin
+                0x0000000008000fd0        0xa objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                0x0000000008000fd0                HAL_GPIO_WritePin
+ *fill*         0x0000000008000fda        0x2 
+ .text.UART_SetConfig
+                0x0000000008000fdc      0x1e0 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                0x0000000008000fdc                UART_SetConfig
+ .text.UART_WaitOnFlagUntilTimeout
+                0x00000000080011bc       0x58 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                0x00000000080011bc                UART_WaitOnFlagUntilTimeout
+ .text.UART_CheckIdleState
+                0x0000000008001214       0x64 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                0x0000000008001214                UART_CheckIdleState
+ .text.HAL_UART_Init
+                0x0000000008001278       0x56 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                0x0000000008001278                HAL_UART_Init
+ .text.HAL_UART_Transmit
+                0x00000000080012ce       0xac objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                0x00000000080012ce                HAL_UART_Transmit
+ .text.HAL_UART_Receive
+                0x000000000800137a       0xd6 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                0x000000000800137a                HAL_UART_Receive
+ .text._sbrk    0x0000000008001450       0x34 objdir-CW308_STM32F3/stm32f3_sysmem.o
+                0x0000000008001450                _sbrk
+ .text.xor_block
+                0x0000000008001484       0x84 objdir-CW308_STM32F3/aes-independant.o
+ .text.xor_block_aligned
+                0x0000000008001508       0x24 objdir-CW308_STM32F3/aes-independant.o
+ .text.send_bin
+                0x000000000800152c       0x48 objdir-CW308_STM32F3/aes-independant.o
+                0x000000000800152c                send_bin
+ .text.xts_init
+                0x0000000008001574        0x2 objdir-CW308_STM32F3/aes-independant.o
+                0x0000000008001574                xts_init
+ *fill*         0x0000000008001576        0x2 
+ .text.xts_enc_key
+                0x0000000008001578       0x54 objdir-CW308_STM32F3/aes-independant.o
+                0x0000000008001578                xts_enc_key
+ .text.xts_twk_key
+                0x00000000080015cc       0x54 objdir-CW308_STM32F3/aes-independant.o
+                0x00000000080015cc                xts_twk_key
+ .text.xts_set_ptx
+                0x0000000008001620       0x38 objdir-CW308_STM32F3/aes-independant.o
+                0x0000000008001620                xts_set_ptx
+ .text.xts_set_sec_addr
+                0x0000000008001658       0x30 objdir-CW308_STM32F3/aes-independant.o
+                0x0000000008001658                xts_set_sec_addr
+ .text.xts_set_sec_len
+                0x0000000008001688       0x38 objdir-CW308_STM32F3/aes-independant.o
+                0x0000000008001688                xts_set_sec_len
+ .text.xts_init_enc
+                0x00000000080016c0       0x7c objdir-CW308_STM32F3/aes-independant.o
+                0x00000000080016c0                xts_init_enc
+ .text.xts_enc_round
+                0x000000000800173c       0xcc objdir-CW308_STM32F3/aes-independant.o
+                0x000000000800173c                xts_enc_round
+ .text.xts_enc_round_gfless
+                0x0000000008001808       0xc0 objdir-CW308_STM32F3/aes-independant.o
+                0x0000000008001808                xts_enc_round_gfless
+ .text.xts_do_gf
+                0x00000000080018c8       0x14 objdir-CW308_STM32F3/aes-independant.o
+                0x00000000080018c8                xts_do_gf
+ .text.xts_inject_tweak
+                0x00000000080018dc       0x20 objdir-CW308_STM32F3/aes-independant.o
+                0x00000000080018dc                xts_inject_tweak
+ .text.gf_mulx  0x00000000080018fc       0x2a objdir-CW308_STM32F3/xts.o
+                0x00000000080018fc                gf_mulx
+ .text.xts_encrypt_key
+                0x0000000008001926       0x46 objdir-CW308_STM32F3/xts.o
+                0x0000000008001926                xts_encrypt_key
+ .text.xts_decrypt_key
+                0x000000000800196c       0x46 objdir-CW308_STM32F3/xts.o
+                0x000000000800196c                xts_decrypt_key
+ *fill*         0x00000000080019b2        0x2 
+ .text.aes_encrypt
+                0x00000000080019b4      0xd08 objdir-CW308_STM32F3/aescrypt.o
+                0x00000000080019b4                aes_encrypt
+ .text.aes_encrypt_key128
+                0x00000000080026bc      0x364 objdir-CW308_STM32F3/aeskey.o
+                0x00000000080026bc                aes_encrypt_key128
+ .text.aes_encrypt_key192
+                0x0000000008002a20      0x340 objdir-CW308_STM32F3/aeskey.o
+                0x0000000008002a20                aes_encrypt_key192
+ .text.aes_encrypt_key256
+                0x0000000008002d60      0x4b8 objdir-CW308_STM32F3/aeskey.o
+                0x0000000008002d60                aes_encrypt_key256
+ .text.aes_encrypt_key
+                0x0000000008003218       0x30 objdir-CW308_STM32F3/aeskey.o
+                0x0000000008003218                aes_encrypt_key
+ .text.aes_decrypt_key128
+                0x0000000008003248      0x674 objdir-CW308_STM32F3/aeskey.o
+                0x0000000008003248                aes_decrypt_key128
+ .text.aes_decrypt_key192
+                0x00000000080038bc      0x6d4 objdir-CW308_STM32F3/aeskey.o
+                0x00000000080038bc                aes_decrypt_key192
+ .text.aes_decrypt_key256
+                0x0000000008003f90      0x9fc objdir-CW308_STM32F3/aeskey.o
+                0x0000000008003f90                aes_decrypt_key256
+ .text.aes_decrypt_key
+                0x000000000800498c       0x30 objdir-CW308_STM32F3/aeskey.o
+                0x000000000800498c                aes_decrypt_key
+ .text.Reset_Handler
+                0x00000000080049bc       0x48 objdir-CW308_STM32F3/stm32f3_startup.o
+                0x00000000080049bc                Reset_Handler
+ .text.Default_Handler
+                0x0000000008004a04        0x2 objdir-CW308_STM32F3/stm32f3_startup.o
+                0x0000000008004a04                DebugMon_Handler
+                0x0000000008004a04                HardFault_Handler
+                0x0000000008004a04                SysTick_Handler
+                0x0000000008004a04                PendSV_Handler
+                0x0000000008004a04                NMI_Handler
+                0x0000000008004a04                UsageFault_Handler
+                0x0000000008004a04                Default_Handler
+                0x0000000008004a04                MemManage_Handler
+                0x0000000008004a04                SVC_Handler
+                0x0000000008004a04                BusFault_Handler
+ *fill*         0x0000000008004a06        0x2 
+ .text.calloc   0x0000000008004a08       0x10 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-calloc.o)
+                0x0000000008004a08                calloc
+ .text.__errno  0x0000000008004a18        0xc /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-errno.o)
+                0x0000000008004a18                __errno
+ .text.__libc_init_array
+                0x0000000008004a24       0x48 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-init.o)
+                0x0000000008004a24                __libc_init_array
+ .text.memcpy   0x0000000008004a6c       0x1c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memcpy-stub.o)
+                0x0000000008004a6c                memcpy
+ .text.memset   0x0000000008004a88       0x10 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memset.o)
+                0x0000000008004a88                memset
+ .text._calloc_r
+                0x0000000008004a98       0x1c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-callocr.o)
+                0x0000000008004a98                _calloc_r
+ .text._malloc_r
+                0x0000000008004ab4       0xb4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+                0x0000000008004ab4                _malloc_r
+ .text._sbrk_r  0x0000000008004b68       0x20 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sbrkr.o)
+                0x0000000008004b68                _sbrk_r
+ .text.snprintf
+                0x0000000008004b88       0x68 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o)
+                0x0000000008004b88                snprintf
+                0x0000000008004b88                sniprintf
+ .text.sprintf  0x0000000008004bf0       0x40 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sprintf.o)
+                0x0000000008004bf0                sprintf
+                0x0000000008004bf0                siprintf
+ .text.strcpy   0x0000000008004c30       0x10 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-strcpy.o)
+                0x0000000008004c30                strcpy
+ .text.__malloc_lock
+                0x0000000008004c40        0xc /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-mlock.o)
+                0x0000000008004c40                __malloc_lock
+ .text.__malloc_unlock
+                0x0000000008004c4c        0xc /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-mlock.o)
+                0x0000000008004c4c                __malloc_unlock
+ .text.__ssputs_r
+                0x0000000008004c58       0xb6 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+                0x0000000008004c58                __ssputs_r
+ *fill*         0x0000000008004d0e        0x2 
+ .text._svfprintf_r
+                0x0000000008004d10      0x200 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+                0x0000000008004d10                _svfprintf_r
+                0x0000000008004d10                _svfiprintf_r
+ .text._printf_common
+                0x0000000008004f10       0xda /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-vfprintf_i.o)
+                0x0000000008004f10                _printf_common
+ *fill*         0x0000000008004fea        0x2 
+ .text._printf_i
+                0x0000000008004fec      0x24c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-vfprintf_i.o)
+                0x0000000008004fec                _printf_i
+ .text.__retarget_lock_acquire_recursive
+                0x0000000008005238        0x2 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+                0x0000000008005238                __retarget_lock_acquire_recursive
+ .text.__retarget_lock_release_recursive
+                0x000000000800523a        0x2 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+                0x000000000800523a                __retarget_lock_release_recursive
+ .text.memmove  0x000000000800523c       0x34 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memmove.o)
+                0x000000000800523c                memmove
+ .text._free_r  0x0000000008005270       0x94 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-freer.o)
+                0x0000000008005270                _free_r
+ .text._realloc_r
+                0x0000000008005304       0x4c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-reallocr.o)
+                0x0000000008005304                _realloc_r
+ .text._malloc_usable_size_r
+                0x0000000008005350       0x10 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-msizer.o)
+                0x0000000008005350                _malloc_usable_size_r
+ *(.glue_7)
+ .glue_7        0x0000000008005360        0x0 linker stubs
+ *(.glue_7t)
+ .glue_7t       0x0000000008005360        0x0 linker stubs
+ *(.eh_frame)
+ .eh_frame      0x0000000008005360        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+ *(.init)
+ .init          0x0000000008005360        0x4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crti.o
+                0x0000000008005360                _init
+ .init          0x0000000008005364        0x8 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtn.o
+ *(.fini)
+ .fini          0x000000000800536c        0x4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crti.o
+                0x000000000800536c                _fini
+ .fini          0x0000000008005370        0x8 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtn.o
+                0x0000000008005378                . = ALIGN (0x4)
+                0x0000000008005378                _etext = .
+
+.vfp11_veneer   0x0000000008005378        0x0
+ .vfp11_veneer  0x0000000008005378        0x0 linker stubs
+
+.v4_bx          0x0000000008005378        0x0
+ .v4_bx         0x0000000008005378        0x0 linker stubs
+
+.iplt           0x0000000008005378        0x0
+ .iplt          0x0000000008005378        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+
+.rodata         0x0000000008005378     0x5170
+                0x0000000008005378                . = ALIGN (0x4)
+ *(.rodata)
+ .rodata        0x0000000008005378       0x10 objdir-CW308_STM32F3/simpleserial.o
+ .rodata        0x0000000008005388        0x3 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ *fill*         0x000000000800538b        0x1 
+ .rodata        0x000000000800538c     0x5028 objdir-CW308_STM32F3/aestab.o
+                0x000000000800538c                t_im
+                0x000000000800638c                t_il
+                0x000000000800738c                t_in
+                0x000000000800838c                t_fl
+                0x000000000800938c                t_fn
+                0x000000000800a38c                t_rc
+ *(.rodata*)
+ .rodata.str1.1
+                0x000000000800a3b4       0x48 objdir-CW308_STM32F3/simpleserial-aes.o
+                                         0x49 (size before relaxing)
+ .rodata.str1.1
+                0x000000000800a3fc       0xb7 objdir-CW308_STM32F3/aes-independant.o
+ .rodata._svfprintf_r.str1.1
+                0x000000000800a4b3       0x11 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+ .rodata._printf_i.str1.1
+                0x000000000800a4c4       0x22 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-vfprintf_i.o)
+                0x000000000800a4e8                . = ALIGN (0x4)
+ *fill*         0x000000000800a4e6        0x2 
+
+.rel.dyn        0x000000000800a4e8        0x0
+ .rel.iplt      0x000000000800a4e8        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+
+.ARM.extab      0x000000000800a4e8        0x0
+                0x000000000800a4e8                . = ALIGN (0x4)
+ *(.ARM.extab* .gnu.linkonce.armextab.*)
+                0x000000000800a4e8                . = ALIGN (0x4)
+
+.ARM            0x000000000800a4e8        0x0
+                0x000000000800a4e8                . = ALIGN (0x4)
+                0x000000000800a4e8                __exidx_start = .
+ *(.ARM.exidx*)
+                0x000000000800a4e8                __exidx_end = .
+                0x000000000800a4e8                . = ALIGN (0x4)
+
+.preinit_array  0x000000000800a4e8        0x0
+                0x000000000800a4e8                . = ALIGN (0x4)
+                0x000000000800a4e8                PROVIDE (__preinit_array_start = .)
+ *(.preinit_array*)
+                0x000000000800a4e8                PROVIDE (__preinit_array_end = .)
+                0x000000000800a4e8                . = ALIGN (0x4)
+
+.init_array     0x000000000800a4e8        0x4
+                0x000000000800a4e8                . = ALIGN (0x4)
+                0x000000000800a4e8                PROVIDE (__init_array_start = .)
+ *(SORT_BY_NAME(.init_array.*))
+ *(.init_array*)
+ .init_array    0x000000000800a4e8        0x4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+                0x000000000800a4ec                PROVIDE (__init_array_end = .)
+                0x000000000800a4ec                . = ALIGN (0x4)
+
+.fini_array     0x000000000800a4ec        0x4
+                0x000000000800a4ec                . = ALIGN (0x4)
+                [!provide]                        PROVIDE (__fini_array_start = .)
+ *(SORT_BY_NAME(.fini_array.*))
+ *(.fini_array*)
+ .fini_array    0x000000000800a4ec        0x4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+                [!provide]                        PROVIDE (__fini_array_end = .)
+                0x000000000800a4f0                . = ALIGN (0x4)
+                0x000000000800a4f0                _sidata = LOADADDR (.data)
+
+.data           0x0000000020000000       0x70 load address 0x000000000800a4f0
+                0x0000000020000000                . = ALIGN (0x4)
+                0x0000000020000000                _sdata = .
+ *(.data)
+ .data          0x0000000020000000        0xc objdir-CW308_STM32F3/aes-independant.o
+                0x0000000020000000                twk_key_len
+                0x0000000020000004                enc_key_len
+                0x0000000020000008                sec_block_len
+ *(.data*)
+ .data._impure_ptr
+                0x000000002000000c        0x4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-impure.o)
+                0x000000002000000c                _impure_ptr
+ .data.impure_data
+                0x0000000020000010       0x60 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-impure.o)
+                0x0000000020000070                . = ALIGN (0x4)
+                0x0000000020000070                _edata = .
+
+.igot.plt       0x0000000020000070        0x0 load address 0x000000000800a560
+ .igot.plt      0x0000000020000070        0x0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+                0x0000000020000070                . = ALIGN (0x4)
+
+.bss            0x0000000020000070      0x5f0 load address 0x000000000800a560
+                0x0000000020000070                _sbss = .
+                0x0000000020000070                __bss_start__ = _sbss
+ *(.bss)
+ .bss           0x0000000020000070       0x1c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+ .bss           0x000000002000008c      0x104 objdir-CW308_STM32F3/simpleserial.o
+ .bss           0x0000000020000190       0x70 objdir-CW308_STM32F3/stm32f3_hal.o
+                0x0000000020000190                UartHandle
+ .bss           0x0000000020000200        0x8 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                0x0000000020000200                hal_sys_tick
+                0x0000000020000204                uwTick
+ .bss           0x0000000020000208        0x4 objdir-CW308_STM32F3/stm32f3_sysmem.o
+ *fill*         0x000000002000020c        0x4 
+ .bss           0x0000000020000210      0x440 objdir-CW308_STM32F3/aes-independant.o
+                0x0000000020000210                enc_key
+                0x0000000020000230                enc_ctx
+                0x0000000020000418                dec_ctx
+                0x0000000020000600                ptx
+                0x0000000020000608                sec_add
+                0x0000000020000610                sec_len
+                0x0000000020000614                pos
+                0x0000000020000618                hi
+                0x0000000020000620                hh
+                0x0000000020000630                hh2
+                0x0000000020000640                twk_key
+ *(.bss*)
+ .bss.__malloc_free_list
+                0x0000000020000650        0x4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+                0x0000000020000650                __malloc_free_list
+ .bss.__malloc_sbrk_start
+                0x0000000020000654        0x4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+                0x0000000020000654                __malloc_sbrk_start
+ .bss.errno     0x0000000020000658        0x4 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-reent.o)
+                0x0000000020000658                errno
+ .bss.__lock___malloc_recursive_mutex
+                0x000000002000065c        0x1 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+                0x000000002000065c                __lock___malloc_recursive_mutex
+ *(COMMON)
+                0x0000000020000660                . = ALIGN (0x4)
+ *fill*         0x000000002000065d        0x3 
+                0x0000000020000660                _ebss = .
+                0x0000000020000660                __bss_end__ = _ebss
+
+._user_heap_stack
+                0x0000000020000660      0x400 load address 0x000000000800a560
+                0x0000000020000660                . = ALIGN (0x8)
+                0x0000000020000660                PROVIDE (end = .)
+                [!provide]                        PROVIDE (_end = .)
+                0x0000000020000660                . = (. + _Min_Heap_Size)
+                0x0000000020000a60                . = (. + _Min_Stack_Size)
+ *fill*         0x0000000020000660      0x400 
+                0x0000000020000a60                . = ALIGN (0x8)
+
+/DISCARD/
+ libc.a(*)
+ libm.a(*)
+ libgcc.a(*)
+
+.ARM.attributes
+                0x0000000000000000       0x2a
+ *(.ARM.attributes)
+ .ARM.attributes
+                0x0000000000000000       0x1e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crti.o
+ .ARM.attributes
+                0x000000000000001e       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+ .ARM.attributes
+                0x000000000000004c       0x2e objdir-CW308_STM32F3/simpleserial-aes.o
+ .ARM.attributes
+                0x000000000000007a       0x2e objdir-CW308_STM32F3/simpleserial.o
+ .ARM.attributes
+                0x00000000000000a8       0x2e objdir-CW308_STM32F3/stm32f3_hal.o
+ .ARM.attributes
+                0x00000000000000d6       0x2e objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .ARM.attributes
+                0x0000000000000104       0x2e objdir-CW308_STM32F3/stm32f3_sysmem.o
+ .ARM.attributes
+                0x0000000000000132       0x2e objdir-CW308_STM32F3/aes-independant.o
+ .ARM.attributes
+                0x0000000000000160       0x2e objdir-CW308_STM32F3/xts.o
+ .ARM.attributes
+                0x000000000000018e       0x2e objdir-CW308_STM32F3/aescrypt.o
+ .ARM.attributes
+                0x00000000000001bc       0x2e objdir-CW308_STM32F3/aeskey.o
+ .ARM.attributes
+                0x00000000000001ea       0x2e objdir-CW308_STM32F3/aestab.o
+ .ARM.attributes
+                0x0000000000000218       0x21 objdir-CW308_STM32F3/stm32f3_startup.o
+ .ARM.attributes
+                0x0000000000000239       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-calloc.o)
+ .ARM.attributes
+                0x0000000000000267       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-errno.o)
+ .ARM.attributes
+                0x0000000000000295       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-impure.o)
+ .ARM.attributes
+                0x00000000000002c3       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-init.o)
+ .ARM.attributes
+                0x00000000000002f1       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memcpy-stub.o)
+ .ARM.attributes
+                0x000000000000031f       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memset.o)
+ .ARM.attributes
+                0x000000000000034d       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-callocr.o)
+ .ARM.attributes
+                0x000000000000037b       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+ .ARM.attributes
+                0x00000000000003a9       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sbrkr.o)
+ .ARM.attributes
+                0x00000000000003d7       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o)
+ .ARM.attributes
+                0x0000000000000405       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sprintf.o)
+ .ARM.attributes
+                0x0000000000000433       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-strcpy.o)
+ .ARM.attributes
+                0x0000000000000461       0x17 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-strlen.o)
+ .ARM.attributes
+                0x0000000000000478       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-mlock.o)
+ .ARM.attributes
+                0x00000000000004a6       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+ .ARM.attributes
+                0x00000000000004d4       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-vfprintf_i.o)
+ .ARM.attributes
+                0x0000000000000502       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-reent.o)
+ .ARM.attributes
+                0x0000000000000530       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .ARM.attributes
+                0x000000000000055e       0x1c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memchr.o)
+ .ARM.attributes
+                0x000000000000057a       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memmove.o)
+ .ARM.attributes
+                0x00000000000005a8       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-freer.o)
+ .ARM.attributes
+                0x00000000000005d6       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-reallocr.o)
+ .ARM.attributes
+                0x0000000000000604       0x2e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-msizer.o)
+ .ARM.attributes
+                0x0000000000000632       0x1e /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtn.o
+OUTPUT(simpleserial-aes-CW308_STM32F3.elf elf32-littlearm)
+LOAD linker stubs
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libc.a
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libm.a
+LOAD /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/libgcc.a
+
+.debug_info     0x0000000000000000     0x697b
+ .debug_info    0x0000000000000000      0xb57 objdir-CW308_STM32F3/simpleserial-aes.o
+ .debug_info    0x0000000000000b57      0x7b4 objdir-CW308_STM32F3/simpleserial.o
+ .debug_info    0x000000000000130b      0xe88 objdir-CW308_STM32F3/stm32f3_hal.o
+ .debug_info    0x0000000000002193     0x25bf objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .debug_info    0x0000000000004752      0x119 objdir-CW308_STM32F3/stm32f3_sysmem.o
+ .debug_info    0x000000000000486b      0xedc objdir-CW308_STM32F3/aes-independant.o
+ .debug_info    0x0000000000005747      0x8f5 objdir-CW308_STM32F3/xts.o
+ .debug_info    0x000000000000603c      0x2f0 objdir-CW308_STM32F3/aescrypt.o
+ .debug_info    0x000000000000632c      0x50b objdir-CW308_STM32F3/aeskey.o
+ .debug_info    0x0000000000006837      0x144 objdir-CW308_STM32F3/aestab.o
+
+.debug_abbrev   0x0000000000000000     0x1465
+ .debug_abbrev  0x0000000000000000      0x188 objdir-CW308_STM32F3/simpleserial-aes.o
+ .debug_abbrev  0x0000000000000188      0x28f objdir-CW308_STM32F3/simpleserial.o
+ .debug_abbrev  0x0000000000000417      0x225 objdir-CW308_STM32F3/stm32f3_hal.o
+ .debug_abbrev  0x000000000000063c      0x4af objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .debug_abbrev  0x0000000000000aeb       0xe1 objdir-CW308_STM32F3/stm32f3_sysmem.o
+ .debug_abbrev  0x0000000000000bcc      0x341 objdir-CW308_STM32F3/aes-independant.o
+ .debug_abbrev  0x0000000000000f0d      0x1fb objdir-CW308_STM32F3/xts.o
+ .debug_abbrev  0x0000000000001108      0x105 objdir-CW308_STM32F3/aescrypt.o
+ .debug_abbrev  0x000000000000120d      0x1d5 objdir-CW308_STM32F3/aeskey.o
+ .debug_abbrev  0x00000000000013e2       0x83 objdir-CW308_STM32F3/aestab.o
+
+.debug_loc      0x0000000000000000     0xa581
+ .debug_loc     0x0000000000000000      0x633 objdir-CW308_STM32F3/simpleserial-aes.o
+ .debug_loc     0x0000000000000633      0x60e objdir-CW308_STM32F3/simpleserial.o
+ .debug_loc     0x0000000000000c41      0x1a4 objdir-CW308_STM32F3/stm32f3_hal.o
+ .debug_loc     0x0000000000000de5     0x1671 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .debug_loc     0x0000000000002456       0x74 objdir-CW308_STM32F3/stm32f3_sysmem.o
+ .debug_loc     0x00000000000024ca      0x768 objdir-CW308_STM32F3/aes-independant.o
+ .debug_loc     0x0000000000002c32      0x755 objdir-CW308_STM32F3/xts.o
+ .debug_loc     0x0000000000003387     0x1324 objdir-CW308_STM32F3/aescrypt.o
+ .debug_loc     0x00000000000046ab     0x5ed6 objdir-CW308_STM32F3/aeskey.o
+
+.debug_aranges  0x0000000000000000      0x388
+ .debug_aranges
+                0x0000000000000000       0x90 objdir-CW308_STM32F3/simpleserial-aes.o
+ .debug_aranges
+                0x0000000000000090       0x68 objdir-CW308_STM32F3/simpleserial.o
+ .debug_aranges
+                0x00000000000000f8       0x60 objdir-CW308_STM32F3/stm32f3_hal.o
+ .debug_aranges
+                0x0000000000000158       0x90 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .debug_aranges
+                0x00000000000001e8       0x20 objdir-CW308_STM32F3/stm32f3_sysmem.o
+ .debug_aranges
+                0x0000000000000208       0x90 objdir-CW308_STM32F3/aes-independant.o
+ .debug_aranges
+                0x0000000000000298       0x50 objdir-CW308_STM32F3/xts.o
+ .debug_aranges
+                0x00000000000002e8       0x28 objdir-CW308_STM32F3/aescrypt.o
+ .debug_aranges
+                0x0000000000000310       0x58 objdir-CW308_STM32F3/aeskey.o
+ .debug_aranges
+                0x0000000000000368       0x20 objdir-CW308_STM32F3/aestab.o
+
+.debug_ranges   0x0000000000000000      0x618
+ .debug_ranges  0x0000000000000000       0x98 objdir-CW308_STM32F3/simpleserial-aes.o
+ .debug_ranges  0x0000000000000098      0x100 objdir-CW308_STM32F3/simpleserial.o
+ .debug_ranges  0x0000000000000198       0xb0 objdir-CW308_STM32F3/stm32f3_hal.o
+ .debug_ranges  0x0000000000000248      0x200 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .debug_ranges  0x0000000000000448       0x10 objdir-CW308_STM32F3/stm32f3_sysmem.o
+ .debug_ranges  0x0000000000000458       0xf8 objdir-CW308_STM32F3/aes-independant.o
+ .debug_ranges  0x0000000000000550       0x58 objdir-CW308_STM32F3/xts.o
+ .debug_ranges  0x00000000000005a8       0x18 objdir-CW308_STM32F3/aescrypt.o
+ .debug_ranges  0x00000000000005c0       0x48 objdir-CW308_STM32F3/aeskey.o
+ .debug_ranges  0x0000000000000608       0x10 objdir-CW308_STM32F3/aestab.o
+
+.debug_line     0x0000000000000000     0x408a
+ .debug_line    0x0000000000000000      0x41a objdir-CW308_STM32F3/simpleserial-aes.o
+ .debug_line    0x000000000000041a      0x5bc objdir-CW308_STM32F3/simpleserial.o
+ .debug_line    0x00000000000009d6      0x3db objdir-CW308_STM32F3/stm32f3_hal.o
+ .debug_line    0x0000000000000db1     0x173f objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .debug_line    0x00000000000024f0      0x112 objdir-CW308_STM32F3/stm32f3_sysmem.o
+ .debug_line    0x0000000000002602      0x6a3 objdir-CW308_STM32F3/aes-independant.o
+ .debug_line    0x0000000000002ca5      0x443 objdir-CW308_STM32F3/xts.o
+ .debug_line    0x00000000000030e8      0x35e objdir-CW308_STM32F3/aescrypt.o
+ .debug_line    0x0000000000003446      0xbd3 objdir-CW308_STM32F3/aeskey.o
+ .debug_line    0x0000000000004019       0x71 objdir-CW308_STM32F3/aestab.o
+
+.debug_str      0x0000000000000000     0x17d8
+ .debug_str     0x0000000000000000      0x39a objdir-CW308_STM32F3/simpleserial-aes.o
+                                        0x456 (size before relaxing)
+ .debug_str     0x000000000000039a       0xe6 objdir-CW308_STM32F3/simpleserial.o
+                                        0x2fd (size before relaxing)
+ .debug_str     0x0000000000000480      0x6e5 objdir-CW308_STM32F3/stm32f3_hal.o
+                                        0x941 (size before relaxing)
+ .debug_str     0x0000000000000b65      0x8bf objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                                       0x11a6 (size before relaxing)
+ .debug_str     0x0000000000001424       0x55 objdir-CW308_STM32F3/stm32f3_sysmem.o
+                                        0x1ff (size before relaxing)
+ .debug_str     0x0000000000001479      0x1f0 objdir-CW308_STM32F3/aes-independant.o
+                                        0x4ad (size before relaxing)
+ .debug_str     0x0000000000001669       0x7d objdir-CW308_STM32F3/xts.o
+                                        0x34a (size before relaxing)
+ .debug_str     0x00000000000016e6       0x33 objdir-CW308_STM32F3/aescrypt.o
+                                        0x225 (size before relaxing)
+ .debug_str     0x0000000000001719       0x99 objdir-CW308_STM32F3/aeskey.o
+                                        0x2a0 (size before relaxing)
+ .debug_str     0x00000000000017b2       0x26 objdir-CW308_STM32F3/aestab.o
+                                        0x1ee (size before relaxing)
+
+.comment        0x0000000000000000       0x4d
+ .comment       0x0000000000000000       0x4d objdir-CW308_STM32F3/simpleserial-aes.o
+                                         0x4e (size before relaxing)
+ .comment       0x000000000000004d       0x4e objdir-CW308_STM32F3/simpleserial.o
+ .comment       0x000000000000004d       0x4e objdir-CW308_STM32F3/stm32f3_hal.o
+ .comment       0x000000000000004d       0x4e objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .comment       0x000000000000004d       0x4e objdir-CW308_STM32F3/stm32f3_sysmem.o
+ .comment       0x000000000000004d       0x4e objdir-CW308_STM32F3/aes-independant.o
+ .comment       0x000000000000004d       0x4e objdir-CW308_STM32F3/xts.o
+ .comment       0x000000000000004d       0x4e objdir-CW308_STM32F3/aescrypt.o
+ .comment       0x000000000000004d       0x4e objdir-CW308_STM32F3/aeskey.o
+ .comment       0x000000000000004d       0x4e objdir-CW308_STM32F3/aestab.o
+
+.debug_frame    0x0000000000000000      0xf34
+ .debug_frame   0x0000000000000000      0x16c objdir-CW308_STM32F3/simpleserial-aes.o
+ .debug_frame   0x000000000000016c      0x12c objdir-CW308_STM32F3/simpleserial.o
+ .debug_frame   0x0000000000000298       0xec objdir-CW308_STM32F3/stm32f3_hal.o
+ .debug_frame   0x0000000000000384      0x1d4 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+ .debug_frame   0x0000000000000558       0x28 objdir-CW308_STM32F3/stm32f3_sysmem.o
+ .debug_frame   0x0000000000000580      0x1f4 objdir-CW308_STM32F3/aes-independant.o
+ .debug_frame   0x0000000000000774       0xf0 objdir-CW308_STM32F3/xts.o
+ .debug_frame   0x0000000000000864       0x58 objdir-CW308_STM32F3/aescrypt.o
+ .debug_frame   0x00000000000008bc      0x12c objdir-CW308_STM32F3/aeskey.o
+ .debug_frame   0x00000000000009e8       0x20 objdir-CW308_STM32F3/aestab.o
+ .debug_frame   0x0000000000000a08       0x20 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-calloc.o)
+ .debug_frame   0x0000000000000a28       0x20 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-errno.o)
+ .debug_frame   0x0000000000000a48       0x2c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-init.o)
+ .debug_frame   0x0000000000000a74       0x28 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memcpy-stub.o)
+ .debug_frame   0x0000000000000a9c       0x20 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memset.o)
+ .debug_frame   0x0000000000000abc       0x2c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-callocr.o)
+ .debug_frame   0x0000000000000ae8       0x30 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+ .debug_frame   0x0000000000000b18       0x2c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sbrkr.o)
+ .debug_frame   0x0000000000000b44       0x7c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o)
+ .debug_frame   0x0000000000000bc0       0x6c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sprintf.o)
+ .debug_frame   0x0000000000000c2c       0x20 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-strcpy.o)
+ .debug_frame   0x0000000000000c4c       0x30 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-mlock.o)
+ .debug_frame   0x0000000000000c7c       0x90 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+ .debug_frame   0x0000000000000d0c       0x60 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-vfprintf_i.o)
+ .debug_frame   0x0000000000000d6c       0x5c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-reent.o)
+ .debug_frame   0x0000000000000dc8       0xb0 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+ .debug_frame   0x0000000000000e78       0x28 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memmove.o)
+ .debug_frame   0x0000000000000ea0       0x38 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-freer.o)
+ .debug_frame   0x0000000000000ed8       0x3c /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-reallocr.o)
+ .debug_frame   0x0000000000000f14       0x20 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-msizer.o)
+
+.stab           0x0000000000000000      0x144
+ .stab          0x0000000000000000      0x144 objdir-CW308_STM32F3/stm32f3_startup.o
+
+.stabstr        0x0000000000000000       0x34
+ .stabstr       0x0000000000000000       0x34 objdir-CW308_STM32F3/stm32f3_startup.o
+
+Cross Reference Table
+
+Symbol                                            File
+BusFault_Handler                                  objdir-CW308_STM32F3/stm32f3_startup.o
+DebugMon_Handler                                  objdir-CW308_STM32F3/stm32f3_startup.o
+Default_Handler                                   objdir-CW308_STM32F3/stm32f3_startup.o
+HAL_GPIO_Init                                     objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                                                  objdir-CW308_STM32F3/stm32f3_hal.o
+HAL_GPIO_WritePin                                 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                                                  objdir-CW308_STM32F3/stm32f3_hal.o
+HAL_GetTick                                       objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+HAL_IncTick                                       objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+HAL_InitTick                                      objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+HAL_NVIC_SetPriority                              objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+HAL_RCC_ClockConfig                               objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                                                  objdir-CW308_STM32F3/stm32f3_hal.o
+HAL_RCC_GetPCLK1Freq                              objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+HAL_RCC_GetPCLK2Freq                              objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+HAL_RCC_GetSysClockFreq                           objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+HAL_RCC_OscConfig                                 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                                                  objdir-CW308_STM32F3/stm32f3_hal.o
+HAL_UART_Init                                     objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                                                  objdir-CW308_STM32F3/stm32f3_hal.o
+HAL_UART_Receive                                  objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                                                  objdir-CW308_STM32F3/stm32f3_hal.o
+HAL_UART_Transmit                                 objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+                                                  objdir-CW308_STM32F3/stm32f3_hal.o
+HardFault_Handler                                 objdir-CW308_STM32F3/stm32f3_startup.o
+MemManage_Handler                                 objdir-CW308_STM32F3/stm32f3_startup.o
+NMI_Handler                                       objdir-CW308_STM32F3/stm32f3_startup.o
+PendSV_Handler                                    objdir-CW308_STM32F3/stm32f3_startup.o
+Reset_Handler                                     objdir-CW308_STM32F3/stm32f3_startup.o
+SVC_Handler                                       objdir-CW308_STM32F3/stm32f3_startup.o
+SysTick_Handler                                   objdir-CW308_STM32F3/stm32f3_startup.o
+SystemCoreClock                                   objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+SystemInit                                        objdir-CW308_STM32F3/stm32f3_startup.o
+UART_CheckIdleState                               objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+UART_SetConfig                                    objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+UART_WaitOnFlagUntilTimeout                       objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+UartHandle                                        objdir-CW308_STM32F3/stm32f3_hal.o
+UsageFault_Handler                                objdir-CW308_STM32F3/stm32f3_startup.o
+__bss_end__                                       /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+__bss_start__                                     /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+__call_exitprocs                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-exit.o)
+__deregister_frame_info                           /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+__dso_handle                                      /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+__errno                                           /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-errno.o)
+                                                  objdir-CW308_STM32F3/stm32f3_sysmem.o
+__init_array_end                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-init.o)
+__init_array_start                                /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-init.o)
+__libc_fini_array                                 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+__libc_init_array                                 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-init.o)
+                                                  objdir-CW308_STM32F3/stm32f3_startup.o
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+__lock___arc4random_mutex                         /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__lock___at_quick_exit_mutex                      /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__lock___atexit_recursive_mutex                   /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__lock___dd_hash_mutex                            /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__lock___env_recursive_mutex                      /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__lock___malloc_recursive_mutex                   /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-mlock.o)
+__lock___sfp_recursive_mutex                      /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__lock___sinit_recursive_mutex                    /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__lock___tz_mutex                                 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__malloc_free_list                                /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-freer.o)
+__malloc_lock                                     /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-mlock.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-freer.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+__malloc_sbrk_start                               /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+__malloc_unlock                                   /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-mlock.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-freer.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+__preinit_array_end                               /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-init.o)
+__preinit_array_start                             /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-init.o)
+__register_frame_info                             /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crtbegin.o
+__retarget_lock_acquire                           /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__retarget_lock_acquire_recursive                 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-mlock.o)
+__retarget_lock_close                             /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__retarget_lock_close_recursive                   /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__retarget_lock_init                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__retarget_lock_init_recursive                    /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__retarget_lock_release                           /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__retarget_lock_release_recursive                 /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-mlock.o)
+__retarget_lock_try_acquire                       /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__retarget_lock_try_acquire_recursive             /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-lock.o)
+__sf_fake_stderr                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-impure.o)
+__sf_fake_stdin                                   /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-impure.o)
+__sf_fake_stdout                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-impure.o)
+__ssprint_r                                       /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+__ssputs_r                                        /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+__stack                                           /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+_calloc_r                                         /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-callocr.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-calloc.o)
+_ebss                                             objdir-CW308_STM32F3/stm32f3_startup.o
+_edata                                            objdir-CW308_STM32F3/stm32f3_startup.o
+_estack                                           objdir-CW308_STM32F3/stm32f3_startup.o
+_exit                                             /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libnosys.a(_exit.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-exit.o)
+_fini                                             /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crti.o
+_free_r                                           /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-freer.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-reallocr.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-reent.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+_global_impure_ptr                                /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-impure.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-exit.o)
+_impure_ptr                                       /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-impure.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-reent.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sprintf.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-errno.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-calloc.o)
+_init                                             /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/thumb/v7e-m/nofp/crti.o
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-init.o)
+_mainCRTStartup                                   /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+_malloc_r                                         /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-reallocr.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-callocr.o)
+_malloc_usable_size_r                             /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-msizer.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-reallocr.o)
+_printf_common                                    /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-vfprintf_i.o)
+_printf_float                                     /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+_printf_i                                         /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-vfprintf_i.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+_realloc_r                                        /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-reallocr.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+_reclaim_reent                                    /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-reent.o)
+_sbrk                                             objdir-CW308_STM32F3/stm32f3_sysmem.o
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sbrkr.o)
+_sbrk_r                                           /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sbrkr.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-mallocr.o)
+_sbss                                             objdir-CW308_STM32F3/stm32f3_startup.o
+_sdata                                            objdir-CW308_STM32F3/stm32f3_startup.o
+_sidata                                           objdir-CW308_STM32F3/stm32f3_startup.o
+_siprintf_r                                       /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sprintf.o)
+_sniprintf_r                                      /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o)
+_snprintf_r                                       /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o)
+_sprintf_r                                        /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sprintf.o)
+_stack_init                                       /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+_start                                            /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+_svfiprintf_r                                     /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+_svfprintf_r                                      /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sprintf.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o)
+aes_decrypt                                       objdir-CW308_STM32F3/aescrypt.o
+                                                  objdir-CW308_STM32F3/xts.o
+aes_decrypt_key                                   objdir-CW308_STM32F3/aeskey.o
+                                                  objdir-CW308_STM32F3/xts.o
+aes_decrypt_key128                                objdir-CW308_STM32F3/aeskey.o
+aes_decrypt_key192                                objdir-CW308_STM32F3/aeskey.o
+aes_decrypt_key256                                objdir-CW308_STM32F3/aeskey.o
+aes_encrypt                                       objdir-CW308_STM32F3/aescrypt.o
+                                                  objdir-CW308_STM32F3/xts.o
+                                                  objdir-CW308_STM32F3/aes-independant.o
+aes_encrypt_key                                   objdir-CW308_STM32F3/aeskey.o
+                                                  objdir-CW308_STM32F3/xts.o
+aes_encrypt_key128                                objdir-CW308_STM32F3/aeskey.o
+aes_encrypt_key192                                objdir-CW308_STM32F3/aeskey.o
+aes_encrypt_key256                                objdir-CW308_STM32F3/aeskey.o
+aes_indep_enc                                     objdir-CW308_STM32F3/simpleserial-aes.o
+aes_indep_enc_posttrigger                         objdir-CW308_STM32F3/simpleserial-aes.o
+aes_indep_enc_pretrigger                          objdir-CW308_STM32F3/simpleserial-aes.o
+aes_init                                          objdir-CW308_STM32F3/aestab.o
+atexit                                            /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+calloc                                            /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-calloc.o)
+                                                  objdir-CW308_STM32F3/aes-independant.o
+change_err_led                                    objdir-CW308_STM32F3/stm32f3_hal.o
+change_ok_led                                     objdir-CW308_STM32F3/stm32f3_hal.o
+check_version                                     objdir-CW308_STM32F3/simpleserial.o
+cleanup_glue                                      /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-reent.o)
+dec_ctx                                           objdir-CW308_STM32F3/aes-independant.o
+do_gf                                             objdir-CW308_STM32F3/simpleserial-aes.o
+enc_ctx                                           objdir-CW308_STM32F3/aes-independant.o
+enc_key                                           objdir-CW308_STM32F3/aes-independant.o
+enc_key_len                                       objdir-CW308_STM32F3/aes-independant.o
+enc_multi_getpt                                   objdir-CW308_STM32F3/simpleserial-aes.o
+enc_multi_setnum                                  objdir-CW308_STM32F3/simpleserial-aes.o
+enc_round                                         objdir-CW308_STM32F3/simpleserial-aes.o
+enc_round_gfless                                  objdir-CW308_STM32F3/simpleserial-aes.o
+end                                               objdir-CW308_STM32F3/stm32f3_sysmem.o
+errno                                             /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-reent.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sbrkr.o)
+exit                                              /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-exit.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+g_pfnVectors                                      objdir-CW308_STM32F3/stm32f3_startup.o
+get_pt                                            objdir-CW308_STM32F3/simpleserial-aes.o
+getch                                             objdir-CW308_STM32F3/stm32f3_hal.o
+                                                  objdir-CW308_STM32F3/simpleserial.o
+gf_mulx                                           objdir-CW308_STM32F3/xts.o
+                                                  objdir-CW308_STM32F3/aes-independant.o
+hal_sys_tick                                      objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+hardware_init_hook                                /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+hex_decode                                        objdir-CW308_STM32F3/simpleserial.o
+hh                                                objdir-CW308_STM32F3/aes-independant.o
+hh2                                               objdir-CW308_STM32F3/aes-independant.o
+hi                                                objdir-CW308_STM32F3/aes-independant.o
+init_sec_enc                                      objdir-CW308_STM32F3/simpleserial-aes.o
+init_uart                                         objdir-CW308_STM32F3/stm32f3_hal.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+inject_tweak                                      objdir-CW308_STM32F3/simpleserial-aes.o
+main                                              objdir-CW308_STM32F3/simpleserial-aes.o
+                                                  objdir-CW308_STM32F3/stm32f3_startup.o
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+memchr                                            /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memchr.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-vfprintf_i.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+memcpy                                            /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memcpy-stub.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-reallocr.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+                                                  objdir-CW308_STM32F3/aes-independant.o
+memmove                                           /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memmove.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-svfprintf.o)
+memset                                            /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-memset.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-nano-callocr.o)
+                                                  /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+platform_init                                     objdir-CW308_STM32F3/stm32f3_hal.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+pos                                               objdir-CW308_STM32F3/aes-independant.o
+ptx                                               objdir-CW308_STM32F3/aes-independant.o
+putch                                             objdir-CW308_STM32F3/stm32f3_hal.o
+                                                  objdir-CW308_STM32F3/simpleserial.o
+reset                                             objdir-CW308_STM32F3/simpleserial-aes.o
+sec_add                                           objdir-CW308_STM32F3/aes-independant.o
+sec_block_len                                     objdir-CW308_STM32F3/aes-independant.o
+sec_len                                           objdir-CW308_STM32F3/aes-independant.o
+send_bin                                          objdir-CW308_STM32F3/aes-independant.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+send_internal_key                                 objdir-CW308_STM32F3/aes-independant.o
+set_enc_key                                       objdir-CW308_STM32F3/simpleserial-aes.o
+set_ptx                                           objdir-CW308_STM32F3/simpleserial-aes.o
+set_sec_addr                                      objdir-CW308_STM32F3/simpleserial-aes.o
+set_sec_len                                       objdir-CW308_STM32F3/simpleserial-aes.o
+set_twk_key                                       objdir-CW308_STM32F3/simpleserial-aes.o
+simpleserial_addcmd                               objdir-CW308_STM32F3/simpleserial.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+simpleserial_addcmd_flags                         objdir-CW308_STM32F3/simpleserial.o
+simpleserial_get                                  objdir-CW308_STM32F3/simpleserial.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+simpleserial_init                                 objdir-CW308_STM32F3/simpleserial.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+simpleserial_put                                  objdir-CW308_STM32F3/simpleserial.o
+                                                  objdir-CW308_STM32F3/aes-independant.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+siprintf                                          /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sprintf.o)
+sniprintf                                         /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o)
+snprintf                                          /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-snprintf.o)
+                                                  objdir-CW308_STM32F3/aes-independant.o
+software_init_hook                                /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/crt0.o
+sprintf                                           /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-sprintf.o)
+                                                  objdir-CW308_STM32F3/aes-independant.o
+ss_crc                                            objdir-CW308_STM32F3/simpleserial.o
+ss_get_commands                                   objdir-CW308_STM32F3/simpleserial.o
+ss_num_commands                                   objdir-CW308_STM32F3/simpleserial.o
+strcpy                                            /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-strcpy.o)
+                                                  objdir-CW308_STM32F3/aes-independant.o
+strlen                                            /scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/bin/../lib/gcc/arm-none-eabi/10.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m/nofp/libg_nano.a(lib_a-strlen.o)
+                                                  objdir-CW308_STM32F3/aes-independant.o
+t_fl                                              objdir-CW308_STM32F3/aestab.o
+                                                  objdir-CW308_STM32F3/aeskey.o
+                                                  objdir-CW308_STM32F3/aescrypt.o
+t_fn                                              objdir-CW308_STM32F3/aestab.o
+                                                  objdir-CW308_STM32F3/aescrypt.o
+t_il                                              objdir-CW308_STM32F3/aestab.o
+                                                  objdir-CW308_STM32F3/aescrypt.o
+t_im                                              objdir-CW308_STM32F3/aestab.o
+                                                  objdir-CW308_STM32F3/aeskey.o
+t_in                                              objdir-CW308_STM32F3/aestab.o
+                                                  objdir-CW308_STM32F3/aescrypt.o
+t_rc                                              objdir-CW308_STM32F3/aestab.o
+                                                  objdir-CW308_STM32F3/aeskey.o
+trigger_high                                      objdir-CW308_STM32F3/stm32f3_hal.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+trigger_low                                       objdir-CW308_STM32F3/stm32f3_hal.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+trigger_setup                                     objdir-CW308_STM32F3/stm32f3_hal.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+twk_key                                           objdir-CW308_STM32F3/aes-independant.o
+twk_key_len                                       objdir-CW308_STM32F3/aes-independant.o
+uwTick                                            objdir-CW308_STM32F3/stm32f3_hal_lowlevel.o
+xts_decrypt_key                                   objdir-CW308_STM32F3/xts.o
+                                                  objdir-CW308_STM32F3/aes-independant.o
+xts_decrypt_sector                                objdir-CW308_STM32F3/xts.o
+xts_do_gf                                         objdir-CW308_STM32F3/aes-independant.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+xts_enc_key                                       objdir-CW308_STM32F3/aes-independant.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+xts_enc_round                                     objdir-CW308_STM32F3/aes-independant.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+xts_enc_round_gfless                              objdir-CW308_STM32F3/aes-independant.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+xts_encrypt_key                                   objdir-CW308_STM32F3/xts.o
+                                                  objdir-CW308_STM32F3/aes-independant.o
+xts_encrypt_sector                                objdir-CW308_STM32F3/xts.o
+xts_init                                          objdir-CW308_STM32F3/aes-independant.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+xts_init_enc                                      objdir-CW308_STM32F3/aes-independant.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+xts_inject_tweak                                  objdir-CW308_STM32F3/aes-independant.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+xts_set_ptx                                       objdir-CW308_STM32F3/aes-independant.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+xts_set_sec_addr                                  objdir-CW308_STM32F3/aes-independant.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+xts_set_sec_len                                   objdir-CW308_STM32F3/aes-independant.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o
+xts_twk_key                                       objdir-CW308_STM32F3/aes-independant.o
+                                                  objdir-CW308_STM32F3/simpleserial-aes.o

@@ -1,0 +1,514 @@
+   1              		.cpu cortex-m4
+   2              		.eabi_attribute 20, 1
+   3              		.eabi_attribute 21, 1
+   4              		.eabi_attribute 23, 3
+   5              		.eabi_attribute 24, 1
+   6              		.eabi_attribute 25, 1
+   7              		.eabi_attribute 26, 1
+   8              		.eabi_attribute 30, 4
+   9              		.eabi_attribute 34, 1
+  10              		.eabi_attribute 18, 4
+  11              		.file	"aes-independant.c"
+  12              		.text
+  13              	.Ltext0:
+  14              		.cfi_sections	.debug_frame
+  15              		.section	.rodata.str1.1,"aMS",%progbits,1
+  16              	.LC0:
+  17 0000 25303258 		.ascii	"%02X\000"
+  17      00
+  18              	.LC1:
+  19 0005 0A00     		.ascii	"\012\000"
+  20              		.section	.text.send_bin,"ax",%progbits
+  21              		.align	1
+  22              		.global	send_bin
+  23              		.arch armv7e-m
+  24              		.syntax unified
+  25              		.thumb
+  26              		.thumb_func
+  27              		.fpu softvfp
+  29              	send_bin:
+  30              	.LVL0:
+  31              	.LFB0:
+  32              		.file 1 ".././crypto/aes-independant.c"
+   1:.././crypto/aes-independant.c **** /*
+   2:.././crypto/aes-independant.c ****     This file is part of the AESExplorer Example Targets
+   3:.././crypto/aes-independant.c ****     Copyright (C) 2012 Colin O'Flynn <coflynn@newae.com>
+   4:.././crypto/aes-independant.c **** 
+   5:.././crypto/aes-independant.c ****     This program is free software: you can redistribute it and/or modify
+   6:.././crypto/aes-independant.c ****     it under the terms of the GNU General Public License as published by
+   7:.././crypto/aes-independant.c ****     the Free Software Foundation, either version 3 of the License, or
+   8:.././crypto/aes-independant.c ****     (at your option) any later version.
+   9:.././crypto/aes-independant.c **** 
+  10:.././crypto/aes-independant.c ****     This program is distributed in the hope that it will be useful,
+  11:.././crypto/aes-independant.c ****     but WITHOUT ANY WARRANTY; without even the implied warranty of
+  12:.././crypto/aes-independant.c ****     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  13:.././crypto/aes-independant.c ****     GNU General Public License for more details.
+  14:.././crypto/aes-independant.c **** 
+  15:.././crypto/aes-independant.c ****     You should have received a copy of the GNU General Public License
+  16:.././crypto/aes-independant.c ****     along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  17:.././crypto/aes-independant.c **** */
+  18:.././crypto/aes-independant.c **** 
+  19:.././crypto/aes-independant.c **** #include "aes-independant.h"
+  20:.././crypto/aes-independant.c **** #include "hal.h"
+  21:.././crypto/aes-independant.c **** 
+  22:.././crypto/aes-independant.c **** #if HWCRYPTO
+  23:.././crypto/aes-independant.c **** 
+  24:.././crypto/aes-independant.c **** void aes_indep_init(void)
+  25:.././crypto/aes-independant.c **** {
+  26:.././crypto/aes-independant.c ****     HW_AES128_Init();
+  27:.././crypto/aes-independant.c **** }
+  28:.././crypto/aes-independant.c **** 
+  29:.././crypto/aes-independant.c **** void aes_indep_key(uint8_t * key)
+  30:.././crypto/aes-independant.c **** {
+  31:.././crypto/aes-independant.c ****     HW_AES128_LoadKey(key);
+  32:.././crypto/aes-independant.c **** }
+  33:.././crypto/aes-independant.c **** 
+  34:.././crypto/aes-independant.c **** void aes_indep_enc_pretrigger(uint8_t * pt)
+  35:.././crypto/aes-independant.c **** {
+  36:.././crypto/aes-independant.c ****     HW_AES128_Enc_pretrigger(pt);
+  37:.././crypto/aes-independant.c **** }
+  38:.././crypto/aes-independant.c **** 
+  39:.././crypto/aes-independant.c **** void aes_indep_enc_posttrigger(uint8_t * pt)
+  40:.././crypto/aes-independant.c **** {
+  41:.././crypto/aes-independant.c ****     HW_AES128_Enc_posttrigger(pt);
+  42:.././crypto/aes-independant.c **** }
+  43:.././crypto/aes-independant.c **** 
+  44:.././crypto/aes-independant.c **** void aes_indep_enc(uint8_t * pt)
+  45:.././crypto/aes-independant.c **** {
+  46:.././crypto/aes-independant.c ****     HW_AES128_Enc(pt);
+  47:.././crypto/aes-independant.c **** }
+  48:.././crypto/aes-independant.c **** 
+  49:.././crypto/aes-independant.c **** void aes_indep_mask(uint8_t * m, uint8_t len)
+  50:.././crypto/aes-independant.c **** {
+  51:.././crypto/aes-independant.c **** }
+  52:.././crypto/aes-independant.c **** 
+  53:.././crypto/aes-independant.c **** #elif defined(AVRCRYPTOLIB)
+  54:.././crypto/aes-independant.c **** #include "aes128_enc.h"
+  55:.././crypto/aes-independant.c **** #include "aes_keyschedule.h"
+  56:.././crypto/aes-independant.c **** 
+  57:.././crypto/aes-independant.c **** aes128_ctx_t ctx;
+  58:.././crypto/aes-independant.c **** 
+  59:.././crypto/aes-independant.c **** void aes_indep_init(void)
+  60:.././crypto/aes-independant.c **** {
+  61:.././crypto/aes-independant.c **** 	;
+  62:.././crypto/aes-independant.c **** }
+  63:.././crypto/aes-independant.c **** 
+  64:.././crypto/aes-independant.c **** void aes_indep_key(uint8_t * key)
+  65:.././crypto/aes-independant.c **** {
+  66:.././crypto/aes-independant.c **** 	aes128_init(key, &ctx);
+  67:.././crypto/aes-independant.c **** }
+  68:.././crypto/aes-independant.c **** 
+  69:.././crypto/aes-independant.c **** void aes_indep_enc(uint8_t * pt)
+  70:.././crypto/aes-independant.c **** {
+  71:.././crypto/aes-independant.c **** 	aes128_enc(pt, &ctx); /* encrypting the data block */
+  72:.././crypto/aes-independant.c **** }
+  73:.././crypto/aes-independant.c **** 
+  74:.././crypto/aes-independant.c **** void aes_indep_enc_pretrigger(uint8_t * pt)
+  75:.././crypto/aes-independant.c **** {
+  76:.././crypto/aes-independant.c ****     ;
+  77:.././crypto/aes-independant.c **** }
+  78:.././crypto/aes-independant.c **** 
+  79:.././crypto/aes-independant.c **** void aes_indep_enc_posttrigger(uint8_t * pt)
+  80:.././crypto/aes-independant.c **** {
+  81:.././crypto/aes-independant.c ****     ;
+  82:.././crypto/aes-independant.c **** }
+  83:.././crypto/aes-independant.c **** 
+  84:.././crypto/aes-independant.c **** void aes_indep_mask(uint8_t * m, uint8_t len)
+  85:.././crypto/aes-independant.c **** {
+  86:.././crypto/aes-independant.c **** }
+  87:.././crypto/aes-independant.c **** 
+  88:.././crypto/aes-independant.c **** #elif defined(SIMPLEAES)
+  89:.././crypto/aes-independant.c **** 
+  90:.././crypto/aes-independant.c **** uint8_t enckey[16];
+  91:.././crypto/aes-independant.c **** 
+  92:.././crypto/aes-independant.c **** void aes_indep_init(void)
+  93:.././crypto/aes-independant.c **** {
+  94:.././crypto/aes-independant.c **** 	;
+  95:.././crypto/aes-independant.c **** }
+  96:.././crypto/aes-independant.c **** 
+  97:.././crypto/aes-independant.c **** void aes_indep_key(uint8_t * key)
+  98:.././crypto/aes-independant.c **** {
+  99:.././crypto/aes-independant.c **** 	for(uint8_t i=0; i < 16; i++){
+ 100:.././crypto/aes-independant.c **** 		enckey[i] = key[i];
+ 101:.././crypto/aes-independant.c **** 	}
+ 102:.././crypto/aes-independant.c **** }
+ 103:.././crypto/aes-independant.c **** 
+ 104:.././crypto/aes-independant.c **** void aes_indep_enc(uint8_t * pt)
+ 105:.././crypto/aes-independant.c **** {
+ 106:.././crypto/aes-independant.c **** 	uint8_t * result = aes(pt, enckey);
+ 107:.././crypto/aes-independant.c **** 	for(uint8_t i=0; i < 16; i++){
+ 108:.././crypto/aes-independant.c **** 		pt[i] = result[i];
+ 109:.././crypto/aes-independant.c **** 	}
+ 110:.././crypto/aes-independant.c **** }
+ 111:.././crypto/aes-independant.c **** 
+ 112:.././crypto/aes-independant.c **** void aes_indep_enc_pretrigger(uint8_t * pt)
+ 113:.././crypto/aes-independant.c **** {
+ 114:.././crypto/aes-independant.c ****     ;
+ 115:.././crypto/aes-independant.c **** }
+ 116:.././crypto/aes-independant.c **** 
+ 117:.././crypto/aes-independant.c **** void aes_indep_enc_posttrigger(uint8_t * pt)
+ 118:.././crypto/aes-independant.c **** {
+ 119:.././crypto/aes-independant.c ****     ;
+ 120:.././crypto/aes-independant.c **** }
+ 121:.././crypto/aes-independant.c **** 
+ 122:.././crypto/aes-independant.c **** void aes_indep_mask(uint8_t * m, uint8_t len)
+ 123:.././crypto/aes-independant.c **** {
+ 124:.././crypto/aes-independant.c **** }
+ 125:.././crypto/aes-independant.c **** 
+ 126:.././crypto/aes-independant.c **** #elif defined(DPAV4)
+ 127:.././crypto/aes-independant.c **** 
+ 128:.././crypto/aes-independant.c **** #include "aes.h"
+ 129:.././crypto/aes-independant.c **** #include "aes_enc.h"
+ 130:.././crypto/aes-independant.c **** 
+ 131:.././crypto/aes-independant.c **** /*  This is the AES RSM 256 encryption function that call the generic AES RSM encryption core*/
+ 132:.././crypto/aes-independant.c **** void aes256_enc(uint8_t* j, void* buffer, aes256_ctx_t* ctx,uint8_t rng){
+ 133:.././crypto/aes-independant.c **** 	aes_encrypt_core(j,buffer, (aes_genctx_t*)ctx, 14,(uint8_t)rng);
+ 134:.././crypto/aes-independant.c **** }
+ 135:.././crypto/aes-independant.c **** 
+ 136:.././crypto/aes-independant.c **** aes256_ctx_t ctx;
+ 137:.././crypto/aes-independant.c **** 
+ 138:.././crypto/aes-independant.c **** void aes_indep_init(void)
+ 139:.././crypto/aes-independant.c **** {
+ 140:.././crypto/aes-independant.c ****     ;
+ 141:.././crypto/aes-independant.c **** }
+ 142:.././crypto/aes-independant.c **** 
+ 143:.././crypto/aes-independant.c **** void aes_indep_key(uint8_t * key)
+ 144:.././crypto/aes-independant.c **** {
+ 145:.././crypto/aes-independant.c **** 	aes256_init(key, &ctx);
+ 146:.././crypto/aes-independant.c **** }
+ 147:.././crypto/aes-independant.c **** 
+ 148:.././crypto/aes-independant.c **** void aes_indep_enc(uint8_t * pt)
+ 149:.././crypto/aes-independant.c **** {
+ 150:.././crypto/aes-independant.c **** 	static uint8_t j[0];
+ 151:.././crypto/aes-independant.c **** 
+ 152:.././crypto/aes-independant.c **** 	//Encryption with trigger enabled
+ 153:.././crypto/aes-independant.c **** 	aes256_enc(j, pt, &ctx, 1);
+ 154:.././crypto/aes-independant.c **** }
+ 155:.././crypto/aes-independant.c **** 
+ 156:.././crypto/aes-independant.c **** void aes_indep_enc_pretrigger(uint8_t * pt)
+ 157:.././crypto/aes-independant.c **** {
+ 158:.././crypto/aes-independant.c ****     ;
+ 159:.././crypto/aes-independant.c **** }
+ 160:.././crypto/aes-independant.c **** 
+ 161:.././crypto/aes-independant.c **** void aes_indep_enc_posttrigger(uint8_t * pt)
+ 162:.././crypto/aes-independant.c **** {
+ 163:.././crypto/aes-independant.c ****     ;
+ 164:.././crypto/aes-independant.c **** }
+ 165:.././crypto/aes-independant.c **** 
+ 166:.././crypto/aes-independant.c **** void aes_indep_mask(uint8_t * m, uint8_t len)
+ 167:.././crypto/aes-independant.c **** {
+ 168:.././crypto/aes-independant.c **** }
+ 169:.././crypto/aes-independant.c **** 
+ 170:.././crypto/aes-independant.c **** #elif defined(TINYAES128C)
+ 171:.././crypto/aes-independant.c **** 
+ 172:.././crypto/aes-independant.c **** #include "aes.h"
+ 173:.././crypto/aes-independant.c **** 
+ 174:.././crypto/aes-independant.c **** uint8_t enckey[16];
+ 175:.././crypto/aes-independant.c **** 
+ 176:.././crypto/aes-independant.c **** void send_bin(char* prefix, uint8_t* binarypayload, uint8_t size)
+ 177:.././crypto/aes-independant.c **** {
+  33              		.loc 1 177 1 view -0
+  34              		.cfi_startproc
+  35              		@ args = 0, pretend = 0, frame = 128
+  36              		@ frame_needed = 0, uses_anonymous_args = 0
+ 178:.././crypto/aes-independant.c ****     char buffer[128];
+  37              		.loc 1 178 5 view .LVU1
+ 179:.././crypto/aes-independant.c ****     strcpy(buffer, prefix);
+  38              		.loc 1 179 5 view .LVU2
+ 177:.././crypto/aes-independant.c ****     char buffer[128];
+  39              		.loc 1 177 1 is_stmt 0 view .LVU3
+  40 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+  41              	.LCFI0:
+  42              		.cfi_def_cfa_offset 20
+  43              		.cfi_offset 4, -20
+  44              		.cfi_offset 5, -16
+  45              		.cfi_offset 6, -12
+  46              		.cfi_offset 7, -8
+  47              		.cfi_offset 14, -4
+  48 0002 A1B0     		sub	sp, sp, #132
+  49              	.LCFI1:
+  50              		.cfi_def_cfa_offset 152
+ 177:.././crypto/aes-independant.c ****     char buffer[128];
+  51              		.loc 1 177 1 view .LVU4
+  52 0004 0E46     		mov	r6, r1
+  53              		.loc 1 179 5 view .LVU5
+  54 0006 0146     		mov	r1, r0
+  55              	.LVL1:
+  56              		.loc 1 179 5 view .LVU6
+  57 0008 6846     		mov	r0, sp
+  58              	.LVL2:
+ 177:.././crypto/aes-independant.c ****     char buffer[128];
+  59              		.loc 1 177 1 view .LVU7
+  60 000a 1546     		mov	r5, r2
+  61              		.loc 1 179 5 view .LVU8
+  62 000c FFF7FEFF 		bl	strcpy
+  63              	.LVL3:
+ 180:.././crypto/aes-independant.c ****     for (int i = 0; i < size; i++) {
+  64              		.loc 1 180 5 is_stmt 1 view .LVU9
+  65              	.LBB2:
+  66              		.loc 1 180 10 view .LVU10
+  67              	.LBB3:
+ 181:.././crypto/aes-independant.c ****          sprintf(buffer + strlen(buffer), "%02X", binarypayload[i]);
+  68              		.loc 1 181 10 is_stmt 0 view .LVU11
+  69 0010 0B4F     		ldr	r7, .L4
+  70              	.LBE3:
+ 180:.././crypto/aes-independant.c ****     for (int i = 0; i < size; i++) {
+  71              		.loc 1 180 14 view .LVU12
+  72 0012 0024     		movs	r4, #0
+  73              	.LVL4:
+  74              	.L2:
+ 180:.././crypto/aes-independant.c ****     for (int i = 0; i < size; i++) {
+  75              		.loc 1 180 21 is_stmt 1 discriminator 1 view .LVU13
+  76              	.LBB4:
+  77              		.loc 1 181 27 is_stmt 0 discriminator 1 view .LVU14
+  78 0014 6846     		mov	r0, sp
+  79 0016 FFF7FEFF 		bl	strlen
+  80              	.LVL5:
+  81              	.LBE4:
+ 180:.././crypto/aes-independant.c ****     for (int i = 0; i < size; i++) {
+  82              		.loc 1 180 5 discriminator 1 view .LVU15
+  83 001a A542     		cmp	r5, r4
+  84              	.LBB5:
+  85              		.loc 1 181 10 discriminator 1 view .LVU16
+  86 001c 6844     		add	r0, r0, sp
+  87              	.LBE5:
+ 180:.././crypto/aes-independant.c ****     for (int i = 0; i < size; i++) {
+  88              		.loc 1 180 5 discriminator 1 view .LVU17
+  89 001e 09DC     		bgt	.L3
+  90              	.LBE2:
+ 182:.././crypto/aes-independant.c ****     }
+ 183:.././crypto/aes-independant.c ****     sprintf(buffer + strlen(buffer), "\n");
+  91              		.loc 1 183 5 is_stmt 1 view .LVU18
+  92 0020 0849     		ldr	r1, .L4+4
+  93 0022 FFF7FEFF 		bl	strcpy
+  94              	.LVL6:
+ 184:.././crypto/aes-independant.c ****     simpleserial_put('r', 128, buffer);
+  95              		.loc 1 184 5 view .LVU19
+  96 0026 6A46     		mov	r2, sp
+  97 0028 8021     		movs	r1, #128
+  98 002a 7220     		movs	r0, #114
+  99 002c FFF7FEFF 		bl	simpleserial_put
+ 100              	.LVL7:
+ 185:.././crypto/aes-independant.c **** }
+ 101              		.loc 1 185 1 is_stmt 0 view .LVU20
+ 102 0030 21B0     		add	sp, sp, #132
+ 103              	.LCFI2:
+ 104              		.cfi_remember_state
+ 105              		.cfi_def_cfa_offset 20
+ 106              		@ sp needed
+ 107 0032 F0BD     		pop	{r4, r5, r6, r7, pc}
+ 108              	.LVL8:
+ 109              	.L3:
+ 110              	.LCFI3:
+ 111              		.cfi_restore_state
+ 112              	.LBB7:
+ 113              	.LBB6:
+ 181:.././crypto/aes-independant.c ****     }
+ 114              		.loc 1 181 10 is_stmt 1 discriminator 3 view .LVU21
+ 115 0034 325D     		ldrb	r2, [r6, r4]	@ zero_extendqisi2
+ 116 0036 3946     		mov	r1, r7
+ 117 0038 FFF7FEFF 		bl	sprintf
+ 118              	.LVL9:
+ 119              	.LBE6:
+ 180:.././crypto/aes-independant.c ****          sprintf(buffer + strlen(buffer), "%02X", binarypayload[i]);
+ 120              		.loc 1 180 31 discriminator 3 view .LVU22
+ 180:.././crypto/aes-independant.c ****          sprintf(buffer + strlen(buffer), "%02X", binarypayload[i]);
+ 121              		.loc 1 180 32 is_stmt 0 discriminator 3 view .LVU23
+ 122 003c 0134     		adds	r4, r4, #1
+ 123              	.LVL10:
+ 180:.././crypto/aes-independant.c ****          sprintf(buffer + strlen(buffer), "%02X", binarypayload[i]);
+ 124              		.loc 1 180 32 discriminator 3 view .LVU24
+ 125 003e E9E7     		b	.L2
+ 126              	.L5:
+ 127              		.align	2
+ 128              	.L4:
+ 129 0040 00000000 		.word	.LC0
+ 130 0044 05000000 		.word	.LC1
+ 131              	.LBE7:
+ 132              		.cfi_endproc
+ 133              	.LFE0:
+ 135              		.section	.text.aes_indep_init,"ax",%progbits
+ 136              		.align	1
+ 137              		.global	aes_indep_init
+ 138              		.syntax unified
+ 139              		.thumb
+ 140              		.thumb_func
+ 141              		.fpu softvfp
+ 143              	aes_indep_init:
+ 144              	.LFB1:
+ 186:.././crypto/aes-independant.c **** 
+ 187:.././crypto/aes-independant.c **** void aes_indep_init(void)
+ 188:.././crypto/aes-independant.c **** {
+ 145              		.loc 1 188 1 is_stmt 1 view -0
+ 146              		.cfi_startproc
+ 147              		@ args = 0, pretend = 0, frame = 0
+ 148              		@ frame_needed = 0, uses_anonymous_args = 0
+ 149              		@ link register save eliminated.
+ 189:.././crypto/aes-independant.c **** 	;
+ 150              		.loc 1 189 2 view .LVU26
+ 190:.././crypto/aes-independant.c **** }
+ 151              		.loc 1 190 1 is_stmt 0 view .LVU27
+ 152 0000 7047     		bx	lr
+ 153              		.cfi_endproc
+ 154              	.LFE1:
+ 156              		.section	.text.aes_indep_key,"ax",%progbits
+ 157              		.align	1
+ 158              		.global	aes_indep_key
+ 159              		.syntax unified
+ 160              		.thumb
+ 161              		.thumb_func
+ 162              		.fpu softvfp
+ 164              	aes_indep_key:
+ 165              	.LVL11:
+ 166              	.LFB2:
+ 191:.././crypto/aes-independant.c **** 
+ 192:.././crypto/aes-independant.c **** void aes_indep_key(uint8_t * key)
+ 193:.././crypto/aes-independant.c **** {
+ 167              		.loc 1 193 1 is_stmt 1 view -0
+ 168              		.cfi_startproc
+ 169              		@ args = 0, pretend = 0, frame = 0
+ 170              		@ frame_needed = 0, uses_anonymous_args = 0
+ 171              		@ link register save eliminated.
+ 194:.././crypto/aes-independant.c ****     AES128_ECB_indp_setkey(key);
+ 172              		.loc 1 194 5 view .LVU29
+ 173 0000 FFF7FEBF 		b	AES128_ECB_indp_setkey
+ 174              	.LVL12:
+ 175              		.loc 1 194 5 is_stmt 0 view .LVU30
+ 176              		.cfi_endproc
+ 177              	.LFE2:
+ 179              		.section	.text.aes_indep_enc,"ax",%progbits
+ 180              		.align	1
+ 181              		.global	aes_indep_enc
+ 182              		.syntax unified
+ 183              		.thumb
+ 184              		.thumb_func
+ 185              		.fpu softvfp
+ 187              	aes_indep_enc:
+ 188              	.LVL13:
+ 189              	.LFB3:
+ 195:.././crypto/aes-independant.c **** }
+ 196:.././crypto/aes-independant.c **** 
+ 197:.././crypto/aes-independant.c **** void aes_indep_enc(uint8_t * pt)
+ 198:.././crypto/aes-independant.c **** {
+ 190              		.loc 1 198 1 is_stmt 1 view -0
+ 191              		.cfi_startproc
+ 192              		@ args = 0, pretend = 0, frame = 0
+ 193              		@ frame_needed = 0, uses_anonymous_args = 0
+ 194              		@ link register save eliminated.
+ 199:.././crypto/aes-independant.c ****     AES128_ECB_indp_crypto(pt);
+ 195              		.loc 1 199 5 view .LVU32
+ 196 0000 FFF7FEBF 		b	AES128_ECB_indp_crypto
+ 197              	.LVL14:
+ 198              		.loc 1 199 5 is_stmt 0 view .LVU33
+ 199              		.cfi_endproc
+ 200              	.LFE3:
+ 202              		.section	.text.aes_indep_enc_pretrigger,"ax",%progbits
+ 203              		.align	1
+ 204              		.global	aes_indep_enc_pretrigger
+ 205              		.syntax unified
+ 206              		.thumb
+ 207              		.thumb_func
+ 208              		.fpu softvfp
+ 210              	aes_indep_enc_pretrigger:
+ 211              	.LVL15:
+ 212              	.LFB4:
+ 200:.././crypto/aes-independant.c **** }
+ 201:.././crypto/aes-independant.c **** 
+ 202:.././crypto/aes-independant.c **** void aes_indep_enc_pretrigger(uint8_t * pt)
+ 203:.././crypto/aes-independant.c **** {
+ 213              		.loc 1 203 1 is_stmt 1 view -0
+ 214              		.cfi_startproc
+ 215              		@ args = 0, pretend = 0, frame = 0
+ 216              		@ frame_needed = 0, uses_anonymous_args = 0
+ 217              		@ link register save eliminated.
+ 204:.././crypto/aes-independant.c ****     ;
+ 218              		.loc 1 204 5 view .LVU35
+ 205:.././crypto/aes-independant.c **** }
+ 219              		.loc 1 205 1 is_stmt 0 view .LVU36
+ 220 0000 7047     		bx	lr
+ 221              		.cfi_endproc
+ 222              	.LFE4:
+ 224              		.section	.text.aes_indep_enc_posttrigger,"ax",%progbits
+ 225              		.align	1
+ 226              		.global	aes_indep_enc_posttrigger
+ 227              		.syntax unified
+ 228              		.thumb
+ 229              		.thumb_func
+ 230              		.fpu softvfp
+ 232              	aes_indep_enc_posttrigger:
+ 233              	.LFB8:
+ 234              		.cfi_startproc
+ 235              		@ args = 0, pretend = 0, frame = 0
+ 236              		@ frame_needed = 0, uses_anonymous_args = 0
+ 237              		@ link register save eliminated.
+ 238 0000 7047     		bx	lr
+ 239              		.cfi_endproc
+ 240              	.LFE8:
+ 242              		.section	.text.aes_indep_mask,"ax",%progbits
+ 243              		.align	1
+ 244              		.global	aes_indep_mask
+ 245              		.syntax unified
+ 246              		.thumb
+ 247              		.thumb_func
+ 248              		.fpu softvfp
+ 250              	aes_indep_mask:
+ 251              	.LVL16:
+ 252              	.LFB6:
+ 206:.././crypto/aes-independant.c **** 
+ 207:.././crypto/aes-independant.c **** void aes_indep_enc_posttrigger(uint8_t * pt)
+ 208:.././crypto/aes-independant.c **** {
+ 209:.././crypto/aes-independant.c ****     ;
+ 210:.././crypto/aes-independant.c **** }
+ 211:.././crypto/aes-independant.c **** 
+ 212:.././crypto/aes-independant.c **** void aes_indep_mask(uint8_t * m, uint8_t len)
+ 213:.././crypto/aes-independant.c **** {
+ 253              		.loc 1 213 1 is_stmt 1 view -0
+ 254              		.cfi_startproc
+ 255              		@ args = 0, pretend = 0, frame = 0
+ 256              		@ frame_needed = 0, uses_anonymous_args = 0
+ 257              		@ link register save eliminated.
+ 214:.././crypto/aes-independant.c **** }
+ 258              		.loc 1 214 1 view .LVU38
+ 259 0000 7047     		bx	lr
+ 260              		.cfi_endproc
+ 261              	.LFE6:
+ 263              		.global	enckey
+ 264              		.bss
+ 267              	enckey:
+ 268 0000 00000000 		.space	16
+ 268      00000000 
+ 268      00000000 
+ 268      00000000 
+ 269              		.text
+ 270              	.Letext0:
+ 271              		.file 2 "/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/arm-none-eabi/include/machine/_
+ 272              		.file 3 "/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/arm-none-eabi/include/sys/_stdi
+ 273              		.file 4 "<built-in>"
+ 274              		.file 5 ".././crypto/tiny-AES128-C/aes.h"
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 aes-independant.c
+     /tmp/ccUH0LqX.s:21     .text.send_bin:0000000000000000 $t
+     /tmp/ccUH0LqX.s:29     .text.send_bin:0000000000000000 send_bin
+     /tmp/ccUH0LqX.s:129    .text.send_bin:0000000000000040 $d
+     /tmp/ccUH0LqX.s:136    .text.aes_indep_init:0000000000000000 $t
+     /tmp/ccUH0LqX.s:143    .text.aes_indep_init:0000000000000000 aes_indep_init
+     /tmp/ccUH0LqX.s:157    .text.aes_indep_key:0000000000000000 $t
+     /tmp/ccUH0LqX.s:164    .text.aes_indep_key:0000000000000000 aes_indep_key
+     /tmp/ccUH0LqX.s:180    .text.aes_indep_enc:0000000000000000 $t
+     /tmp/ccUH0LqX.s:187    .text.aes_indep_enc:0000000000000000 aes_indep_enc
+     /tmp/ccUH0LqX.s:203    .text.aes_indep_enc_pretrigger:0000000000000000 $t
+     /tmp/ccUH0LqX.s:210    .text.aes_indep_enc_pretrigger:0000000000000000 aes_indep_enc_pretrigger
+     /tmp/ccUH0LqX.s:225    .text.aes_indep_enc_posttrigger:0000000000000000 $t
+     /tmp/ccUH0LqX.s:232    .text.aes_indep_enc_posttrigger:0000000000000000 aes_indep_enc_posttrigger
+     /tmp/ccUH0LqX.s:243    .text.aes_indep_mask:0000000000000000 $t
+     /tmp/ccUH0LqX.s:250    .text.aes_indep_mask:0000000000000000 aes_indep_mask
+     /tmp/ccUH0LqX.s:267    .bss:0000000000000000 enckey
+     /tmp/ccUH0LqX.s:268    .bss:0000000000000000 $d
+
+UNDEFINED SYMBOLS
+strcpy
+strlen
+simpleserial_put
+sprintf
+AES128_ECB_indp_setkey
+AES128_ECB_indp_crypto

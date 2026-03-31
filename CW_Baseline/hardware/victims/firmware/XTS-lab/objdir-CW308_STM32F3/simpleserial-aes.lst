@@ -1,0 +1,1087 @@
+   1              		.cpu cortex-m4
+   2              		.eabi_attribute 20, 1
+   3              		.eabi_attribute 21, 1
+   4              		.eabi_attribute 23, 3
+   5              		.eabi_attribute 24, 1
+   6              		.eabi_attribute 25, 1
+   7              		.eabi_attribute 26, 1
+   8              		.eabi_attribute 30, 4
+   9              		.eabi_attribute 34, 1
+  10              		.eabi_attribute 18, 4
+  11              		.file	"simpleserial-aes.c"
+  12              		.text
+  13              	.Ltext0:
+  14              		.cfi_sections	.debug_frame
+  15              		.section	.text.set_enc_key,"ax",%progbits
+  16              		.align	1
+  17              		.global	set_enc_key
+  18              		.arch armv7e-m
+  19              		.syntax unified
+  20              		.thumb
+  21              		.thumb_func
+  22              		.fpu softvfp
+  24              	set_enc_key:
+  25              	.LVL0:
+  26              	.LFB0:
+  27              		.file 1 "simpleserial-aes.c"
+   1:simpleserial-aes.c **** /*
+   2:simpleserial-aes.c ****     This file is part of the ChipWhisperer Example Targets
+   3:simpleserial-aes.c ****     Copyright (C) 2012-2017 NewAE Technology Inc.
+   4:simpleserial-aes.c **** 
+   5:simpleserial-aes.c ****     This program is free software: you can redistribute it and/or modify
+   6:simpleserial-aes.c ****     it under the terms of the GNU General Public License as published by
+   7:simpleserial-aes.c ****     the Free Software Foundation, either version 3 of the License, or
+   8:simpleserial-aes.c ****     (at your option) any later version.
+   9:simpleserial-aes.c **** 
+  10:simpleserial-aes.c ****     This program is distributed in the hope that it will be useful,
+  11:simpleserial-aes.c ****     but WITHOUT ANY WARRANTY; without even the implied warranty of
+  12:simpleserial-aes.c ****     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  13:simpleserial-aes.c ****     GNU General Public License for more details.
+  14:simpleserial-aes.c **** 
+  15:simpleserial-aes.c ****     You should have received a copy of the GNU General Public License
+  16:simpleserial-aes.c ****     along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  17:simpleserial-aes.c **** */
+  18:simpleserial-aes.c **** 
+  19:simpleserial-aes.c **** #include "aes-independant.h"
+  20:simpleserial-aes.c **** #include "hal.h"
+  21:simpleserial-aes.c **** #include "simpleserial.h"
+  22:simpleserial-aes.c **** #include <stdint.h>
+  23:simpleserial-aes.c **** #include <stdlib.h>
+  24:simpleserial-aes.c **** #include <inttypes.h>
+  25:simpleserial-aes.c **** 
+  26:simpleserial-aes.c **** uint8_t set_enc_key(uint8_t* k, uint8_t len)
+  27:simpleserial-aes.c **** {
+  28              		.loc 1 27 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  28:simpleserial-aes.c **** 	xts_enc_key(k);
+  32              		.loc 1 28 2 view .LVU1
+  27:simpleserial-aes.c **** 	xts_enc_key(k);
+  33              		.loc 1 27 1 is_stmt 0 view .LVU2
+  34 0000 08B5     		push	{r3, lr}
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 8
+  37              		.cfi_offset 3, -8
+  38              		.cfi_offset 14, -4
+  39              		.loc 1 28 2 view .LVU3
+  40 0002 FFF7FEFF 		bl	xts_enc_key
+  41              	.LVL1:
+  29:simpleserial-aes.c **** 	return 0x00;
+  42              		.loc 1 29 2 is_stmt 1 view .LVU4
+  30:simpleserial-aes.c **** }
+  43              		.loc 1 30 1 is_stmt 0 view .LVU5
+  44 0006 0020     		movs	r0, #0
+  45 0008 08BD     		pop	{r3, pc}
+  46              		.cfi_endproc
+  47              	.LFE0:
+  49              		.section	.text.set_twk_key,"ax",%progbits
+  50              		.align	1
+  51              		.global	set_twk_key
+  52              		.syntax unified
+  53              		.thumb
+  54              		.thumb_func
+  55              		.fpu softvfp
+  57              	set_twk_key:
+  58              	.LVL2:
+  59              	.LFB1:
+  31:simpleserial-aes.c **** 
+  32:simpleserial-aes.c **** uint8_t set_twk_key(uint8_t* k, uint8_t len)
+  33:simpleserial-aes.c **** {
+  60              		.loc 1 33 1 is_stmt 1 view -0
+  61              		.cfi_startproc
+  62              		@ args = 0, pretend = 0, frame = 0
+  63              		@ frame_needed = 0, uses_anonymous_args = 0
+  34:simpleserial-aes.c **** 	xts_twk_key(k);
+  64              		.loc 1 34 2 view .LVU7
+  33:simpleserial-aes.c **** 	xts_twk_key(k);
+  65              		.loc 1 33 1 is_stmt 0 view .LVU8
+  66 0000 08B5     		push	{r3, lr}
+  67              	.LCFI1:
+  68              		.cfi_def_cfa_offset 8
+  69              		.cfi_offset 3, -8
+  70              		.cfi_offset 14, -4
+  71              		.loc 1 34 2 view .LVU9
+  72 0002 FFF7FEFF 		bl	xts_twk_key
+  73              	.LVL3:
+  35:simpleserial-aes.c **** 	return 0x00;
+  74              		.loc 1 35 2 is_stmt 1 view .LVU10
+  36:simpleserial-aes.c **** }
+  75              		.loc 1 36 1 is_stmt 0 view .LVU11
+  76 0006 0020     		movs	r0, #0
+  77 0008 08BD     		pop	{r3, pc}
+  78              		.cfi_endproc
+  79              	.LFE1:
+  81              		.section	.text.set_ptx,"ax",%progbits
+  82              		.align	1
+  83              		.global	set_ptx
+  84              		.syntax unified
+  85              		.thumb
+  86              		.thumb_func
+  87              		.fpu softvfp
+  89              	set_ptx:
+  90              	.LVL4:
+  91              	.LFB2:
+  37:simpleserial-aes.c **** 
+  38:simpleserial-aes.c **** uint8_t set_ptx(uint8_t* ptx, uint8_t len)
+  39:simpleserial-aes.c **** {
+  92              		.loc 1 39 1 is_stmt 1 view -0
+  93              		.cfi_startproc
+  94              		@ args = 0, pretend = 0, frame = 0
+  95              		@ frame_needed = 0, uses_anonymous_args = 0
+  40:simpleserial-aes.c **** 	xts_set_ptx(ptx);
+  96              		.loc 1 40 2 view .LVU13
+  39:simpleserial-aes.c **** 	xts_set_ptx(ptx);
+  97              		.loc 1 39 1 is_stmt 0 view .LVU14
+  98 0000 08B5     		push	{r3, lr}
+  99              	.LCFI2:
+ 100              		.cfi_def_cfa_offset 8
+ 101              		.cfi_offset 3, -8
+ 102              		.cfi_offset 14, -4
+ 103              		.loc 1 40 2 view .LVU15
+ 104 0002 FFF7FEFF 		bl	xts_set_ptx
+ 105              	.LVL5:
+  41:simpleserial-aes.c **** 	return 0x00;
+ 106              		.loc 1 41 2 is_stmt 1 view .LVU16
+  42:simpleserial-aes.c **** }
+ 107              		.loc 1 42 1 is_stmt 0 view .LVU17
+ 108 0006 0020     		movs	r0, #0
+ 109 0008 08BD     		pop	{r3, pc}
+ 110              		.cfi_endproc
+ 111              	.LFE2:
+ 113              		.section	.text.set_sec_addr,"ax",%progbits
+ 114              		.align	1
+ 115              		.global	set_sec_addr
+ 116              		.syntax unified
+ 117              		.thumb
+ 118              		.thumb_func
+ 119              		.fpu softvfp
+ 121              	set_sec_addr:
+ 122              	.LVL6:
+ 123              	.LFB3:
+  43:simpleserial-aes.c **** uint8_t set_sec_addr(uint8_t* sec_addr, uint8_t len)
+  44:simpleserial-aes.c **** {
+ 124              		.loc 1 44 1 is_stmt 1 view -0
+ 125              		.cfi_startproc
+ 126              		@ args = 0, pretend = 0, frame = 0
+ 127              		@ frame_needed = 0, uses_anonymous_args = 0
+  45:simpleserial-aes.c **** 	//send_bin("Sent Sec_Add: ", sec_addr, 8);
+  46:simpleserial-aes.c **** 	uint64_t sec_addr64 = (uint64_t)sec_addr[7] | ((uint64_t)sec_addr[6] << 8) | ((uint64_t)sec_addr[5
+ 128              		.loc 1 46 2 view .LVU19
+  47:simpleserial-aes.c ****     		| ((uint64_t)sec_addr[3] << 32) | ((uint64_t)sec_addr[2] << 40) | ((uint64_t)sec_addr[1] << 4
+  48:simpleserial-aes.c **** 	xts_set_sec_addr(sec_addr64);
+ 129              		.loc 1 48 2 view .LVU20
+  44:simpleserial-aes.c **** 	//send_bin("Sent Sec_Add: ", sec_addr, 8);
+ 130              		.loc 1 44 1 is_stmt 0 view .LVU21
+ 131 0000 08B5     		push	{r3, lr}
+ 132              	.LCFI3:
+ 133              		.cfi_def_cfa_offset 8
+ 134              		.cfi_offset 3, -8
+ 135              		.cfi_offset 14, -4
+ 136 0002 0168     		ldr	r1, [r0]	@ unaligned
+ 137              	.LVL7:
+  44:simpleserial-aes.c **** 	//send_bin("Sent Sec_Add: ", sec_addr, 8);
+ 138              		.loc 1 44 1 view .LVU22
+ 139 0004 4068     		ldr	r0, [r0, #4]	@ unaligned
+ 140              	.LVL8:
+ 141              		.loc 1 48 2 view .LVU23
+ 142 0006 09BA     		rev	r1, r1
+ 143 0008 00BA     		rev	r0, r0
+ 144 000a FFF7FEFF 		bl	xts_set_sec_addr
+ 145              	.LVL9:
+  49:simpleserial-aes.c **** 	return 0x00;
+ 146              		.loc 1 49 2 is_stmt 1 view .LVU24
+  50:simpleserial-aes.c **** }
+ 147              		.loc 1 50 1 is_stmt 0 view .LVU25
+ 148 000e 0020     		movs	r0, #0
+ 149 0010 08BD     		pop	{r3, pc}
+ 150              		.cfi_endproc
+ 151              	.LFE3:
+ 153              		.section	.text.set_sec_len,"ax",%progbits
+ 154              		.align	1
+ 155              		.global	set_sec_len
+ 156              		.syntax unified
+ 157              		.thumb
+ 158              		.thumb_func
+ 159              		.fpu softvfp
+ 161              	set_sec_len:
+ 162              	.LVL10:
+ 163              	.LFB4:
+  51:simpleserial-aes.c **** uint8_t set_sec_len(uint8_t* sec_len, uint8_t len)
+  52:simpleserial-aes.c **** {
+ 164              		.loc 1 52 1 is_stmt 1 view -0
+ 165              		.cfi_startproc
+ 166              		@ args = 0, pretend = 0, frame = 0
+ 167              		@ frame_needed = 0, uses_anonymous_args = 0
+  53:simpleserial-aes.c **** 	uint32_t sec_len32 = (uint32_t)sec_len[3] | ((uint32_t)sec_len[2] << 8) | ((uint32_t)sec_len[1] <<
+ 168              		.loc 1 53 2 view .LVU27
+  54:simpleserial-aes.c **** 	xts_set_sec_len(sec_len32);
+ 169              		.loc 1 54 2 view .LVU28
+  52:simpleserial-aes.c **** 	uint32_t sec_len32 = (uint32_t)sec_len[3] | ((uint32_t)sec_len[2] << 8) | ((uint32_t)sec_len[1] <<
+ 170              		.loc 1 52 1 is_stmt 0 view .LVU29
+ 171 0000 08B5     		push	{r3, lr}
+ 172              	.LCFI4:
+ 173              		.cfi_def_cfa_offset 8
+ 174              		.cfi_offset 3, -8
+ 175              		.cfi_offset 14, -4
+ 176 0002 0068     		ldr	r0, [r0]	@ unaligned
+ 177              	.LVL11:
+ 178              		.loc 1 54 2 view .LVU30
+ 179 0004 00BA     		rev	r0, r0
+ 180 0006 FFF7FEFF 		bl	xts_set_sec_len
+ 181              	.LVL12:
+  55:simpleserial-aes.c **** 	return 0x00;
+ 182              		.loc 1 55 2 is_stmt 1 view .LVU31
+  56:simpleserial-aes.c **** }
+ 183              		.loc 1 56 1 is_stmt 0 view .LVU32
+ 184 000a 0020     		movs	r0, #0
+ 185 000c 08BD     		pop	{r3, pc}
+ 186              		.cfi_endproc
+ 187              	.LFE4:
+ 189              		.section	.rodata.str1.1,"aMS",%progbits,1
+ 190              	.LC0:
+ 191 0000 496E6974 		.ascii	"Init Finished\000"
+ 191      2046696E 
+ 191      69736865 
+ 191      6400
+ 192              		.section	.text.init_sec_enc,"ax",%progbits
+ 193              		.align	1
+ 194              		.global	init_sec_enc
+ 195              		.syntax unified
+ 196              		.thumb
+ 197              		.thumb_func
+ 198              		.fpu softvfp
+ 200              	init_sec_enc:
+ 201              	.LVL13:
+ 202              	.LFB5:
+  57:simpleserial-aes.c **** 
+  58:simpleserial-aes.c **** uint8_t init_sec_enc(uint8_t* i, uint8_t len)
+  59:simpleserial-aes.c **** {
+ 203              		.loc 1 59 1 is_stmt 1 view -0
+ 204              		.cfi_startproc
+ 205              		@ args = 0, pretend = 0, frame = 0
+ 206              		@ frame_needed = 0, uses_anonymous_args = 0
+  60:simpleserial-aes.c **** 	trigger_high();
+ 207              		.loc 1 60 2 view .LVU34
+  59:simpleserial-aes.c **** 	trigger_high();
+ 208              		.loc 1 59 1 is_stmt 0 view .LVU35
+ 209 0000 08B5     		push	{r3, lr}
+ 210              	.LCFI5:
+ 211              		.cfi_def_cfa_offset 8
+ 212              		.cfi_offset 3, -8
+ 213              		.cfi_offset 14, -4
+ 214              		.loc 1 60 2 view .LVU36
+ 215 0002 FFF7FEFF 		bl	trigger_high
+ 216              	.LVL14:
+  61:simpleserial-aes.c **** 	xts_init_enc();
+ 217              		.loc 1 61 2 is_stmt 1 view .LVU37
+ 218 0006 FFF7FEFF 		bl	xts_init_enc
+ 219              	.LVL15:
+  62:simpleserial-aes.c ****         trigger_low();
+ 220              		.loc 1 62 9 view .LVU38
+ 221 000a FFF7FEFF 		bl	trigger_low
+ 222              	.LVL16:
+  63:simpleserial-aes.c ****         simpleserial_put('r', 32, "Init Finished");
+ 223              		.loc 1 63 9 view .LVU39
+ 224 000e 034A     		ldr	r2, .L7
+ 225 0010 2021     		movs	r1, #32
+ 226 0012 7220     		movs	r0, #114
+ 227 0014 FFF7FEFF 		bl	simpleserial_put
+ 228              	.LVL17:
+  64:simpleserial-aes.c **** 	return 0x00;
+ 229              		.loc 1 64 2 view .LVU40
+  65:simpleserial-aes.c **** }
+ 230              		.loc 1 65 1 is_stmt 0 view .LVU41
+ 231 0018 0020     		movs	r0, #0
+ 232 001a 08BD     		pop	{r3, pc}
+ 233              	.L8:
+ 234              		.align	2
+ 235              	.L7:
+ 236 001c 00000000 		.word	.LC0
+ 237              		.cfi_endproc
+ 238              	.LFE5:
+ 240              		.section	.rodata.str1.1
+ 241              	.LC1:
+ 242 000e 526F756E 		.ascii	"Round Finished\000"
+ 242      64204669 
+ 242      6E697368 
+ 242      656400
+ 243              		.section	.text.enc_round,"ax",%progbits
+ 244              		.align	1
+ 245              		.global	enc_round
+ 246              		.syntax unified
+ 247              		.thumb
+ 248              		.thumb_func
+ 249              		.fpu softvfp
+ 251              	enc_round:
+ 252              	.LVL18:
+ 253              	.LFB6:
+  66:simpleserial-aes.c **** 
+  67:simpleserial-aes.c **** uint8_t enc_round(uint8_t* i, uint8_t len)
+  68:simpleserial-aes.c **** {
+ 254              		.loc 1 68 1 is_stmt 1 view -0
+ 255              		.cfi_startproc
+ 256              		@ args = 0, pretend = 0, frame = 0
+ 257              		@ frame_needed = 0, uses_anonymous_args = 0
+  69:simpleserial-aes.c **** 	trigger_high();
+ 258              		.loc 1 69 2 view .LVU43
+  68:simpleserial-aes.c **** 	trigger_high();
+ 259              		.loc 1 68 1 is_stmt 0 view .LVU44
+ 260 0000 08B5     		push	{r3, lr}
+ 261              	.LCFI6:
+ 262              		.cfi_def_cfa_offset 8
+ 263              		.cfi_offset 3, -8
+ 264              		.cfi_offset 14, -4
+ 265              		.loc 1 69 2 view .LVU45
+ 266 0002 FFF7FEFF 		bl	trigger_high
+ 267              	.LVL19:
+  70:simpleserial-aes.c **** 	xts_enc_round();
+ 268              		.loc 1 70 2 is_stmt 1 view .LVU46
+ 269 0006 FFF7FEFF 		bl	xts_enc_round
+ 270              	.LVL20:
+  71:simpleserial-aes.c ****         trigger_low();
+ 271              		.loc 1 71 9 view .LVU47
+ 272 000a FFF7FEFF 		bl	trigger_low
+ 273              	.LVL21:
+  72:simpleserial-aes.c ****         simpleserial_put('r', 32, "Round Finished");
+ 274              		.loc 1 72 9 view .LVU48
+ 275 000e 034A     		ldr	r2, .L10
+ 276 0010 2021     		movs	r1, #32
+ 277 0012 7220     		movs	r0, #114
+ 278 0014 FFF7FEFF 		bl	simpleserial_put
+ 279              	.LVL22:
+  73:simpleserial-aes.c **** 	return 0x00;
+ 280              		.loc 1 73 2 view .LVU49
+  74:simpleserial-aes.c **** }
+ 281              		.loc 1 74 1 is_stmt 0 view .LVU50
+ 282 0018 0020     		movs	r0, #0
+ 283 001a 08BD     		pop	{r3, pc}
+ 284              	.L11:
+ 285              		.align	2
+ 286              	.L10:
+ 287 001c 0E000000 		.word	.LC1
+ 288              		.cfi_endproc
+ 289              	.LFE6:
+ 291              		.section	.rodata.str1.1
+ 292              	.LC2:
+ 293 001d 00       		.ascii	"\000"
+ 294              		.section	.text.enc_round_gfless,"ax",%progbits
+ 295              		.align	1
+ 296              		.global	enc_round_gfless
+ 297              		.syntax unified
+ 298              		.thumb
+ 299              		.thumb_func
+ 300              		.fpu softvfp
+ 302              	enc_round_gfless:
+ 303              	.LVL23:
+ 304              	.LFB7:
+  75:simpleserial-aes.c **** 
+  76:simpleserial-aes.c **** uint8_t enc_round_gfless(uint8_t* i, uint8_t len)
+  77:simpleserial-aes.c **** {
+ 305              		.loc 1 77 1 is_stmt 1 view -0
+ 306              		.cfi_startproc
+ 307              		@ args = 0, pretend = 0, frame = 0
+ 308              		@ frame_needed = 0, uses_anonymous_args = 0
+  78:simpleserial-aes.c **** 	trigger_high();
+ 309              		.loc 1 78 2 view .LVU52
+  77:simpleserial-aes.c **** 	trigger_high();
+ 310              		.loc 1 77 1 is_stmt 0 view .LVU53
+ 311 0000 10B5     		push	{r4, lr}
+ 312              	.LCFI7:
+ 313              		.cfi_def_cfa_offset 8
+ 314              		.cfi_offset 4, -8
+ 315              		.cfi_offset 14, -4
+ 316              		.loc 1 78 2 view .LVU54
+ 317 0002 FFF7FEFF 		bl	trigger_high
+ 318              	.LVL24:
+  79:simpleserial-aes.c **** 	uint8_t* ctx = xts_enc_round_gfless();
+ 319              		.loc 1 79 2 is_stmt 1 view .LVU55
+ 320              		.loc 1 79 17 is_stmt 0 view .LVU56
+ 321 0006 FFF7FEFF 		bl	xts_enc_round_gfless
+ 322              	.LVL25:
+ 323 000a 0446     		mov	r4, r0
+ 324              	.LVL26:
+  80:simpleserial-aes.c ****         trigger_low();
+ 325              		.loc 1 80 9 is_stmt 1 view .LVU57
+ 326 000c FFF7FEFF 		bl	trigger_low
+ 327              	.LVL27:
+  81:simpleserial-aes.c ****         //simpleserial_put('r', 32, "Sector part encrypted");
+  82:simpleserial-aes.c ****         send_bin("", ctx, 16);
+ 328              		.loc 1 82 9 view .LVU58
+ 329 0010 1022     		movs	r2, #16
+ 330 0012 2146     		mov	r1, r4
+ 331 0014 0248     		ldr	r0, .L13
+ 332 0016 FFF7FEFF 		bl	send_bin
+ 333              	.LVL28:
+  83:simpleserial-aes.c **** 	return 0x00;
+ 334              		.loc 1 83 2 view .LVU59
+  84:simpleserial-aes.c **** }
+ 335              		.loc 1 84 1 is_stmt 0 view .LVU60
+ 336 001a 0020     		movs	r0, #0
+ 337 001c 10BD     		pop	{r4, pc}
+ 338              	.LVL29:
+ 339              	.L14:
+ 340              		.loc 1 84 1 view .LVU61
+ 341 001e 00BF     		.align	2
+ 342              	.L13:
+ 343 0020 1D000000 		.word	.LC2
+ 344              		.cfi_endproc
+ 345              	.LFE7:
+ 347              		.section	.rodata.str1.1
+ 348              	.LC3:
+ 349 001e 4746204D 		.ascii	"GF Multiplication performed\000"
+ 349      756C7469 
+ 349      706C6963 
+ 349      6174696F 
+ 349      6E207065 
+ 350              		.section	.text.do_gf,"ax",%progbits
+ 351              		.align	1
+ 352              		.global	do_gf
+ 353              		.syntax unified
+ 354              		.thumb
+ 355              		.thumb_func
+ 356              		.fpu softvfp
+ 358              	do_gf:
+ 359              	.LVL30:
+ 360              	.LFB8:
+  85:simpleserial-aes.c **** 
+  86:simpleserial-aes.c **** uint8_t do_gf(uint8_t* i, uint8_t len)
+  87:simpleserial-aes.c **** {
+ 361              		.loc 1 87 1 is_stmt 1 view -0
+ 362              		.cfi_startproc
+ 363              		@ args = 0, pretend = 0, frame = 0
+ 364              		@ frame_needed = 0, uses_anonymous_args = 0
+  88:simpleserial-aes.c **** 	trigger_high();
+ 365              		.loc 1 88 2 view .LVU63
+  87:simpleserial-aes.c **** 	trigger_high();
+ 366              		.loc 1 87 1 is_stmt 0 view .LVU64
+ 367 0000 08B5     		push	{r3, lr}
+ 368              	.LCFI8:
+ 369              		.cfi_def_cfa_offset 8
+ 370              		.cfi_offset 3, -8
+ 371              		.cfi_offset 14, -4
+ 372              		.loc 1 88 2 view .LVU65
+ 373 0002 FFF7FEFF 		bl	trigger_high
+ 374              	.LVL31:
+  89:simpleserial-aes.c **** 	uint8_t* gf_ret = xts_do_gf();
+ 375              		.loc 1 89 2 is_stmt 1 view .LVU66
+ 376              		.loc 1 89 20 is_stmt 0 view .LVU67
+ 377 0006 FFF7FEFF 		bl	xts_do_gf
+ 378              	.LVL32:
+  90:simpleserial-aes.c ****         trigger_low();
+ 379              		.loc 1 90 9 is_stmt 1 view .LVU68
+ 380 000a FFF7FEFF 		bl	trigger_low
+ 381              	.LVL33:
+  91:simpleserial-aes.c ****         //send_bin("Tweak after MulX: ", gf_ret, 16);
+  92:simpleserial-aes.c ****         simpleserial_put('r', 32, "GF Multiplication performed");
+ 382              		.loc 1 92 9 view .LVU69
+ 383 000e 034A     		ldr	r2, .L16
+ 384 0010 2021     		movs	r1, #32
+ 385 0012 7220     		movs	r0, #114
+ 386 0014 FFF7FEFF 		bl	simpleserial_put
+ 387              	.LVL34:
+  93:simpleserial-aes.c **** 	return 0x00;
+ 388              		.loc 1 93 2 view .LVU70
+  94:simpleserial-aes.c **** }
+ 389              		.loc 1 94 1 is_stmt 0 view .LVU71
+ 390 0018 0020     		movs	r0, #0
+ 391 001a 08BD     		pop	{r3, pc}
+ 392              	.L17:
+ 393              		.align	2
+ 394              	.L16:
+ 395 001c 1E000000 		.word	.LC3
+ 396              		.cfi_endproc
+ 397              	.LFE8:
+ 399              		.section	.rodata.str1.1
+ 400              	.LC4:
+ 401 003a 54776561 		.ascii	"Tweak Injected\000"
+ 401      6B20496E 
+ 401      6A656374 
+ 401      656400
+ 402              		.section	.text.inject_tweak,"ax",%progbits
+ 403              		.align	1
+ 404              		.global	inject_tweak
+ 405              		.syntax unified
+ 406              		.thumb
+ 407              		.thumb_func
+ 408              		.fpu softvfp
+ 410              	inject_tweak:
+ 411              	.LVL35:
+ 412              	.LFB9:
+  95:simpleserial-aes.c **** 
+  96:simpleserial-aes.c **** uint8_t inject_tweak(uint8_t* twk, uint8_t len){
+ 413              		.loc 1 96 48 is_stmt 1 view -0
+ 414              		.cfi_startproc
+ 415              		@ args = 0, pretend = 0, frame = 0
+ 416              		@ frame_needed = 0, uses_anonymous_args = 0
+  97:simpleserial-aes.c **** 	xts_inject_tweak(twk);
+ 417              		.loc 1 97 2 view .LVU73
+  96:simpleserial-aes.c **** 	xts_inject_tweak(twk);
+ 418              		.loc 1 96 48 is_stmt 0 view .LVU74
+ 419 0000 08B5     		push	{r3, lr}
+ 420              	.LCFI9:
+ 421              		.cfi_def_cfa_offset 8
+ 422              		.cfi_offset 3, -8
+ 423              		.cfi_offset 14, -4
+ 424              		.loc 1 97 2 view .LVU75
+ 425 0002 FFF7FEFF 		bl	xts_inject_tweak
+ 426              	.LVL36:
+  98:simpleserial-aes.c **** 	simpleserial_put('r', 32, "Tweak Injected");
+ 427              		.loc 1 98 2 is_stmt 1 view .LVU76
+ 428 0006 034A     		ldr	r2, .L19
+ 429 0008 2021     		movs	r1, #32
+ 430 000a 7220     		movs	r0, #114
+ 431 000c FFF7FEFF 		bl	simpleserial_put
+ 432              	.LVL37:
+  99:simpleserial-aes.c **** 	return 0x00;
+ 433              		.loc 1 99 2 view .LVU77
+ 100:simpleserial-aes.c **** }
+ 434              		.loc 1 100 1 is_stmt 0 view .LVU78
+ 435 0010 0020     		movs	r0, #0
+ 436 0012 08BD     		pop	{r3, pc}
+ 437              	.L20:
+ 438              		.align	2
+ 439              	.L19:
+ 440 0014 3A000000 		.word	.LC4
+ 441              		.cfi_endproc
+ 442              	.LFE9:
+ 444              		.section	.text.get_pt,"ax",%progbits
+ 445              		.align	1
+ 446              		.global	get_pt
+ 447              		.syntax unified
+ 448              		.thumb
+ 449              		.thumb_func
+ 450              		.fpu softvfp
+ 452              	get_pt:
+ 453              	.LVL38:
+ 454              	.LFB10:
+ 101:simpleserial-aes.c **** 
+ 102:simpleserial-aes.c **** uint8_t get_pt(uint8_t* pt, uint8_t len)
+ 103:simpleserial-aes.c **** {
+ 455              		.loc 1 103 1 is_stmt 1 view -0
+ 456              		.cfi_startproc
+ 457              		@ args = 0, pretend = 0, frame = 0
+ 458              		@ frame_needed = 0, uses_anonymous_args = 0
+ 104:simpleserial-aes.c ****     aes_indep_enc_pretrigger(pt);
+ 459              		.loc 1 104 5 view .LVU80
+ 103:simpleserial-aes.c ****     aes_indep_enc_pretrigger(pt);
+ 460              		.loc 1 103 1 is_stmt 0 view .LVU81
+ 461 0000 10B5     		push	{r4, lr}
+ 462              	.LCFI10:
+ 463              		.cfi_def_cfa_offset 8
+ 464              		.cfi_offset 4, -8
+ 465              		.cfi_offset 14, -4
+ 103:simpleserial-aes.c ****     aes_indep_enc_pretrigger(pt);
+ 466              		.loc 1 103 1 view .LVU82
+ 467 0002 0446     		mov	r4, r0
+ 468              		.loc 1 104 5 view .LVU83
+ 469 0004 FFF7FEFF 		bl	aes_indep_enc_pretrigger
+ 470              	.LVL39:
+ 105:simpleserial-aes.c **** 
+ 106:simpleserial-aes.c **** 	trigger_high();
+ 471              		.loc 1 106 2 is_stmt 1 view .LVU84
+ 472 0008 FFF7FEFF 		bl	trigger_high
+ 473              	.LVL40:
+ 107:simpleserial-aes.c **** 
+ 108:simpleserial-aes.c ****   #ifdef ADD_JITTER
+ 109:simpleserial-aes.c ****   for (volatile uint8_t k = 0; k < (*pt & 0x0F); k++);
+ 110:simpleserial-aes.c ****   #endif
+ 111:simpleserial-aes.c **** 
+ 112:simpleserial-aes.c **** 	aes_indep_enc(pt); /* encrypting the data block */
+ 474              		.loc 1 112 2 view .LVU85
+ 475 000c 2046     		mov	r0, r4
+ 476 000e FFF7FEFF 		bl	aes_indep_enc
+ 477              	.LVL41:
+ 113:simpleserial-aes.c **** 
+ 114:simpleserial-aes.c ****     aes_indep_enc_posttrigger(pt);
+ 478              		.loc 1 114 5 view .LVU86
+ 479 0012 2046     		mov	r0, r4
+ 480 0014 FFF7FEFF 		bl	aes_indep_enc_posttrigger
+ 481              	.LVL42:
+ 115:simpleserial-aes.c **** 
+ 116:simpleserial-aes.c **** 	simpleserial_put('r', 16, pt);
+ 482              		.loc 1 116 2 view .LVU87
+ 483 0018 2246     		mov	r2, r4
+ 484 001a 1021     		movs	r1, #16
+ 485 001c 7220     		movs	r0, #114
+ 486 001e FFF7FEFF 		bl	simpleserial_put
+ 487              	.LVL43:
+ 117:simpleserial-aes.c **** 	trigger_low();
+ 488              		.loc 1 117 2 view .LVU88
+ 489 0022 FFF7FEFF 		bl	trigger_low
+ 490              	.LVL44:
+ 118:simpleserial-aes.c **** 	return 0x00;
+ 491              		.loc 1 118 2 view .LVU89
+ 119:simpleserial-aes.c **** }
+ 492              		.loc 1 119 1 is_stmt 0 view .LVU90
+ 493 0026 0020     		movs	r0, #0
+ 494 0028 10BD     		pop	{r4, pc}
+ 495              		.loc 1 119 1 view .LVU91
+ 496              		.cfi_endproc
+ 497              	.LFE10:
+ 499              		.section	.text.reset,"ax",%progbits
+ 500              		.align	1
+ 501              		.global	reset
+ 502              		.syntax unified
+ 503              		.thumb
+ 504              		.thumb_func
+ 505              		.fpu softvfp
+ 507              	reset:
+ 508              	.LVL45:
+ 509              	.LFB11:
+ 120:simpleserial-aes.c **** 
+ 121:simpleserial-aes.c **** uint8_t reset(uint8_t* x, uint8_t len)
+ 122:simpleserial-aes.c **** {
+ 510              		.loc 1 122 1 is_stmt 1 view -0
+ 511              		.cfi_startproc
+ 512              		@ args = 0, pretend = 0, frame = 0
+ 513              		@ frame_needed = 0, uses_anonymous_args = 0
+ 514              		@ link register save eliminated.
+ 123:simpleserial-aes.c ****     // Reset key here if needed
+ 124:simpleserial-aes.c **** 	return 0x00;
+ 515              		.loc 1 124 2 view .LVU93
+ 125:simpleserial-aes.c **** }
+ 516              		.loc 1 125 1 is_stmt 0 view .LVU94
+ 517 0000 0020     		movs	r0, #0
+ 518              	.LVL46:
+ 519              		.loc 1 125 1 view .LVU95
+ 520 0002 7047     		bx	lr
+ 521              		.cfi_endproc
+ 522              	.LFE11:
+ 524              		.section	.text.enc_multi_getpt,"ax",%progbits
+ 525              		.align	1
+ 526              		.global	enc_multi_getpt
+ 527              		.syntax unified
+ 528              		.thumb
+ 529              		.thumb_func
+ 530              		.fpu softvfp
+ 532              	enc_multi_getpt:
+ 533              	.LVL47:
+ 534              	.LFB12:
+ 126:simpleserial-aes.c **** 
+ 127:simpleserial-aes.c **** static uint16_t num_encryption_rounds = 10;
+ 128:simpleserial-aes.c **** 
+ 129:simpleserial-aes.c **** uint8_t enc_multi_getpt(uint8_t* pt, uint8_t len)
+ 130:simpleserial-aes.c **** {
+ 535              		.loc 1 130 1 is_stmt 1 view -0
+ 536              		.cfi_startproc
+ 537              		@ args = 0, pretend = 0, frame = 0
+ 538              		@ frame_needed = 0, uses_anonymous_args = 0
+ 131:simpleserial-aes.c ****     aes_indep_enc_pretrigger(pt);
+ 539              		.loc 1 131 5 view .LVU97
+ 130:simpleserial-aes.c ****     aes_indep_enc_pretrigger(pt);
+ 540              		.loc 1 130 1 is_stmt 0 view .LVU98
+ 541 0000 70B5     		push	{r4, r5, r6, lr}
+ 542              	.LCFI11:
+ 543              		.cfi_def_cfa_offset 16
+ 544              		.cfi_offset 4, -16
+ 545              		.cfi_offset 5, -12
+ 546              		.cfi_offset 6, -8
+ 547              		.cfi_offset 14, -4
+ 130:simpleserial-aes.c ****     aes_indep_enc_pretrigger(pt);
+ 548              		.loc 1 130 1 view .LVU99
+ 549 0002 0446     		mov	r4, r0
+ 550              		.loc 1 131 5 view .LVU100
+ 551 0004 FFF7FEFF 		bl	aes_indep_enc_pretrigger
+ 552              	.LVL48:
+ 132:simpleserial-aes.c **** 
+ 133:simpleserial-aes.c ****     for(unsigned int i = 0; i < num_encryption_rounds; i++){
+ 553              		.loc 1 133 5 is_stmt 1 view .LVU101
+ 554              	.LBB2:
+ 555              		.loc 1 133 9 view .LVU102
+ 556              		.loc 1 133 31 is_stmt 0 view .LVU103
+ 557 0008 0B4E     		ldr	r6, .L26
+ 558              		.loc 1 133 22 view .LVU104
+ 559 000a 0025     		movs	r5, #0
+ 560              	.LVL49:
+ 561              	.L24:
+ 562              		.loc 1 133 29 is_stmt 1 discriminator 1 view .LVU105
+ 563              		.loc 1 133 31 is_stmt 0 discriminator 1 view .LVU106
+ 564 000c 3388     		ldrh	r3, [r6]
+ 565              		.loc 1 133 5 discriminator 1 view .LVU107
+ 566 000e AB42     		cmp	r3, r5
+ 567 0010 09D8     		bhi	.L25
+ 568              	.LBE2:
+ 134:simpleserial-aes.c ****         trigger_high();
+ 135:simpleserial-aes.c ****         aes_indep_enc(pt);
+ 136:simpleserial-aes.c ****         trigger_low();
+ 137:simpleserial-aes.c ****     }
+ 138:simpleserial-aes.c **** 
+ 139:simpleserial-aes.c ****     aes_indep_enc_posttrigger(pt);
+ 569              		.loc 1 139 5 is_stmt 1 view .LVU108
+ 570 0012 2046     		mov	r0, r4
+ 571 0014 FFF7FEFF 		bl	aes_indep_enc_posttrigger
+ 572              	.LVL50:
+ 140:simpleserial-aes.c **** 	simpleserial_put('r', 16, pt);
+ 573              		.loc 1 140 2 view .LVU109
+ 574 0018 2246     		mov	r2, r4
+ 575 001a 1021     		movs	r1, #16
+ 576 001c 7220     		movs	r0, #114
+ 577 001e FFF7FEFF 		bl	simpleserial_put
+ 578              	.LVL51:
+ 141:simpleserial-aes.c ****     return 0;
+ 579              		.loc 1 141 5 view .LVU110
+ 142:simpleserial-aes.c **** }
+ 580              		.loc 1 142 1 is_stmt 0 view .LVU111
+ 581 0022 0020     		movs	r0, #0
+ 582 0024 70BD     		pop	{r4, r5, r6, pc}
+ 583              	.LVL52:
+ 584              	.L25:
+ 585              	.LBB3:
+ 134:simpleserial-aes.c ****         aes_indep_enc(pt);
+ 586              		.loc 1 134 9 is_stmt 1 discriminator 3 view .LVU112
+ 587 0026 FFF7FEFF 		bl	trigger_high
+ 588              	.LVL53:
+ 135:simpleserial-aes.c ****         trigger_low();
+ 589              		.loc 1 135 9 discriminator 3 view .LVU113
+ 590 002a 2046     		mov	r0, r4
+ 591 002c FFF7FEFF 		bl	aes_indep_enc
+ 592              	.LVL54:
+ 136:simpleserial-aes.c ****     }
+ 593              		.loc 1 136 9 discriminator 3 view .LVU114
+ 133:simpleserial-aes.c ****         trigger_high();
+ 594              		.loc 1 133 57 is_stmt 0 discriminator 3 view .LVU115
+ 595 0030 0135     		adds	r5, r5, #1
+ 596              	.LVL55:
+ 136:simpleserial-aes.c ****     }
+ 597              		.loc 1 136 9 discriminator 3 view .LVU116
+ 598 0032 FFF7FEFF 		bl	trigger_low
+ 599              	.LVL56:
+ 133:simpleserial-aes.c ****         trigger_high();
+ 600              		.loc 1 133 56 is_stmt 1 discriminator 3 view .LVU117
+ 133:simpleserial-aes.c ****         trigger_high();
+ 601              		.loc 1 133 56 is_stmt 0 discriminator 3 view .LVU118
+ 602 0036 E9E7     		b	.L24
+ 603              	.L27:
+ 604              		.align	2
+ 605              	.L26:
+ 606 0038 00000000 		.word	.LANCHOR0
+ 607              	.LBE3:
+ 608              		.cfi_endproc
+ 609              	.LFE12:
+ 611              		.section	.text.enc_multi_setnum,"ax",%progbits
+ 612              		.align	1
+ 613              		.global	enc_multi_setnum
+ 614              		.syntax unified
+ 615              		.thumb
+ 616              		.thumb_func
+ 617              		.fpu softvfp
+ 619              	enc_multi_setnum:
+ 620              	.LVL57:
+ 621              	.LFB13:
+ 143:simpleserial-aes.c **** 
+ 144:simpleserial-aes.c **** uint8_t enc_multi_setnum(uint8_t* t, uint8_t len)
+ 145:simpleserial-aes.c **** {
+ 622              		.loc 1 145 1 is_stmt 1 view -0
+ 623              		.cfi_startproc
+ 624              		@ args = 0, pretend = 0, frame = 0
+ 625              		@ frame_needed = 0, uses_anonymous_args = 0
+ 626              		@ link register save eliminated.
+ 146:simpleserial-aes.c ****     //Assumes user entered a number like [0, 200] to mean "200"
+ 147:simpleserial-aes.c ****     //which is most sane looking for humans I think
+ 148:simpleserial-aes.c ****     num_encryption_rounds = t[1];
+ 627              		.loc 1 148 5 view .LVU120
+ 149:simpleserial-aes.c ****     num_encryption_rounds |= t[0] << 8;
+ 628              		.loc 1 149 5 view .LVU121
+ 629              		.loc 1 149 27 is_stmt 0 view .LVU122
+ 630 0000 0388     		ldrh	r3, [r0]	@ unaligned
+ 631 0002 024A     		ldr	r2, .L29
+ 632 0004 5BBA     		rev16	r3, r3
+ 633 0006 1380     		strh	r3, [r2]	@ movhi
+ 150:simpleserial-aes.c ****     return 0;
+ 634              		.loc 1 150 5 is_stmt 1 view .LVU123
+ 151:simpleserial-aes.c **** }
+ 635              		.loc 1 151 1 is_stmt 0 view .LVU124
+ 636 0008 0020     		movs	r0, #0
+ 637              	.LVL58:
+ 638              		.loc 1 151 1 view .LVU125
+ 639 000a 7047     		bx	lr
+ 640              	.L30:
+ 641              		.align	2
+ 642              	.L29:
+ 643 000c 00000000 		.word	.LANCHOR0
+ 644              		.cfi_endproc
+ 645              	.LFE13:
+ 647              		.section	.text.startup.main,"ax",%progbits
+ 648              		.align	1
+ 649              		.global	main
+ 650              		.syntax unified
+ 651              		.thumb
+ 652              		.thumb_func
+ 653              		.fpu softvfp
+ 655              	main:
+ 656              	.LFB14:
+ 152:simpleserial-aes.c **** 
+ 153:simpleserial-aes.c **** #if SS_VER == SS_VER_2_1
+ 154:simpleserial-aes.c **** uint8_t aes(uint8_t cmd, uint8_t scmd, uint8_t len, uint8_t *buf)
+ 155:simpleserial-aes.c **** {
+ 156:simpleserial-aes.c ****     uint8_t req_len = 0;
+ 157:simpleserial-aes.c ****     uint8_t err = 0;
+ 158:simpleserial-aes.c ****     uint8_t mask_len = 0;
+ 159:simpleserial-aes.c ****     if (scmd & 0x04) {
+ 160:simpleserial-aes.c ****         // Mask has variable length. First byte encodes the length
+ 161:simpleserial-aes.c ****         mask_len = buf[req_len];
+ 162:simpleserial-aes.c ****         req_len += 1 + mask_len;
+ 163:simpleserial-aes.c ****         if (req_len > len) {
+ 164:simpleserial-aes.c ****             return SS_ERR_LEN;
+ 165:simpleserial-aes.c ****         }
+ 166:simpleserial-aes.c ****         err = get_mask(buf + req_len - mask_len, mask_len);
+ 167:simpleserial-aes.c ****         if (err)
+ 168:simpleserial-aes.c ****             return err;
+ 169:simpleserial-aes.c ****     }
+ 170:simpleserial-aes.c **** 
+ 171:simpleserial-aes.c ****     if (scmd & 0x02) {
+ 172:simpleserial-aes.c ****         req_len += 16;
+ 173:simpleserial-aes.c ****         if (req_len > len) {
+ 174:simpleserial-aes.c ****             return SS_ERR_LEN;
+ 175:simpleserial-aes.c ****         }
+ 176:simpleserial-aes.c ****         err = get_key(buf + req_len - 16, 16);
+ 177:simpleserial-aes.c ****         if (err)
+ 178:simpleserial-aes.c ****             return err;
+ 179:simpleserial-aes.c ****     }
+ 180:simpleserial-aes.c ****     if (scmd & 0x01) {
+ 181:simpleserial-aes.c ****         req_len += 16;
+ 182:simpleserial-aes.c ****         if (req_len > len) {
+ 183:simpleserial-aes.c ****             return SS_ERR_LEN;
+ 184:simpleserial-aes.c ****         }
+ 185:simpleserial-aes.c ****         err = get_pt(buf + req_len - 16, 16);
+ 186:simpleserial-aes.c ****         if (err)
+ 187:simpleserial-aes.c ****             return err;
+ 188:simpleserial-aes.c ****     }
+ 189:simpleserial-aes.c **** 
+ 190:simpleserial-aes.c ****     if (len != req_len) {
+ 191:simpleserial-aes.c ****         return SS_ERR_LEN;
+ 192:simpleserial-aes.c ****     }
+ 193:simpleserial-aes.c **** 
+ 194:simpleserial-aes.c ****     return 0x00;
+ 195:simpleserial-aes.c **** 
+ 196:simpleserial-aes.c **** }
+ 197:simpleserial-aes.c **** #endif
+ 198:simpleserial-aes.c **** 
+ 199:simpleserial-aes.c **** int main(void)
+ 200:simpleserial-aes.c **** {
+ 657              		.loc 1 200 1 is_stmt 1 view -0
+ 658              		.cfi_startproc
+ 659              		@ Volatile: function does not return.
+ 660              		@ args = 0, pretend = 0, frame = 0
+ 661              		@ frame_needed = 0, uses_anonymous_args = 0
+ 201:simpleserial-aes.c ****     uint8_t tmp[KEY_LENGTH] = {DEFAULT_KEY};
+ 662              		.loc 1 201 5 view .LVU127
+ 202:simpleserial-aes.c **** 
+ 203:simpleserial-aes.c ****     platform_init();
+ 663              		.loc 1 203 5 view .LVU128
+ 200:simpleserial-aes.c ****     uint8_t tmp[KEY_LENGTH] = {DEFAULT_KEY};
+ 664              		.loc 1 200 1 is_stmt 0 view .LVU129
+ 665 0000 08B5     		push	{r3, lr}
+ 666              	.LCFI12:
+ 667              		.cfi_def_cfa_offset 8
+ 668              		.cfi_offset 3, -8
+ 669              		.cfi_offset 14, -4
+ 670              		.loc 1 203 5 view .LVU130
+ 671 0002 FFF7FEFF 		bl	platform_init
+ 672              	.LVL59:
+ 204:simpleserial-aes.c ****     init_uart();
+ 673              		.loc 1 204 5 is_stmt 1 view .LVU131
+ 674 0006 FFF7FEFF 		bl	init_uart
+ 675              	.LVL60:
+ 205:simpleserial-aes.c ****     trigger_setup();
+ 676              		.loc 1 205 5 view .LVU132
+ 677 000a FFF7FEFF 		bl	trigger_setup
+ 678              	.LVL61:
+ 206:simpleserial-aes.c **** 
+ 207:simpleserial-aes.c ****     xts_init();
+ 679              		.loc 1 207 5 view .LVU133
+ 680 000e FFF7FEFF 		bl	xts_init
+ 681              	.LVL62:
+ 208:simpleserial-aes.c **** 
+ 209:simpleserial-aes.c ****     /* Uncomment this to get a HELLO message for debug */
+ 210:simpleserial-aes.c **** 
+ 211:simpleserial-aes.c ****      //putch('h');
+ 212:simpleserial-aes.c ****      //putch('e');
+ 213:simpleserial-aes.c ****      //putch('l');
+ 214:simpleserial-aes.c ****      //putch('l');
+ 215:simpleserial-aes.c ****      //putch('o');
+ 216:simpleserial-aes.c ****      //putch('\n');
+ 217:simpleserial-aes.c **** 
+ 218:simpleserial-aes.c ****     simpleserial_init();
+ 682              		.loc 1 218 5 view .LVU134
+ 683 0012 FFF7FEFF 		bl	simpleserial_init
+ 684              	.LVL63:
+ 219:simpleserial-aes.c ****     simpleserial_addcmd('k', 16, set_enc_key);	//set encryption key
+ 685              		.loc 1 219 5 view .LVU135
+ 686 0016 1A4A     		ldr	r2, .L33
+ 687 0018 1021     		movs	r1, #16
+ 688 001a 6B20     		movs	r0, #107
+ 689 001c FFF7FEFF 		bl	simpleserial_addcmd
+ 690              	.LVL64:
+ 220:simpleserial-aes.c ****     simpleserial_addcmd('t', 16, set_twk_key);	//set tweak key
+ 691              		.loc 1 220 5 view .LVU136
+ 692 0020 184A     		ldr	r2, .L33+4
+ 693 0022 1021     		movs	r1, #16
+ 694 0024 7420     		movs	r0, #116
+ 695 0026 FFF7FEFF 		bl	simpleserial_addcmd
+ 696              	.LVL65:
+ 221:simpleserial-aes.c ****     simpleserial_addcmd('p', 16, set_ptx);		//set plaintext
+ 697              		.loc 1 221 5 view .LVU137
+ 698 002a 174A     		ldr	r2, .L33+8
+ 699 002c 1021     		movs	r1, #16
+ 700 002e 7020     		movs	r0, #112
+ 701 0030 FFF7FEFF 		bl	simpleserial_addcmd
+ 702              	.LVL66:
+ 222:simpleserial-aes.c ****     simpleserial_addcmd('a', 8, set_sec_addr);	//set sector address
+ 703              		.loc 1 222 5 view .LVU138
+ 704 0034 154A     		ldr	r2, .L33+12
+ 705 0036 0821     		movs	r1, #8
+ 706 0038 6120     		movs	r0, #97
+ 707 003a FFF7FEFF 		bl	simpleserial_addcmd
+ 708              	.LVL67:
+ 223:simpleserial-aes.c ****     simpleserial_addcmd('l', 4, set_sec_len);		//set sector length
+ 709              		.loc 1 223 5 view .LVU139
+ 710 003e 144A     		ldr	r2, .L33+16
+ 711 0040 0421     		movs	r1, #4
+ 712 0042 6C20     		movs	r0, #108
+ 713 0044 FFF7FEFF 		bl	simpleserial_addcmd
+ 714              	.LVL68:
+ 224:simpleserial-aes.c ****     simpleserial_addcmd('i', 0, init_sec_enc);	//initialize encryption/decryption (?) 
+ 715              		.loc 1 224 5 view .LVU140
+ 716 0048 124A     		ldr	r2, .L33+20
+ 717 004a 0021     		movs	r1, #0
+ 718 004c 6920     		movs	r0, #105
+ 719 004e FFF7FEFF 		bl	simpleserial_addcmd
+ 720              	.LVL69:
+ 225:simpleserial-aes.c ****     simpleserial_addcmd('e', 0, enc_round);		//perform one sector part encryption iteration
+ 721              		.loc 1 225 5 view .LVU141
+ 722 0052 114A     		ldr	r2, .L33+24
+ 723 0054 0021     		movs	r1, #0
+ 724 0056 6520     		movs	r0, #101
+ 725 0058 FFF7FEFF 		bl	simpleserial_addcmd
+ 726              	.LVL70:
+ 226:simpleserial-aes.c ****     simpleserial_addcmd('c', 0, enc_round_gfless);	//perform one sector part encryption iteration w
+ 727              		.loc 1 226 5 view .LVU142
+ 728 005c 0F4A     		ldr	r2, .L33+28
+ 729 005e 0021     		movs	r1, #0
+ 730 0060 6320     		movs	r0, #99
+ 731 0062 FFF7FEFF 		bl	simpleserial_addcmd
+ 732              	.LVL71:
+ 227:simpleserial-aes.c ****     simpleserial_addcmd('g', 0, do_gf);		//perform gf multiplication
+ 733              		.loc 1 227 5 view .LVU143
+ 734 0066 0E4A     		ldr	r2, .L33+32
+ 735 0068 0021     		movs	r1, #0
+ 736 006a 6720     		movs	r0, #103
+ 737 006c FFF7FEFF 		bl	simpleserial_addcmd
+ 738              	.LVL72:
+ 228:simpleserial-aes.c ****     //Debug Commands
+ 229:simpleserial-aes.c ****     simpleserial_addcmd('u', 16, inject_tweak);	//u for underhanded tactics
+ 739              		.loc 1 229 5 view .LVU144
+ 740 0070 0C4A     		ldr	r2, .L33+36
+ 741 0072 1021     		movs	r1, #16
+ 742 0074 7520     		movs	r0, #117
+ 743 0076 FFF7FEFF 		bl	simpleserial_addcmd
+ 744              	.LVL73:
+ 745              	.L32:
+ 230:simpleserial-aes.c ****     
+ 231:simpleserial-aes.c ****     while(1)
+ 746              		.loc 1 231 5 discriminator 1 view .LVU145
+ 232:simpleserial-aes.c ****         simpleserial_get();
+ 747              		.loc 1 232 9 discriminator 1 view .LVU146
+ 748 007a FFF7FEFF 		bl	simpleserial_get
+ 749              	.LVL74:
+ 231:simpleserial-aes.c ****         simpleserial_get();
+ 750              		.loc 1 231 10 discriminator 1 view .LVU147
+ 751 007e FCE7     		b	.L32
+ 752              	.L34:
+ 753              		.align	2
+ 754              	.L33:
+ 755 0080 00000000 		.word	set_enc_key
+ 756 0084 00000000 		.word	set_twk_key
+ 757 0088 00000000 		.word	set_ptx
+ 758 008c 00000000 		.word	set_sec_addr
+ 759 0090 00000000 		.word	set_sec_len
+ 760 0094 00000000 		.word	init_sec_enc
+ 761 0098 00000000 		.word	enc_round
+ 762 009c 00000000 		.word	enc_round_gfless
+ 763 00a0 00000000 		.word	do_gf
+ 764 00a4 00000000 		.word	inject_tweak
+ 765              		.cfi_endproc
+ 766              	.LFE14:
+ 768              		.data
+ 769              		.align	1
+ 770              		.set	.LANCHOR0,. + 0
+ 773              	num_encryption_rounds:
+ 774 0000 0A00     		.short	10
+ 775              		.text
+ 776              	.Letext0:
+ 777              		.file 2 "/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/arm-none-eabi/include/machine/_
+ 778              		.file 3 "/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/arm-none-eabi/include/sys/_stdi
+ 779              		.file 4 ".././hal/hal.h"
+ 780              		.file 5 ".././hal/stm32f3/stm32f3_hal.h"
+ 781              		.file 6 ".././simpleserial/simpleserial.h"
+ 782              		.file 7 ".././crypto/aes-independant.h"
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 simpleserial-aes.c
+     /tmp/ccCQsmK5.s:16     .text.set_enc_key:0000000000000000 $t
+     /tmp/ccCQsmK5.s:24     .text.set_enc_key:0000000000000000 set_enc_key
+     /tmp/ccCQsmK5.s:50     .text.set_twk_key:0000000000000000 $t
+     /tmp/ccCQsmK5.s:57     .text.set_twk_key:0000000000000000 set_twk_key
+     /tmp/ccCQsmK5.s:82     .text.set_ptx:0000000000000000 $t
+     /tmp/ccCQsmK5.s:89     .text.set_ptx:0000000000000000 set_ptx
+     /tmp/ccCQsmK5.s:114    .text.set_sec_addr:0000000000000000 $t
+     /tmp/ccCQsmK5.s:121    .text.set_sec_addr:0000000000000000 set_sec_addr
+     /tmp/ccCQsmK5.s:154    .text.set_sec_len:0000000000000000 $t
+     /tmp/ccCQsmK5.s:161    .text.set_sec_len:0000000000000000 set_sec_len
+     /tmp/ccCQsmK5.s:193    .text.init_sec_enc:0000000000000000 $t
+     /tmp/ccCQsmK5.s:200    .text.init_sec_enc:0000000000000000 init_sec_enc
+     /tmp/ccCQsmK5.s:236    .text.init_sec_enc:000000000000001c $d
+     /tmp/ccCQsmK5.s:244    .text.enc_round:0000000000000000 $t
+     /tmp/ccCQsmK5.s:251    .text.enc_round:0000000000000000 enc_round
+     /tmp/ccCQsmK5.s:287    .text.enc_round:000000000000001c $d
+     /tmp/ccCQsmK5.s:295    .text.enc_round_gfless:0000000000000000 $t
+     /tmp/ccCQsmK5.s:302    .text.enc_round_gfless:0000000000000000 enc_round_gfless
+     /tmp/ccCQsmK5.s:343    .text.enc_round_gfless:0000000000000020 $d
+     /tmp/ccCQsmK5.s:351    .text.do_gf:0000000000000000 $t
+     /tmp/ccCQsmK5.s:358    .text.do_gf:0000000000000000 do_gf
+     /tmp/ccCQsmK5.s:395    .text.do_gf:000000000000001c $d
+     /tmp/ccCQsmK5.s:403    .text.inject_tweak:0000000000000000 $t
+     /tmp/ccCQsmK5.s:410    .text.inject_tweak:0000000000000000 inject_tweak
+     /tmp/ccCQsmK5.s:440    .text.inject_tweak:0000000000000014 $d
+     /tmp/ccCQsmK5.s:445    .text.get_pt:0000000000000000 $t
+     /tmp/ccCQsmK5.s:452    .text.get_pt:0000000000000000 get_pt
+     /tmp/ccCQsmK5.s:500    .text.reset:0000000000000000 $t
+     /tmp/ccCQsmK5.s:507    .text.reset:0000000000000000 reset
+     /tmp/ccCQsmK5.s:525    .text.enc_multi_getpt:0000000000000000 $t
+     /tmp/ccCQsmK5.s:532    .text.enc_multi_getpt:0000000000000000 enc_multi_getpt
+     /tmp/ccCQsmK5.s:606    .text.enc_multi_getpt:0000000000000038 $d
+     /tmp/ccCQsmK5.s:612    .text.enc_multi_setnum:0000000000000000 $t
+     /tmp/ccCQsmK5.s:619    .text.enc_multi_setnum:0000000000000000 enc_multi_setnum
+     /tmp/ccCQsmK5.s:643    .text.enc_multi_setnum:000000000000000c $d
+     /tmp/ccCQsmK5.s:648    .text.startup.main:0000000000000000 $t
+     /tmp/ccCQsmK5.s:655    .text.startup.main:0000000000000000 main
+     /tmp/ccCQsmK5.s:755    .text.startup.main:0000000000000080 $d
+     /tmp/ccCQsmK5.s:769    .data:0000000000000000 $d
+     /tmp/ccCQsmK5.s:773    .data:0000000000000000 num_encryption_rounds
+
+UNDEFINED SYMBOLS
+xts_enc_key
+xts_twk_key
+xts_set_ptx
+xts_set_sec_addr
+xts_set_sec_len
+trigger_high
+xts_init_enc
+trigger_low
+simpleserial_put
+xts_enc_round
+xts_enc_round_gfless
+send_bin
+xts_do_gf
+xts_inject_tweak
+aes_indep_enc_pretrigger
+aes_indep_enc
+aes_indep_enc_posttrigger
+platform_init
+init_uart
+trigger_setup
+xts_init
+simpleserial_init
+simpleserial_addcmd
+simpleserial_get

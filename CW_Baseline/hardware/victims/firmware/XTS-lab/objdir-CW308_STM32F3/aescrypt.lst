@@ -1,0 +1,3111 @@
+   1              		.cpu cortex-m4
+   2              		.eabi_attribute 20, 1
+   3              		.eabi_attribute 21, 1
+   4              		.eabi_attribute 23, 3
+   5              		.eabi_attribute 24, 1
+   6              		.eabi_attribute 25, 1
+   7              		.eabi_attribute 26, 1
+   8              		.eabi_attribute 30, 4
+   9              		.eabi_attribute 34, 1
+  10              		.eabi_attribute 18, 4
+  11              		.file	"aescrypt.c"
+  12              		.text
+  13              	.Ltext0:
+  14              		.cfi_sections	.debug_frame
+  15              		.section	.text.aes_encrypt,"ax",%progbits
+  16              		.align	1
+  17              		.global	aes_encrypt
+  18              		.arch armv7e-m
+  19              		.syntax unified
+  20              		.thumb
+  21              		.thumb_func
+  22              		.fpu softvfp
+  24              	aes_encrypt:
+  25              	.LVL0:
+  26              	.LFB0:
+  27              		.file 1 ".././crypto/XTS-AES/aescrypt.c"
+   1:.././crypto/XTS-AES/aescrypt.c **** /*
+   2:.././crypto/XTS-AES/aescrypt.c ****  ---------------------------------------------------------------------------
+   3:.././crypto/XTS-AES/aescrypt.c ****  Copyright (c) 1998-2008, Brian Gladman, Worcester, UK. All rights reserved.
+   4:.././crypto/XTS-AES/aescrypt.c **** 
+   5:.././crypto/XTS-AES/aescrypt.c ****  LICENSE TERMS
+   6:.././crypto/XTS-AES/aescrypt.c **** 
+   7:.././crypto/XTS-AES/aescrypt.c ****  The redistribution and use of this software (with or without changes)
+   8:.././crypto/XTS-AES/aescrypt.c ****  is allowed without the payment of fees or royalties provided that:
+   9:.././crypto/XTS-AES/aescrypt.c **** 
+  10:.././crypto/XTS-AES/aescrypt.c ****   1. source code distributions include the above copyright notice, this
+  11:.././crypto/XTS-AES/aescrypt.c ****      list of conditions and the following disclaimer;
+  12:.././crypto/XTS-AES/aescrypt.c **** 
+  13:.././crypto/XTS-AES/aescrypt.c ****   2. binary distributions include the above copyright notice, this list
+  14:.././crypto/XTS-AES/aescrypt.c ****      of conditions and the following disclaimer in their documentation;
+  15:.././crypto/XTS-AES/aescrypt.c **** 
+  16:.././crypto/XTS-AES/aescrypt.c ****   3. the name of the copyright holder is not used to endorse products
+  17:.././crypto/XTS-AES/aescrypt.c ****      built using this software without specific written permission.
+  18:.././crypto/XTS-AES/aescrypt.c **** 
+  19:.././crypto/XTS-AES/aescrypt.c ****  DISCLAIMER
+  20:.././crypto/XTS-AES/aescrypt.c **** 
+  21:.././crypto/XTS-AES/aescrypt.c ****  This software is provided 'as is' with no explicit or implied warranties
+  22:.././crypto/XTS-AES/aescrypt.c ****  in respect of its properties, including, but not limited to, correctness
+  23:.././crypto/XTS-AES/aescrypt.c ****  and/or fitness for purpose.
+  24:.././crypto/XTS-AES/aescrypt.c ****  ---------------------------------------------------------------------------
+  25:.././crypto/XTS-AES/aescrypt.c ****  Issue Date: 20/12/2007
+  26:.././crypto/XTS-AES/aescrypt.c **** */
+  27:.././crypto/XTS-AES/aescrypt.c **** 
+  28:.././crypto/XTS-AES/aescrypt.c **** #include "aesopt.h"
+  29:.././crypto/XTS-AES/aescrypt.c **** #include "aestab.h"
+  30:.././crypto/XTS-AES/aescrypt.c **** 
+  31:.././crypto/XTS-AES/aescrypt.c **** #if defined(__cplusplus)
+  32:.././crypto/XTS-AES/aescrypt.c **** extern "C"
+  33:.././crypto/XTS-AES/aescrypt.c **** {
+  34:.././crypto/XTS-AES/aescrypt.c **** #endif
+  35:.././crypto/XTS-AES/aescrypt.c **** 
+  36:.././crypto/XTS-AES/aescrypt.c **** #define si(y,x,k,c) (s(y,c) = word_in(x, c) ^ (k)[c])
+  37:.././crypto/XTS-AES/aescrypt.c **** #define so(y,x,c)   word_out(y, c, s(x,c))
+  38:.././crypto/XTS-AES/aescrypt.c **** 
+  39:.././crypto/XTS-AES/aescrypt.c **** #if defined(ARRAYS)
+  40:.././crypto/XTS-AES/aescrypt.c **** #define locals(y,x)     x[4],y[4]
+  41:.././crypto/XTS-AES/aescrypt.c **** #else
+  42:.././crypto/XTS-AES/aescrypt.c **** #define locals(y,x)     x##0,x##1,x##2,x##3,y##0,y##1,y##2,y##3
+  43:.././crypto/XTS-AES/aescrypt.c **** #endif
+  44:.././crypto/XTS-AES/aescrypt.c **** 
+  45:.././crypto/XTS-AES/aescrypt.c **** #define l_copy(y, x)    s(y,0) = s(x,0); s(y,1) = s(x,1); \
+  46:.././crypto/XTS-AES/aescrypt.c ****                         s(y,2) = s(x,2); s(y,3) = s(x,3);
+  47:.././crypto/XTS-AES/aescrypt.c **** #define state_in(y,x,k) si(y,x,k,0); si(y,x,k,1); si(y,x,k,2); si(y,x,k,3)
+  48:.././crypto/XTS-AES/aescrypt.c **** #define state_out(y,x)  so(y,x,0); so(y,x,1); so(y,x,2); so(y,x,3)
+  49:.././crypto/XTS-AES/aescrypt.c **** #define round(rm,y,x,k) rm(y,x,k,0); rm(y,x,k,1); rm(y,x,k,2); rm(y,x,k,3)
+  50:.././crypto/XTS-AES/aescrypt.c **** 
+  51:.././crypto/XTS-AES/aescrypt.c **** #if ( FUNCS_IN_C & ENCRYPTION_IN_C )
+  52:.././crypto/XTS-AES/aescrypt.c **** 
+  53:.././crypto/XTS-AES/aescrypt.c **** /* Visual C++ .Net v7.1 provides the fastest encryption code when using
+  54:.././crypto/XTS-AES/aescrypt.c ****    Pentium optimiation with small code but this is poor for decryption
+  55:.././crypto/XTS-AES/aescrypt.c ****    so we need to control this with the following VC++ pragmas
+  56:.././crypto/XTS-AES/aescrypt.c **** */
+  57:.././crypto/XTS-AES/aescrypt.c **** 
+  58:.././crypto/XTS-AES/aescrypt.c **** #if defined( _MSC_VER ) && !defined( _WIN64 )
+  59:.././crypto/XTS-AES/aescrypt.c **** #pragma optimize( "s", on )
+  60:.././crypto/XTS-AES/aescrypt.c **** #endif
+  61:.././crypto/XTS-AES/aescrypt.c **** 
+  62:.././crypto/XTS-AES/aescrypt.c **** /* Given the column (c) of the output state variable, the following
+  63:.././crypto/XTS-AES/aescrypt.c ****    macros give the input state variables which are needed in its
+  64:.././crypto/XTS-AES/aescrypt.c ****    computation for each row (r) of the state. All the alternative
+  65:.././crypto/XTS-AES/aescrypt.c ****    macros give the same end values but expand into different ways
+  66:.././crypto/XTS-AES/aescrypt.c ****    of calculating these values.  In particular the complex macro
+  67:.././crypto/XTS-AES/aescrypt.c ****    used for dynamically variable block sizes is designed to expand
+  68:.././crypto/XTS-AES/aescrypt.c ****    to a compile time constant whenever possible but will expand to
+  69:.././crypto/XTS-AES/aescrypt.c ****    conditional clauses on some branches (I am grateful to Frank
+  70:.././crypto/XTS-AES/aescrypt.c ****    Yellin for this construction)
+  71:.././crypto/XTS-AES/aescrypt.c **** */
+  72:.././crypto/XTS-AES/aescrypt.c **** 
+  73:.././crypto/XTS-AES/aescrypt.c **** #define fwd_var(x,r,c)\
+  74:.././crypto/XTS-AES/aescrypt.c ****  ( r == 0 ? ( c == 0 ? s(x,0) : c == 1 ? s(x,1) : c == 2 ? s(x,2) : s(x,3))\
+  75:.././crypto/XTS-AES/aescrypt.c ****  : r == 1 ? ( c == 0 ? s(x,1) : c == 1 ? s(x,2) : c == 2 ? s(x,3) : s(x,0))\
+  76:.././crypto/XTS-AES/aescrypt.c ****  : r == 2 ? ( c == 0 ? s(x,2) : c == 1 ? s(x,3) : c == 2 ? s(x,0) : s(x,1))\
+  77:.././crypto/XTS-AES/aescrypt.c ****  :          ( c == 0 ? s(x,3) : c == 1 ? s(x,0) : c == 2 ? s(x,1) : s(x,2)))
+  78:.././crypto/XTS-AES/aescrypt.c **** 
+  79:.././crypto/XTS-AES/aescrypt.c **** #if defined(FT4_SET)
+  80:.././crypto/XTS-AES/aescrypt.c **** #undef  dec_fmvars
+  81:.././crypto/XTS-AES/aescrypt.c **** #define fwd_rnd(y,x,k,c)    (s(y,c) = (k)[c] ^ four_tables(x,t_use(f,n),fwd_var,rf1,c))
+  82:.././crypto/XTS-AES/aescrypt.c **** #elif defined(FT1_SET)
+  83:.././crypto/XTS-AES/aescrypt.c **** #undef  dec_fmvars
+  84:.././crypto/XTS-AES/aescrypt.c **** #define fwd_rnd(y,x,k,c)    (s(y,c) = (k)[c] ^ one_table(x,upr,t_use(f,n),fwd_var,rf1,c))
+  85:.././crypto/XTS-AES/aescrypt.c **** #else
+  86:.././crypto/XTS-AES/aescrypt.c **** #define fwd_rnd(y,x,k,c)    (s(y,c) = (k)[c] ^ fwd_mcol(no_table(x,t_use(s,box),fwd_var,rf1,c)))
+  87:.././crypto/XTS-AES/aescrypt.c **** #endif
+  88:.././crypto/XTS-AES/aescrypt.c **** 
+  89:.././crypto/XTS-AES/aescrypt.c **** #if defined(FL4_SET)
+  90:.././crypto/XTS-AES/aescrypt.c **** #define fwd_lrnd(y,x,k,c)   (s(y,c) = (k)[c] ^ four_tables(x,t_use(f,l),fwd_var,rf1,c))
+  91:.././crypto/XTS-AES/aescrypt.c **** #elif defined(FL1_SET)
+  92:.././crypto/XTS-AES/aescrypt.c **** #define fwd_lrnd(y,x,k,c)   (s(y,c) = (k)[c] ^ one_table(x,ups,t_use(f,l),fwd_var,rf1,c))
+  93:.././crypto/XTS-AES/aescrypt.c **** #else
+  94:.././crypto/XTS-AES/aescrypt.c **** #define fwd_lrnd(y,x,k,c)   (s(y,c) = (k)[c] ^ no_table(x,t_use(s,box),fwd_var,rf1,c))
+  95:.././crypto/XTS-AES/aescrypt.c **** #endif
+  96:.././crypto/XTS-AES/aescrypt.c **** 
+  97:.././crypto/XTS-AES/aescrypt.c **** AES_RETURN aes_encrypt(const unsigned char *in, unsigned char *out, const aes_encrypt_ctx cx[1])
+  98:.././crypto/XTS-AES/aescrypt.c **** {   uint_32t         locals(b0, b1);
+  28              		.loc 1 98 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		.loc 1 98 5 view .LVU1
+  99:.././crypto/XTS-AES/aescrypt.c ****     const uint_32t   *kp;
+  33              		.loc 1 99 5 view .LVU2
+ 100:.././crypto/XTS-AES/aescrypt.c **** #if defined( dec_fmvars )
+ 101:.././crypto/XTS-AES/aescrypt.c ****     dec_fmvars; /* declare variables for fwd_mcol() if needed */
+ 102:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 103:.././crypto/XTS-AES/aescrypt.c **** 
+ 104:.././crypto/XTS-AES/aescrypt.c **** #if defined( AES_ERR_CHK )
+ 105:.././crypto/XTS-AES/aescrypt.c ****     if( cx->inf.b[0] != 10 * 16 && cx->inf.b[0] != 12 * 16 && cx->inf.b[0] != 14 * 16 )
+  34              		.loc 1 105 5 view .LVU3
+  35              		.loc 1 105 18 is_stmt 0 view .LVU4
+  36 0000 92F8F030 		ldrb	r3, [r2, #240]	@ zero_extendqisi2
+  98:.././crypto/XTS-AES/aescrypt.c ****     const uint_32t   *kp;
+  37              		.loc 1 98 1 view .LVU5
+  38 0004 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+  39              	.LCFI0:
+  40              		.cfi_def_cfa_offset 24
+  41              		.cfi_offset 4, -24
+  42              		.cfi_offset 5, -20
+  43              		.cfi_offset 6, -16
+  44              		.cfi_offset 7, -12
+  45              		.cfi_offset 8, -8
+  46              		.cfi_offset 14, -4
+  47              		.loc 1 105 7 view .LVU6
+  48 0008 03F0BF04 		and	r4, r3, #191
+  49 000c A02C     		cmp	r4, #160
+  50 000e 02D0     		beq	.L2
+  51              		.loc 1 105 33 discriminator 1 view .LVU7
+  52 0010 C02B     		cmp	r3, #192
+  53 0012 40F07586 		bne	.L8
+  54              	.L2:
+ 106:.././crypto/XTS-AES/aescrypt.c ****         return EXIT_FAILURE;
+ 107:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 108:.././crypto/XTS-AES/aescrypt.c **** 
+ 109:.././crypto/XTS-AES/aescrypt.c ****     kp = cx->ks;
+  55              		.loc 1 109 5 is_stmt 1 view .LVU8
+  56              	.LVL1:
+ 110:.././crypto/XTS-AES/aescrypt.c ****     state_in(b0, in, kp);
+  57              		.loc 1 110 5 view .LVU9
+  58 0016 0568     		ldr	r5, [r0]	@ unaligned
+  59 0018 1468     		ldr	r4, [r2]
+  60 001a 4668     		ldr	r6, [r0, #4]	@ unaligned
+  61 001c 8768     		ldr	r7, [r0, #8]	@ unaligned
+  62 001e 6540     		eors	r5, r5, r4
+  63              	.LVL2:
+  64              		.loc 1 110 5 view .LVU10
+  65 0020 5468     		ldr	r4, [r2, #4]
+  66 0022 6640     		eors	r6, r6, r4
+  67              	.LVL3:
+  68              		.loc 1 110 5 view .LVU11
+  69 0024 9468     		ldr	r4, [r2, #8]
+  70 0026 7C40     		eors	r4, r4, r7
+  71              	.LVL4:
+  72              		.loc 1 110 5 view .LVU12
+  73 0028 C768     		ldr	r7, [r0, #12]	@ unaligned
+  74 002a D068     		ldr	r0, [r2, #12]
+  75              	.LVL5:
+ 111:.././crypto/XTS-AES/aescrypt.c **** 
+ 112:.././crypto/XTS-AES/aescrypt.c **** #if (ENC_UNROLL == FULL)
+ 113:.././crypto/XTS-AES/aescrypt.c **** 
+ 114:.././crypto/XTS-AES/aescrypt.c ****     switch(cx->inf.b[0])
+  76              		.loc 1 114 5 is_stmt 0 view .LVU13
+  77 002c C02B     		cmp	r3, #192
+ 110:.././crypto/XTS-AES/aescrypt.c ****     state_in(b0, in, kp);
+  78              		.loc 1 110 5 view .LVU14
+  79 002e 80EA0700 		eor	r0, r0, r7
+  80              	.LVL6:
+  81              		.loc 1 114 5 is_stmt 1 view .LVU15
+  82 0032 00F08085 		beq	.L4
+  83 0036 E02B     		cmp	r3, #224
+  84 0038 00F09A84 		beq	.L5
+  85 003c A02B     		cmp	r3, #160
+  86 003e 40F07584 		bne	.L7
+  87              	.LVL7:
+  88              	.L6:
+ 115:.././crypto/XTS-AES/aescrypt.c ****     {
+ 116:.././crypto/XTS-AES/aescrypt.c ****     case 14 * 16:
+ 117:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b1, b0, kp + 1 * N_COLS);
+ 118:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 119:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 120:.././crypto/XTS-AES/aescrypt.c ****     case 12 * 16:
+ 121:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b1, b0, kp + 1 * N_COLS);
+ 122:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 123:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 124:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 125:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b1, b0, kp + 1 * N_COLS);
+  89              		.loc 1 125 9 view .LVU16
+  90 0042 4FEA106C 		lsr	ip, r0, #24
+  91 0046 EF4B     		ldr	r3, .L18
+  92 0048 EFB2     		uxtb	r7, r5
+  93 004a 0CF5407C 		add	ip, ip, #768
+  94 004e 53F82770 		ldr	r7, [r3, r7, lsl #2]
+  95 0052 53F82CE0 		ldr	lr, [r3, ip, lsl #2]
+  96 0056 87EA0E0E 		eor	lr, r7, lr
+  97 005a 1769     		ldr	r7, [r2, #16]
+  98 005c 8EEA070E 		eor	lr, lr, r7
+  99 0060 C6F30727 		ubfx	r7, r6, #8, #8
+ 100 0064 07F58077 		add	r7, r7, #256
+ 101 0068 4FEA156C 		lsr	ip, r5, #24
+ 102 006c 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 103 0070 8EEA070E 		eor	lr, lr, r7
+ 104 0074 C4F30747 		ubfx	r7, r4, #16, #8
+ 105 0078 07F50077 		add	r7, r7, #512
+ 106 007c 0CF5407C 		add	ip, ip, #768
+ 107 0080 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 108 0084 53F82CC0 		ldr	ip, [r3, ip, lsl #2]
+ 109 0088 8EEA070E 		eor	lr, lr, r7
+ 110              	.LVL8:
+ 111              		.loc 1 125 9 view .LVU17
+ 112 008c F7B2     		uxtb	r7, r6
+ 113 008e 4FEA1668 		lsr	r8, r6, #24
+ 114 0092 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 115 0096 87EA0C0C 		eor	ip, r7, ip
+ 116 009a 5769     		ldr	r7, [r2, #20]
+ 117 009c 8CEA070C 		eor	ip, ip, r7
+ 118 00a0 C4F30727 		ubfx	r7, r4, #8, #8
+ 119 00a4 07F58077 		add	r7, r7, #256
+ 120 00a8 08F54078 		add	r8, r8, #768
+ 121 00ac 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 122 00b0 53F82880 		ldr	r8, [r3, r8, lsl #2]
+ 123 00b4 8CEA070C 		eor	ip, ip, r7
+ 124 00b8 C0F30747 		ubfx	r7, r0, #16, #8
+ 125 00bc 07F50077 		add	r7, r7, #512
+ 126 00c0 C6F30746 		ubfx	r6, r6, #16, #8
+ 127              	.LVL9:
+ 128              		.loc 1 125 9 is_stmt 0 view .LVU18
+ 129 00c4 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 130 00c8 8CEA070C 		eor	ip, ip, r7
+ 131              	.LVL10:
+ 132              		.loc 1 125 9 is_stmt 1 view .LVU19
+ 133 00cc E7B2     		uxtb	r7, r4
+ 134 00ce 240E     		lsrs	r4, r4, #24
+ 135              	.LVL11:
+ 136              		.loc 1 125 9 is_stmt 0 view .LVU20
+ 137 00d0 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 138 00d4 87EA0808 		eor	r8, r7, r8
+ 139 00d8 9769     		ldr	r7, [r2, #24]
+ 140 00da 88EA0707 		eor	r7, r8, r7
+ 141 00de C0F30728 		ubfx	r8, r0, #8, #8
+ 142 00e2 08F58078 		add	r8, r8, #256
+ 143 00e6 C0B2     		uxtb	r0, r0
+ 144              	.LVL12:
+ 145              		.loc 1 125 9 view .LVU21
+ 146 00e8 53F82880 		ldr	r8, [r3, r8, lsl #2]
+ 147 00ec 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 148 00f0 04F54074 		add	r4, r4, #768
+ 149 00f4 87EA0807 		eor	r7, r7, r8
+ 150 00f8 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 151 00fc C5F30748 		ubfx	r8, r5, #16, #8
+ 152 0100 C5F30725 		ubfx	r5, r5, #8, #8
+ 153              	.LVL13:
+ 154              		.loc 1 125 9 view .LVU22
+ 155 0104 05F58075 		add	r5, r5, #256
+ 156 0108 4440     		eors	r4, r4, r0
+ 157 010a D069     		ldr	r0, [r2, #28]
+ 158 010c 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 159 0110 06F50076 		add	r6, r6, #512
+ 160 0114 6040     		eors	r0, r0, r4
+ 161 0116 4540     		eors	r5, r5, r0
+ 162 0118 53F82600 		ldr	r0, [r3, r6, lsl #2]
+ 163 011c 4540     		eors	r5, r5, r0
+ 126:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 164              		.loc 1 126 9 view .LVU23
+ 165 011e 280E     		lsrs	r0, r5, #24
+ 166 0120 5FFA8EF4 		uxtb	r4, lr
+ 167 0124 00F54070 		add	r0, r0, #768
+ 168 0128 53F82460 		ldr	r6, [r3, r4, lsl #2]
+ 169 012c 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 170 0130 4640     		eors	r6, r6, r0
+ 171 0132 106A     		ldr	r0, [r2, #32]
+ 125:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 172              		.loc 1 125 9 view .LVU24
+ 173 0134 08F50078 		add	r8, r8, #512
+ 174              		.loc 1 126 9 view .LVU25
+ 175 0138 4640     		eors	r6, r6, r0
+ 176 013a CCF30720 		ubfx	r0, ip, #8, #8
+ 177 013e 00F58070 		add	r0, r0, #256
+ 125:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 178              		.loc 1 125 9 view .LVU26
+ 179 0142 53F82880 		ldr	r8, [r3, r8, lsl #2]
+ 180              		.loc 1 126 9 view .LVU27
+ 181 0146 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 125:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 182              		.loc 1 125 9 view .LVU28
+ 183 014a 87EA0807 		eor	r7, r7, r8
+ 184              	.LVL14:
+ 125:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 185              		.loc 1 125 9 is_stmt 1 view .LVU29
+ 186              		.loc 1 126 9 view .LVU30
+ 187 014e 4640     		eors	r6, r6, r0
+ 188 0150 C7F30740 		ubfx	r0, r7, #16, #8
+ 189 0154 00F50070 		add	r0, r0, #512
+ 190 0158 4FEA1E64 		lsr	r4, lr, #24
+ 191 015c 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 192 0160 04F54074 		add	r4, r4, #768
+ 193 0164 4640     		eors	r6, r6, r0
+ 194              	.LVL15:
+ 195              		.loc 1 126 9 view .LVU31
+ 196 0166 5FFA8CF0 		uxtb	r0, ip
+ 197 016a 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 198 016e 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 199 0172 6040     		eors	r0, r0, r4
+ 200 0174 546A     		ldr	r4, [r2, #36]
+ 201 0176 6040     		eors	r0, r0, r4
+ 202 0178 C7F30724 		ubfx	r4, r7, #8, #8
+ 203 017c 04F58074 		add	r4, r4, #256
+ 204 0180 4FEA1C68 		lsr	r8, ip, #24
+ 205 0184 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 206 0188 6040     		eors	r0, r0, r4
+ 207 018a C5F30744 		ubfx	r4, r5, #16, #8
+ 208 018e 04F50074 		add	r4, r4, #512
+ 209 0192 08F54078 		add	r8, r8, #768
+ 210 0196 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 211 019a 53F82880 		ldr	r8, [r3, r8, lsl #2]
+ 212 019e 6040     		eors	r0, r0, r4
+ 213              	.LVL16:
+ 214              		.loc 1 126 9 view .LVU32
+ 215 01a0 FCB2     		uxtb	r4, r7
+ 216 01a2 3F0E     		lsrs	r7, r7, #24
+ 217              	.LVL17:
+ 218              		.loc 1 126 9 is_stmt 0 view .LVU33
+ 219 01a4 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 220 01a8 84EA0808 		eor	r8, r4, r8
+ 221 01ac 946A     		ldr	r4, [r2, #40]
+ 222 01ae 88EA0408 		eor	r8, r8, r4
+ 223 01b2 C5F30724 		ubfx	r4, r5, #8, #8
+ 224 01b6 04F58074 		add	r4, r4, #256
+ 225 01ba 07F54077 		add	r7, r7, #768
+ 226 01be 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 227 01c2 88EA0408 		eor	r8, r8, r4
+ 228 01c6 CEF30744 		ubfx	r4, lr, #16, #8
+ 229 01ca 04F50074 		add	r4, r4, #512
+ 230 01ce EDB2     		uxtb	r5, r5
+ 231              	.LVL18:
+ 232              		.loc 1 126 9 view .LVU34
+ 233 01d0 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 234 01d4 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 235 01d8 88EA0408 		eor	r8, r8, r4
+ 236              	.LVL19:
+ 237              		.loc 1 126 9 is_stmt 1 view .LVU35
+ 238 01dc 53F82740 		ldr	r4, [r3, r7, lsl #2]
+ 239 01e0 CEF3072E 		ubfx	lr, lr, #8, #8
+ 240              	.LVL20:
+ 241              		.loc 1 126 9 is_stmt 0 view .LVU36
+ 242 01e4 6C40     		eors	r4, r4, r5
+ 243 01e6 0EF5807E 		add	lr, lr, #256
+ 244 01ea D56A     		ldr	r5, [r2, #44]
+ 245 01ec CCF3074C 		ubfx	ip, ip, #16, #8
+ 246              	.LVL21:
+ 247              		.loc 1 126 9 view .LVU37
+ 248 01f0 6540     		eors	r5, r5, r4
+ 249 01f2 0CF5007C 		add	ip, ip, #512
+ 250 01f6 53F82E40 		ldr	r4, [r3, lr, lsl #2]
+ 251 01fa 85EA040E 		eor	lr, r5, r4
+ 252 01fe 53F82C50 		ldr	r5, [r3, ip, lsl #2]
+ 253 0202 8EEA050E 		eor	lr, lr, r5
+ 254              	.LVL22:
+ 127:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b1, b0, kp + 3 * N_COLS);
+ 255              		.loc 1 127 9 is_stmt 1 view .LVU38
+ 256 0206 4FEA1E64 		lsr	r4, lr, #24
+ 257 020a F5B2     		uxtb	r5, r6
+ 258 020c 04F54074 		add	r4, r4, #768
+ 259 0210 53F82570 		ldr	r7, [r3, r5, lsl #2]
+ 260 0214 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 261 0218 6740     		eors	r7, r7, r4
+ 262 021a 146B     		ldr	r4, [r2, #48]
+ 263 021c 6740     		eors	r7, r7, r4
+ 264 021e C0F30724 		ubfx	r4, r0, #8, #8
+ 265 0222 04F58074 		add	r4, r4, #256
+ 266 0226 350E     		lsrs	r5, r6, #24
+ 267 0228 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 268 022c 6740     		eors	r7, r7, r4
+ 269 022e C8F30744 		ubfx	r4, r8, #16, #8
+ 270 0232 04F50074 		add	r4, r4, #512
+ 271 0236 05F54075 		add	r5, r5, #768
+ 272 023a 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 273 023e 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 274 0242 6740     		eors	r7, r7, r4
+ 275              	.LVL23:
+ 276              		.loc 1 127 9 view .LVU39
+ 277 0244 C4B2     		uxtb	r4, r0
+ 278 0246 4FEA106C 		lsr	ip, r0, #24
+ 279 024a 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 280 024e 6540     		eors	r5, r5, r4
+ 281 0250 546B     		ldr	r4, [r2, #52]
+ 282 0252 6C40     		eors	r4, r4, r5
+ 283 0254 C8F30725 		ubfx	r5, r8, #8, #8
+ 284 0258 05F58075 		add	r5, r5, #256
+ 285 025c 0CF5407C 		add	ip, ip, #768
+ 286 0260 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 287 0264 53F82CC0 		ldr	ip, [r3, ip, lsl #2]
+ 288 0268 6C40     		eors	r4, r4, r5
+ 289 026a CEF30745 		ubfx	r5, lr, #16, #8
+ 290 026e 05F50075 		add	r5, r5, #512
+ 291 0272 C0F30740 		ubfx	r0, r0, #16, #8
+ 292              	.LVL24:
+ 293              		.loc 1 127 9 is_stmt 0 view .LVU40
+ 294 0276 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 295 027a 6C40     		eors	r4, r4, r5
+ 296              	.LVL25:
+ 297              		.loc 1 127 9 is_stmt 1 view .LVU41
+ 298 027c 5FFA88F5 		uxtb	r5, r8
+ 299 0280 4FEA1868 		lsr	r8, r8, #24
+ 300              	.LVL26:
+ 301              		.loc 1 127 9 is_stmt 0 view .LVU42
+ 302 0284 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 303 0288 85EA0C0C 		eor	ip, r5, ip
+ 304 028c 956B     		ldr	r5, [r2, #56]
+ 305 028e 8CEA050C 		eor	ip, ip, r5
+ 306 0292 CEF30725 		ubfx	r5, lr, #8, #8
+ 307 0296 05F58075 		add	r5, r5, #256
+ 308 029a 5FFA8EFE 		uxtb	lr, lr
+ 309              	.LVL27:
+ 310              		.loc 1 127 9 view .LVU43
+ 311 029e 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 312 02a2 8CEA050C 		eor	ip, ip, r5
+ 313 02a6 C6F30745 		ubfx	r5, r6, #16, #8
+ 314 02aa 05F50075 		add	r5, r5, #512
+ 315 02ae 08F54078 		add	r8, r8, #768
+ 316 02b2 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 317 02b6 53F82880 		ldr	r8, [r3, r8, lsl #2]
+ 318 02ba 8CEA050C 		eor	ip, ip, r5
+ 319              	.LVL28:
+ 320              		.loc 1 127 9 is_stmt 1 view .LVU44
+ 321 02be 53F82E50 		ldr	r5, [r3, lr, lsl #2]
+ 322 02c2 C6F30726 		ubfx	r6, r6, #8, #8
+ 323              	.LVL29:
+ 324              		.loc 1 127 9 is_stmt 0 view .LVU45
+ 325 02c6 85EA0808 		eor	r8, r5, r8
+ 326 02ca 06F58076 		add	r6, r6, #256
+ 327 02ce D56B     		ldr	r5, [r2, #60]
+ 328 02d0 00F50070 		add	r0, r0, #512
+ 329 02d4 88EA0508 		eor	r8, r8, r5
+ 330 02d8 53F82650 		ldr	r5, [r3, r6, lsl #2]
+ 331 02dc 88EA0508 		eor	r8, r8, r5
+ 332 02e0 53F82050 		ldr	r5, [r3, r0, lsl #2]
+ 333 02e4 88EA0508 		eor	r8, r8, r5
+ 334              	.LVL30:
+ 128:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 4 * N_COLS);
+ 335              		.loc 1 128 9 is_stmt 1 view .LVU46
+ 336 02e8 4FEA1860 		lsr	r0, r8, #24
+ 337 02ec FDB2     		uxtb	r5, r7
+ 338 02ee 00F54070 		add	r0, r0, #768
+ 339 02f2 53F82560 		ldr	r6, [r3, r5, lsl #2]
+ 340 02f6 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 341 02fa 4640     		eors	r6, r6, r0
+ 342 02fc 106C     		ldr	r0, [r2, #64]
+ 343 02fe 4640     		eors	r6, r6, r0
+ 344 0300 C4F30720 		ubfx	r0, r4, #8, #8
+ 345 0304 00F58070 		add	r0, r0, #256
+ 346 0308 3D0E     		lsrs	r5, r7, #24
+ 347 030a 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 348 030e 4640     		eors	r6, r6, r0
+ 349 0310 CCF30740 		ubfx	r0, ip, #16, #8
+ 350 0314 00F50070 		add	r0, r0, #512
+ 351 0318 05F54075 		add	r5, r5, #768
+ 352 031c 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 353 0320 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 354 0324 4640     		eors	r6, r6, r0
+ 355              	.LVL31:
+ 356              		.loc 1 128 9 view .LVU47
+ 357 0326 E0B2     		uxtb	r0, r4
+ 358 0328 4FEA146E 		lsr	lr, r4, #24
+ 359 032c 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 360 0330 4540     		eors	r5, r5, r0
+ 361 0332 506C     		ldr	r0, [r2, #68]
+ 362 0334 6840     		eors	r0, r0, r5
+ 363 0336 CCF30725 		ubfx	r5, ip, #8, #8
+ 364 033a 05F58075 		add	r5, r5, #256
+ 365 033e 0EF5407E 		add	lr, lr, #768
+ 366 0342 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 367 0346 53F82EE0 		ldr	lr, [r3, lr, lsl #2]
+ 368 034a 6840     		eors	r0, r0, r5
+ 369 034c C8F30745 		ubfx	r5, r8, #16, #8
+ 370 0350 05F50075 		add	r5, r5, #512
+ 371 0354 C4F30744 		ubfx	r4, r4, #16, #8
+ 372              	.LVL32:
+ 373              		.loc 1 128 9 is_stmt 0 view .LVU48
+ 374 0358 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 375 035c 6840     		eors	r0, r0, r5
+ 376              	.LVL33:
+ 377              		.loc 1 128 9 is_stmt 1 view .LVU49
+ 378 035e 5FFA8CF5 		uxtb	r5, ip
+ 379 0362 4FEA1C6C 		lsr	ip, ip, #24
+ 380              	.LVL34:
+ 381              		.loc 1 128 9 is_stmt 0 view .LVU50
+ 382 0366 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 383 036a 85EA0E0E 		eor	lr, r5, lr
+ 384 036e 956C     		ldr	r5, [r2, #72]
+ 385 0370 8EEA050E 		eor	lr, lr, r5
+ 386 0374 C8F30725 		ubfx	r5, r8, #8, #8
+ 387 0378 05F58075 		add	r5, r5, #256
+ 388 037c 5FFA88F8 		uxtb	r8, r8
+ 389              	.LVL35:
+ 390              		.loc 1 128 9 view .LVU51
+ 391 0380 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 392 0384 8EEA050E 		eor	lr, lr, r5
+ 393 0388 C7F30745 		ubfx	r5, r7, #16, #8
+ 394 038c 05F50075 		add	r5, r5, #512
+ 395 0390 0CF5407C 		add	ip, ip, #768
+ 396 0394 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 397 0398 8EEA050E 		eor	lr, lr, r5
+ 398              	.LVL36:
+ 399              		.loc 1 128 9 is_stmt 1 view .LVU52
+ 400 039c 53F82850 		ldr	r5, [r3, r8, lsl #2]
+ 401 03a0 53F82C80 		ldr	r8, [r3, ip, lsl #2]
+ 402 03a4 C7F30727 		ubfx	r7, r7, #8, #8
+ 403              	.LVL37:
+ 404              		.loc 1 128 9 is_stmt 0 view .LVU53
+ 405 03a8 85EA0808 		eor	r8, r5, r8
+ 406 03ac 07F58077 		add	r7, r7, #256
+ 407 03b0 D56C     		ldr	r5, [r2, #76]
+ 408 03b2 04F50074 		add	r4, r4, #512
+ 409 03b6 88EA0508 		eor	r8, r8, r5
+ 410 03ba 53F82750 		ldr	r5, [r3, r7, lsl #2]
+ 411 03be 88EA0508 		eor	r8, r8, r5
+ 412 03c2 53F82450 		ldr	r5, [r3, r4, lsl #2]
+ 413 03c6 88EA0508 		eor	r8, r8, r5
+ 414              	.LVL38:
+ 129:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b1, b0, kp + 5 * N_COLS);
+ 415              		.loc 1 129 9 is_stmt 1 view .LVU54
+ 416 03ca 4FEA1864 		lsr	r4, r8, #24
+ 417 03ce F5B2     		uxtb	r5, r6
+ 418 03d0 04F54074 		add	r4, r4, #768
+ 419 03d4 53F82570 		ldr	r7, [r3, r5, lsl #2]
+ 420 03d8 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 421 03dc 6740     		eors	r7, r7, r4
+ 422 03de 146D     		ldr	r4, [r2, #80]
+ 423 03e0 6740     		eors	r7, r7, r4
+ 424 03e2 C0F30724 		ubfx	r4, r0, #8, #8
+ 425 03e6 04F58074 		add	r4, r4, #256
+ 426 03ea 350E     		lsrs	r5, r6, #24
+ 427 03ec 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 428 03f0 6740     		eors	r7, r7, r4
+ 429 03f2 CEF30744 		ubfx	r4, lr, #16, #8
+ 430 03f6 04F50074 		add	r4, r4, #512
+ 431 03fa 05F54075 		add	r5, r5, #768
+ 432 03fe 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 433 0402 01E0     		b	.L19
+ 434              	.L20:
+ 435              		.align	2
+ 436              	.L18:
+ 437 0404 00000000 		.word	t_fn
+ 438              	.L19:
+ 439 0408 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 440 040c 6740     		eors	r7, r7, r4
+ 441              	.LVL39:
+ 442              		.loc 1 129 9 view .LVU55
+ 443 040e C4B2     		uxtb	r4, r0
+ 444 0410 4FEA106C 		lsr	ip, r0, #24
+ 445 0414 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 446 0418 6540     		eors	r5, r5, r4
+ 447 041a 546D     		ldr	r4, [r2, #84]
+ 448 041c 6C40     		eors	r4, r4, r5
+ 449 041e CEF30725 		ubfx	r5, lr, #8, #8
+ 450 0422 05F58075 		add	r5, r5, #256
+ 451 0426 0CF5407C 		add	ip, ip, #768
+ 452 042a 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 453 042e 53F82CC0 		ldr	ip, [r3, ip, lsl #2]
+ 454 0432 6C40     		eors	r4, r4, r5
+ 455 0434 C8F30745 		ubfx	r5, r8, #16, #8
+ 456 0438 05F50075 		add	r5, r5, #512
+ 457 043c C0F30740 		ubfx	r0, r0, #16, #8
+ 458              	.LVL40:
+ 459              		.loc 1 129 9 is_stmt 0 view .LVU56
+ 460 0440 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 461 0444 6C40     		eors	r4, r4, r5
+ 462              	.LVL41:
+ 463              		.loc 1 129 9 is_stmt 1 view .LVU57
+ 464 0446 5FFA8EF5 		uxtb	r5, lr
+ 465 044a 4FEA1E6E 		lsr	lr, lr, #24
+ 466              	.LVL42:
+ 467              		.loc 1 129 9 is_stmt 0 view .LVU58
+ 468 044e 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 469 0452 85EA0C0C 		eor	ip, r5, ip
+ 470 0456 956D     		ldr	r5, [r2, #88]
+ 471 0458 8CEA050C 		eor	ip, ip, r5
+ 472 045c C8F30725 		ubfx	r5, r8, #8, #8
+ 473 0460 05F58075 		add	r5, r5, #256
+ 474 0464 5FFA88F8 		uxtb	r8, r8
+ 475              	.LVL43:
+ 476              		.loc 1 129 9 view .LVU59
+ 477 0468 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 478 046c 8CEA050C 		eor	ip, ip, r5
+ 479 0470 C6F30745 		ubfx	r5, r6, #16, #8
+ 480 0474 05F50075 		add	r5, r5, #512
+ 481 0478 0EF5407E 		add	lr, lr, #768
+ 482 047c 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 483 0480 8CEA050C 		eor	ip, ip, r5
+ 484              	.LVL44:
+ 485              		.loc 1 129 9 is_stmt 1 view .LVU60
+ 486 0484 53F82850 		ldr	r5, [r3, r8, lsl #2]
+ 487 0488 53F82E80 		ldr	r8, [r3, lr, lsl #2]
+ 488 048c C6F30726 		ubfx	r6, r6, #8, #8
+ 489              	.LVL45:
+ 490              		.loc 1 129 9 is_stmt 0 view .LVU61
+ 491 0490 85EA0808 		eor	r8, r5, r8
+ 492 0494 06F58076 		add	r6, r6, #256
+ 493 0498 D56D     		ldr	r5, [r2, #92]
+ 494 049a 00F50070 		add	r0, r0, #512
+ 495 049e 88EA0508 		eor	r8, r8, r5
+ 496 04a2 53F82650 		ldr	r5, [r3, r6, lsl #2]
+ 497 04a6 88EA0508 		eor	r8, r8, r5
+ 498 04aa 53F82050 		ldr	r5, [r3, r0, lsl #2]
+ 499 04ae 88EA0508 		eor	r8, r8, r5
+ 500              	.LVL46:
+ 130:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 6 * N_COLS);
+ 501              		.loc 1 130 9 is_stmt 1 view .LVU62
+ 502 04b2 4FEA1860 		lsr	r0, r8, #24
+ 503 04b6 FDB2     		uxtb	r5, r7
+ 504 04b8 00F54070 		add	r0, r0, #768
+ 505 04bc 53F82560 		ldr	r6, [r3, r5, lsl #2]
+ 506 04c0 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 507 04c4 4640     		eors	r6, r6, r0
+ 508 04c6 106E     		ldr	r0, [r2, #96]
+ 509 04c8 4640     		eors	r6, r6, r0
+ 510 04ca C4F30720 		ubfx	r0, r4, #8, #8
+ 511 04ce 00F58070 		add	r0, r0, #256
+ 512 04d2 3D0E     		lsrs	r5, r7, #24
+ 513 04d4 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 514 04d8 4640     		eors	r6, r6, r0
+ 515 04da CCF30740 		ubfx	r0, ip, #16, #8
+ 516 04de 00F50070 		add	r0, r0, #512
+ 517 04e2 05F54075 		add	r5, r5, #768
+ 518 04e6 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 519 04ea 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 520 04ee 4640     		eors	r6, r6, r0
+ 521              	.LVL47:
+ 522              		.loc 1 130 9 view .LVU63
+ 523 04f0 E0B2     		uxtb	r0, r4
+ 524 04f2 4FEA146E 		lsr	lr, r4, #24
+ 525 04f6 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 526 04fa 4540     		eors	r5, r5, r0
+ 527 04fc 506E     		ldr	r0, [r2, #100]
+ 528 04fe 6840     		eors	r0, r0, r5
+ 529 0500 CCF30725 		ubfx	r5, ip, #8, #8
+ 530 0504 05F58075 		add	r5, r5, #256
+ 531 0508 0EF5407E 		add	lr, lr, #768
+ 532 050c 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 533 0510 53F82EE0 		ldr	lr, [r3, lr, lsl #2]
+ 534 0514 6840     		eors	r0, r0, r5
+ 535 0516 C8F30745 		ubfx	r5, r8, #16, #8
+ 536 051a 05F50075 		add	r5, r5, #512
+ 537 051e C4F30744 		ubfx	r4, r4, #16, #8
+ 538              	.LVL48:
+ 539              		.loc 1 130 9 is_stmt 0 view .LVU64
+ 540 0522 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 541 0526 6840     		eors	r0, r0, r5
+ 542              	.LVL49:
+ 543              		.loc 1 130 9 is_stmt 1 view .LVU65
+ 544 0528 5FFA8CF5 		uxtb	r5, ip
+ 545 052c 4FEA1C6C 		lsr	ip, ip, #24
+ 546              	.LVL50:
+ 547              		.loc 1 130 9 is_stmt 0 view .LVU66
+ 548 0530 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 549 0534 85EA0E0E 		eor	lr, r5, lr
+ 550 0538 956E     		ldr	r5, [r2, #104]
+ 551 053a 8EEA050E 		eor	lr, lr, r5
+ 552 053e C8F30725 		ubfx	r5, r8, #8, #8
+ 553 0542 05F58075 		add	r5, r5, #256
+ 554 0546 5FFA88F8 		uxtb	r8, r8
+ 555              	.LVL51:
+ 556              		.loc 1 130 9 view .LVU67
+ 557 054a 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 558 054e 8EEA050E 		eor	lr, lr, r5
+ 559 0552 C7F30745 		ubfx	r5, r7, #16, #8
+ 560 0556 05F50075 		add	r5, r5, #512
+ 561 055a 0CF5407C 		add	ip, ip, #768
+ 562 055e 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 563 0562 8EEA050E 		eor	lr, lr, r5
+ 564              	.LVL52:
+ 565              		.loc 1 130 9 is_stmt 1 view .LVU68
+ 566 0566 53F82850 		ldr	r5, [r3, r8, lsl #2]
+ 567 056a 53F82C80 		ldr	r8, [r3, ip, lsl #2]
+ 568 056e C7F30727 		ubfx	r7, r7, #8, #8
+ 569              	.LVL53:
+ 570              		.loc 1 130 9 is_stmt 0 view .LVU69
+ 571 0572 85EA0808 		eor	r8, r5, r8
+ 572 0576 07F58077 		add	r7, r7, #256
+ 573 057a D56E     		ldr	r5, [r2, #108]
+ 574 057c 04F50074 		add	r4, r4, #512
+ 575 0580 88EA0508 		eor	r8, r8, r5
+ 576 0584 53F82750 		ldr	r5, [r3, r7, lsl #2]
+ 577 0588 88EA0508 		eor	r8, r8, r5
+ 578 058c 53F82450 		ldr	r5, [r3, r4, lsl #2]
+ 579 0590 88EA0508 		eor	r8, r8, r5
+ 580              	.LVL54:
+ 131:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b1, b0, kp + 7 * N_COLS);
+ 581              		.loc 1 131 9 is_stmt 1 view .LVU70
+ 582 0594 4FEA1865 		lsr	r5, r8, #24
+ 583 0598 F4B2     		uxtb	r4, r6
+ 584 059a 05F54075 		add	r5, r5, #768
+ 585 059e 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 586 05a2 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 587 05a6 84EA050C 		eor	ip, r4, r5
+ 588 05aa 146F     		ldr	r4, [r2, #112]
+ 589 05ac 8CEA040C 		eor	ip, ip, r4
+ 590 05b0 C0F30724 		ubfx	r4, r0, #8, #8
+ 591 05b4 04F58074 		add	r4, r4, #256
+ 592 05b8 350E     		lsrs	r5, r6, #24
+ 593 05ba 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 594 05be 8CEA040C 		eor	ip, ip, r4
+ 595 05c2 CEF30744 		ubfx	r4, lr, #16, #8
+ 596 05c6 04F50074 		add	r4, r4, #512
+ 597 05ca 05F54075 		add	r5, r5, #768
+ 598 05ce 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 599 05d2 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 600 05d6 8CEA040C 		eor	ip, ip, r4
+ 601              	.LVL55:
+ 602              		.loc 1 131 9 view .LVU71
+ 603 05da C4B2     		uxtb	r4, r0
+ 604 05dc 5FFA8EF7 		uxtb	r7, lr
+ 605 05e0 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 606 05e4 6540     		eors	r5, r5, r4
+ 607 05e6 546F     		ldr	r4, [r2, #116]
+ 608 05e8 6C40     		eors	r4, r4, r5
+ 609 05ea CEF30725 		ubfx	r5, lr, #8, #8
+ 610 05ee 05F58075 		add	r5, r5, #256
+ 611 05f2 4FEA1E6E 		lsr	lr, lr, #24
+ 612              	.LVL56:
+ 613              		.loc 1 131 9 is_stmt 0 view .LVU72
+ 614 05f6 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 615 05fa 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 616 05fe 6C40     		eors	r4, r4, r5
+ 617 0600 C8F30745 		ubfx	r5, r8, #16, #8
+ 618 0604 05F50075 		add	r5, r5, #512
+ 619 0608 0EF5407E 		add	lr, lr, #768
+ 620 060c 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 621 0610 53F82EE0 		ldr	lr, [r3, lr, lsl #2]
+ 622 0614 6C40     		eors	r4, r4, r5
+ 623              	.LVL57:
+ 624              		.loc 1 131 9 is_stmt 1 view .LVU73
+ 625 0616 050E     		lsrs	r5, r0, #24
+ 626 0618 05F54075 		add	r5, r5, #768
+ 627 061c C0F30740 		ubfx	r0, r0, #16, #8
+ 628              	.LVL58:
+ 629              		.loc 1 131 9 is_stmt 0 view .LVU74
+ 630 0620 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 631 0624 6F40     		eors	r7, r7, r5
+ 632 0626 956F     		ldr	r5, [r2, #120]
+ 633 0628 6F40     		eors	r7, r7, r5
+ 634 062a C8F30725 		ubfx	r5, r8, #8, #8
+ 635 062e 05F58075 		add	r5, r5, #256
+ 636 0632 5FFA88F8 		uxtb	r8, r8
+ 637              	.LVL59:
+ 638              		.loc 1 131 9 view .LVU75
+ 639 0636 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 640 063a 6F40     		eors	r7, r7, r5
+ 641 063c C6F30745 		ubfx	r5, r6, #16, #8
+ 642 0640 05F50075 		add	r5, r5, #512
+ 643 0644 C6F30726 		ubfx	r6, r6, #8, #8
+ 644              	.LVL60:
+ 645              		.loc 1 131 9 view .LVU76
+ 646 0648 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 647 064c 6F40     		eors	r7, r7, r5
+ 648              	.LVL61:
+ 649              		.loc 1 131 9 is_stmt 1 view .LVU77
+ 650 064e 53F82850 		ldr	r5, [r3, r8, lsl #2]
+ 651 0652 06F58076 		add	r6, r6, #256
+ 652 0656 85EA0E0E 		eor	lr, r5, lr
+ 653 065a D56F     		ldr	r5, [r2, #124]
+ 654 065c 00F50070 		add	r0, r0, #512
+ 655 0660 8EEA050E 		eor	lr, lr, r5
+ 656 0664 53F82650 		ldr	r5, [r3, r6, lsl #2]
+ 657 0668 8EEA050E 		eor	lr, lr, r5
+ 658 066c 53F82050 		ldr	r5, [r3, r0, lsl #2]
+ 659 0670 8EEA050E 		eor	lr, lr, r5
+ 660              	.LVL62:
+ 132:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 8 * N_COLS);
+ 661              		.loc 1 132 9 view .LVU78
+ 662 0674 4FEA1E60 		lsr	r0, lr, #24
+ 663 0678 5FFA8CF5 		uxtb	r5, ip
+ 664 067c 00F54070 		add	r0, r0, #768
+ 665 0680 53F82550 		ldr	r5, [r3, r5, lsl #2]
+ 666 0684 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 667 0688 4540     		eors	r5, r5, r0
+ 668 068a D2F88000 		ldr	r0, [r2, #128]
+ 669 068e 4540     		eors	r5, r5, r0
+ 670 0690 C4F30720 		ubfx	r0, r4, #8, #8
+ 671 0694 00F58070 		add	r0, r0, #256
+ 672 0698 4FEA1C66 		lsr	r6, ip, #24
+ 673 069c 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 674 06a0 4540     		eors	r5, r5, r0
+ 675 06a2 C7F30740 		ubfx	r0, r7, #16, #8
+ 676 06a6 00F50070 		add	r0, r0, #512
+ 677 06aa 06F54076 		add	r6, r6, #768
+ 678 06ae 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 679 06b2 53F82660 		ldr	r6, [r3, r6, lsl #2]
+ 680 06b6 4540     		eors	r5, r5, r0
+ 681              	.LVL63:
+ 682              		.loc 1 132 9 view .LVU79
+ 683 06b8 E0B2     		uxtb	r0, r4
+ 684 06ba 4FEA1468 		lsr	r8, r4, #24
+ 685 06be 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 686 06c2 4640     		eors	r6, r6, r0
+ 687 06c4 D2F88400 		ldr	r0, [r2, #132]
+ 688 06c8 7040     		eors	r0, r0, r6
+ 689 06ca C7F30726 		ubfx	r6, r7, #8, #8
+ 690 06ce 06F58076 		add	r6, r6, #256
+ 691 06d2 08F54078 		add	r8, r8, #768
+ 692 06d6 53F82660 		ldr	r6, [r3, r6, lsl #2]
+ 693 06da 53F82880 		ldr	r8, [r3, r8, lsl #2]
+ 694 06de 7040     		eors	r0, r0, r6
+ 695 06e0 CEF30746 		ubfx	r6, lr, #16, #8
+ 696 06e4 06F50076 		add	r6, r6, #512
+ 697 06e8 C4F30744 		ubfx	r4, r4, #16, #8
+ 698              	.LVL64:
+ 699              		.loc 1 132 9 is_stmt 0 view .LVU80
+ 700 06ec 53F82660 		ldr	r6, [r3, r6, lsl #2]
+ 701 06f0 7040     		eors	r0, r0, r6
+ 702              	.LVL65:
+ 703              		.loc 1 132 9 is_stmt 1 view .LVU81
+ 704 06f2 FEB2     		uxtb	r6, r7
+ 705 06f4 3F0E     		lsrs	r7, r7, #24
+ 706              	.LVL66:
+ 707              		.loc 1 132 9 is_stmt 0 view .LVU82
+ 708 06f6 53F82660 		ldr	r6, [r3, r6, lsl #2]
+ 709 06fa 86EA0808 		eor	r8, r6, r8
+ 710 06fe D2F88860 		ldr	r6, [r2, #136]
+ 711 0702 88EA0606 		eor	r6, r8, r6
+ 712 0706 CEF30728 		ubfx	r8, lr, #8, #8
+ 713 070a 08F58078 		add	r8, r8, #256
+ 714 070e 5FFA8EFE 		uxtb	lr, lr
+ 715              	.LVL67:
+ 716              		.loc 1 132 9 view .LVU83
+ 717 0712 53F82880 		ldr	r8, [r3, r8, lsl #2]
+ 718 0716 86EA0806 		eor	r6, r6, r8
+ 719 071a CCF30748 		ubfx	r8, ip, #16, #8
+ 720 071e 08F50078 		add	r8, r8, #512
+ 721 0722 07F54077 		add	r7, r7, #768
+ 722 0726 53F82880 		ldr	r8, [r3, r8, lsl #2]
+ 723 072a 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 724 072e 86EA0806 		eor	r6, r6, r8
+ 725              	.LVL68:
+ 726              		.loc 1 132 9 is_stmt 1 view .LVU84
+ 727 0732 53F82E80 		ldr	r8, [r3, lr, lsl #2]
+ 728 0736 CCF3072C 		ubfx	ip, ip, #8, #8
+ 729              	.LVL69:
+ 730              		.loc 1 132 9 is_stmt 0 view .LVU85
+ 731 073a 88EA0708 		eor	r8, r8, r7
+ 732 073e 0CF5807C 		add	ip, ip, #256
+ 733 0742 D2F88C70 		ldr	r7, [r2, #140]
+ 734 0746 04F50074 		add	r4, r4, #512
+ 735 074a 88EA0708 		eor	r8, r8, r7
+ 736 074e 53F82C70 		ldr	r7, [r3, ip, lsl #2]
+ 737 0752 88EA0708 		eor	r8, r8, r7
+ 738 0756 53F82470 		ldr	r7, [r3, r4, lsl #2]
+ 739 075a 88EA0708 		eor	r8, r8, r7
+ 740              	.LVL70:
+ 133:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b1, b0, kp + 9 * N_COLS);
+ 741              		.loc 1 133 9 is_stmt 1 view .LVU86
+ 742 075e 4FEA1867 		lsr	r7, r8, #24
+ 743 0762 ECB2     		uxtb	r4, r5
+ 744 0764 07F54077 		add	r7, r7, #768
+ 745 0768 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 746 076c 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 747 0770 84EA070C 		eor	ip, r4, r7
+ 748 0774 D2F89040 		ldr	r4, [r2, #144]
+ 749 0778 8CEA040C 		eor	ip, ip, r4
+ 750 077c C0F30724 		ubfx	r4, r0, #8, #8
+ 751 0780 04F58074 		add	r4, r4, #256
+ 752 0784 C7B2     		uxtb	r7, r0
+ 753 0786 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 754 078a 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 755 078e 8CEA040C 		eor	ip, ip, r4
+ 756 0792 C6F30744 		ubfx	r4, r6, #16, #8
+ 757 0796 04F50074 		add	r4, r4, #512
+ 758 079a 4FEA106E 		lsr	lr, r0, #24
+ 759 079e 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 760 07a2 8CEA040C 		eor	ip, ip, r4
+ 761              	.LVL71:
+ 762              		.loc 1 133 9 view .LVU87
+ 763 07a6 2C0E     		lsrs	r4, r5, #24
+ 764 07a8 04F54074 		add	r4, r4, #768
+ 765 07ac 0EF5407E 		add	lr, lr, #768
+ 766 07b0 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 767 07b4 53F82EE0 		ldr	lr, [r3, lr, lsl #2]
+ 768 07b8 6740     		eors	r7, r7, r4
+ 769 07ba D2F89440 		ldr	r4, [r2, #148]
+ 770 07be 6740     		eors	r7, r7, r4
+ 771 07c0 C6F30724 		ubfx	r4, r6, #8, #8
+ 772 07c4 04F58074 		add	r4, r4, #256
+ 773 07c8 C0F30740 		ubfx	r0, r0, #16, #8
+ 774              	.LVL72:
+ 775              		.loc 1 133 9 is_stmt 0 view .LVU88
+ 776 07cc 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 777 07d0 6740     		eors	r7, r7, r4
+ 778 07d2 C8F30744 		ubfx	r4, r8, #16, #8
+ 779 07d6 04F50074 		add	r4, r4, #512
+ 780 07da 00F50070 		add	r0, r0, #512
+ 781 07de 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 782 07e2 6740     		eors	r7, r7, r4
+ 783              	.LVL73:
+ 784              		.loc 1 133 9 is_stmt 1 view .LVU89
+ 785 07e4 F4B2     		uxtb	r4, r6
+ 786 07e6 360E     		lsrs	r6, r6, #24
+ 787              	.LVL74:
+ 788              		.loc 1 133 9 is_stmt 0 view .LVU90
+ 789 07e8 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 790 07ec 84EA0E0E 		eor	lr, r4, lr
+ 791 07f0 D2F89840 		ldr	r4, [r2, #152]
+ 792 07f4 8EEA040E 		eor	lr, lr, r4
+ 793 07f8 C8F30724 		ubfx	r4, r8, #8, #8
+ 794 07fc 04F58074 		add	r4, r4, #256
+ 795 0800 5FFA88F8 		uxtb	r8, r8
+ 796              	.LVL75:
+ 797              		.loc 1 133 9 view .LVU91
+ 798 0804 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 799 0808 8EEA040E 		eor	lr, lr, r4
+ 800 080c C5F30744 		ubfx	r4, r5, #16, #8
+ 801 0810 04F50074 		add	r4, r4, #512
+ 802 0814 06F54076 		add	r6, r6, #768
+ 803 0818 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 804 081c 53F82660 		ldr	r6, [r3, r6, lsl #2]
+ 805 0820 8EEA040E 		eor	lr, lr, r4
+ 806              	.LVL76:
+ 807              		.loc 1 133 9 is_stmt 1 view .LVU92
+ 808 0824 53F82840 		ldr	r4, [r3, r8, lsl #2]
+ 809 0828 C5F30725 		ubfx	r5, r5, #8, #8
+ 810              	.LVL77:
+ 811              		.loc 1 133 9 is_stmt 0 view .LVU93
+ 812 082c 84EA0608 		eor	r8, r4, r6
+ 813 0830 05F58075 		add	r5, r5, #256
+ 814 0834 D2F89C40 		ldr	r4, [r2, #156]
+ 815 0838 88EA0408 		eor	r8, r8, r4
+ 816 083c 53F82540 		ldr	r4, [r3, r5, lsl #2]
+ 817 0840 88EA0408 		eor	r8, r8, r4
+ 818 0844 53F82040 		ldr	r4, [r3, r0, lsl #2]
+ 134:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_lrnd, b0, b1, kp +10 * N_COLS);
+ 819              		.loc 1 134 9 view .LVU94
+ 820 0848 484B     		ldr	r3, .L21
+ 133:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b1, b0, kp + 9 * N_COLS);
+ 821              		.loc 1 133 9 view .LVU95
+ 822 084a 88EA0408 		eor	r8, r8, r4
+ 823              	.LVL78:
+ 824              		.loc 1 134 9 is_stmt 1 view .LVU96
+ 825 084e 4FEA1860 		lsr	r0, r8, #24
+ 826 0852 5FFA8CF4 		uxtb	r4, ip
+ 827 0856 00F54070 		add	r0, r0, #768
+ 828 085a 53F82450 		ldr	r5, [r3, r4, lsl #2]
+ 829 085e 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 830 0862 4540     		eors	r5, r5, r0
+ 831 0864 D2F8A000 		ldr	r0, [r2, #160]
+ 832 0868 4540     		eors	r5, r5, r0
+ 833 086a C7F30720 		ubfx	r0, r7, #8, #8
+ 834 086e 00F58070 		add	r0, r0, #256
+ 835 0872 FCB2     		uxtb	r4, r7
+ 836 0874 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 837 0878 53F82460 		ldr	r6, [r3, r4, lsl #2]
+ 838 087c 4540     		eors	r5, r5, r0
+ 839 087e CEF30740 		ubfx	r0, lr, #16, #8
+ 840 0882 00F50070 		add	r0, r0, #512
+ 841 0886 5FFA8EF4 		uxtb	r4, lr
+ 842 088a 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 843 088e 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 844 0892 4540     		eors	r5, r5, r0
+ 845              	.LVL79:
+ 846              		.loc 1 134 9 view .LVU97
+ 847 0894 4FEA1C60 		lsr	r0, ip, #24
+ 848 0898 00F54070 		add	r0, r0, #768
+ 849 089c 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 850 08a0 4640     		eors	r6, r6, r0
+ 851 08a2 D2F8A400 		ldr	r0, [r2, #164]
+ 852 08a6 4640     		eors	r6, r6, r0
+ 853 08a8 CEF30720 		ubfx	r0, lr, #8, #8
+ 854 08ac 00F58070 		add	r0, r0, #256
+ 855 08b0 4FEA1E6E 		lsr	lr, lr, #24
+ 856              	.LVL80:
+ 857              		.loc 1 134 9 is_stmt 0 view .LVU98
+ 858 08b4 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 859 08b8 4640     		eors	r6, r6, r0
+ 860 08ba C8F30740 		ubfx	r0, r8, #16, #8
+ 861 08be 00F50070 		add	r0, r0, #512
+ 862 08c2 0EF5407E 		add	lr, lr, #768
+ 863 08c6 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 864 08ca 4640     		eors	r6, r6, r0
+ 865              	.LVL81:
+ 866              		.loc 1 134 9 is_stmt 1 view .LVU99
+ 867 08cc 380E     		lsrs	r0, r7, #24
+ 868 08ce 00F54070 		add	r0, r0, #768
+ 869 08d2 C7F30747 		ubfx	r7, r7, #16, #8
+ 870              	.LVL82:
+ 871              		.loc 1 134 9 is_stmt 0 view .LVU100
+ 872 08d6 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 873 08da 4440     		eors	r4, r4, r0
+ 874 08dc D2F8A800 		ldr	r0, [r2, #168]
+ 875 08e0 53F82EE0 		ldr	lr, [r3, lr, lsl #2]
+ 876 08e4 D2F8AC20 		ldr	r2, [r2, #172]
+ 877              	.LVL83:
+ 878              		.loc 1 134 9 view .LVU101
+ 879 08e8 4440     		eors	r4, r4, r0
+ 880 08ea C8F30720 		ubfx	r0, r8, #8, #8
+ 881 08ee 00F58070 		add	r0, r0, #256
+ 882 08f2 5FFA88F8 		uxtb	r8, r8
+ 883              	.LVL84:
+ 884              		.loc 1 134 9 view .LVU102
+ 885 08f6 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 886 08fa 4440     		eors	r4, r4, r0
+ 887 08fc CCF30740 		ubfx	r0, ip, #16, #8
+ 888 0900 00F50070 		add	r0, r0, #512
+ 889 0904 CCF3072C 		ubfx	ip, ip, #8, #8
+ 890              	.LVL85:
+ 891              		.loc 1 134 9 view .LVU103
+ 892 0908 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 893 090c 4440     		eors	r4, r4, r0
+ 894              	.LVL86:
+ 895              		.loc 1 134 9 is_stmt 1 view .LVU104
+ 896 090e 53F82800 		ldr	r0, [r3, r8, lsl #2]
+ 897 0912 0CF5807C 		add	ip, ip, #256
+ 898 0916 80EA0E00 		eor	r0, r0, lr
+ 899 091a 07F50077 		add	r7, r7, #512
+ 900 091e 5040     		eors	r0, r0, r2
+ 901 0920 53F82C20 		ldr	r2, [r3, ip, lsl #2]
+ 902 0924 53F82730 		ldr	r3, [r3, r7, lsl #2]
+ 903 0928 5040     		eors	r0, r0, r2
+ 904 092a 5840     		eors	r0, r0, r3
+ 905              	.LVL87:
+ 906              	.L7:
+ 135:.././crypto/XTS-AES/aescrypt.c ****     }
+ 136:.././crypto/XTS-AES/aescrypt.c **** 
+ 137:.././crypto/XTS-AES/aescrypt.c **** #else
+ 138:.././crypto/XTS-AES/aescrypt.c **** 
+ 139:.././crypto/XTS-AES/aescrypt.c **** #if (ENC_UNROLL == PARTIAL)
+ 140:.././crypto/XTS-AES/aescrypt.c ****     {   uint_32t    rnd;
+ 141:.././crypto/XTS-AES/aescrypt.c ****         for(rnd = 0; rnd < (cx->inf.b[0] >> 5) - 1; ++rnd)
+ 142:.././crypto/XTS-AES/aescrypt.c ****         {
+ 143:.././crypto/XTS-AES/aescrypt.c ****             kp += N_COLS;
+ 144:.././crypto/XTS-AES/aescrypt.c ****             round(fwd_rnd, b1, b0, kp);
+ 145:.././crypto/XTS-AES/aescrypt.c ****             kp += N_COLS;
+ 146:.././crypto/XTS-AES/aescrypt.c ****             round(fwd_rnd, b0, b1, kp);
+ 147:.././crypto/XTS-AES/aescrypt.c ****         }
+ 148:.././crypto/XTS-AES/aescrypt.c ****         kp += N_COLS;
+ 149:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b1, b0, kp);
+ 150:.././crypto/XTS-AES/aescrypt.c **** #else
+ 151:.././crypto/XTS-AES/aescrypt.c ****     {   uint_32t    rnd;
+ 152:.././crypto/XTS-AES/aescrypt.c ****         for(rnd = 0; rnd < (cx->inf.b[0] >> 4) - 1; ++rnd)
+ 153:.././crypto/XTS-AES/aescrypt.c ****         {
+ 154:.././crypto/XTS-AES/aescrypt.c ****             kp += N_COLS;
+ 155:.././crypto/XTS-AES/aescrypt.c ****             round(fwd_rnd, b1, b0, kp);
+ 156:.././crypto/XTS-AES/aescrypt.c ****             l_copy(b0, b1);
+ 157:.././crypto/XTS-AES/aescrypt.c ****         }
+ 158:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 159:.././crypto/XTS-AES/aescrypt.c ****         kp += N_COLS;
+ 160:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_lrnd, b0, b1, kp);
+ 161:.././crypto/XTS-AES/aescrypt.c ****     }
+ 162:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 163:.././crypto/XTS-AES/aescrypt.c **** 
+ 164:.././crypto/XTS-AES/aescrypt.c ****     state_out(out, b0);
+ 907              		.loc 1 164 5 view .LVU105
+ 908 092c 2B0A     		lsrs	r3, r5, #8
+ 909 092e 4B70     		strb	r3, [r1, #1]
+ 910 0930 2B0C     		lsrs	r3, r5, #16
+ 911 0932 8B70     		strb	r3, [r1, #2]
+ 912 0934 330A     		lsrs	r3, r6, #8
+ 913 0936 4B71     		strb	r3, [r1, #5]
+ 914 0938 330C     		lsrs	r3, r6, #16
+ 915 093a 8B71     		strb	r3, [r1, #6]
+ 916 093c 230A     		lsrs	r3, r4, #8
+ 917 093e 4B72     		strb	r3, [r1, #9]
+ 918 0940 230C     		lsrs	r3, r4, #16
+ 919 0942 8B72     		strb	r3, [r1, #10]
+ 920 0944 030A     		lsrs	r3, r0, #8
+ 921 0946 0D70     		strb	r5, [r1]
+ 922              		.loc 1 164 5 view .LVU106
+ 923              		.loc 1 164 5 view .LVU107
+ 924              		.loc 1 164 5 view .LVU108
+ 925 0948 0E71     		strb	r6, [r1, #4]
+ 926 094a 2D0E     		lsrs	r5, r5, #24
+ 927              	.LVL88:
+ 928              		.loc 1 164 5 is_stmt 0 view .LVU109
+ 929 094c 360E     		lsrs	r6, r6, #24
+ 930              	.LVL89:
+ 931              		.loc 1 164 5 view .LVU110
+ 932 094e 0C72     		strb	r4, [r1, #8]
+ 933 0950 0873     		strb	r0, [r1, #12]
+ 934 0952 240E     		lsrs	r4, r4, #24
+ 935              	.LVL90:
+ 936              		.loc 1 164 5 view .LVU111
+ 937 0954 4B73     		strb	r3, [r1, #13]
+ 938 0956 030C     		lsrs	r3, r0, #16
+ 939 0958 000E     		lsrs	r0, r0, #24
+ 940              	.LVL91:
+ 941              		.loc 1 164 5 view .LVU112
+ 942 095a C873     		strb	r0, [r1, #15]
+ 943 095c CD70     		strb	r5, [r1, #3]
+ 944              		.loc 1 164 5 is_stmt 1 view .LVU113
+ 945              		.loc 1 164 5 view .LVU114
+ 946              		.loc 1 164 5 view .LVU115
+ 947              		.loc 1 164 5 view .LVU116
+ 948              		.loc 1 164 5 view .LVU117
+ 949 095e CE71     		strb	r6, [r1, #7]
+ 950              		.loc 1 164 5 view .LVU118
+ 951              		.loc 1 164 5 view .LVU119
+ 952              		.loc 1 164 5 view .LVU120
+ 953              		.loc 1 164 5 view .LVU121
+ 954              		.loc 1 164 5 view .LVU122
+ 955 0960 CC72     		strb	r4, [r1, #11]
+ 956              		.loc 1 164 5 view .LVU123
+ 957              		.loc 1 164 5 view .LVU124
+ 958              		.loc 1 164 5 view .LVU125
+ 959              		.loc 1 164 5 view .LVU126
+ 960 0962 8B73     		strb	r3, [r1, #14]
+ 961              		.loc 1 164 5 view .LVU127
+ 962              		.loc 1 164 23 view .LVU128
+ 165:.././crypto/XTS-AES/aescrypt.c **** 
+ 166:.././crypto/XTS-AES/aescrypt.c **** #if defined( AES_ERR_CHK )
+ 167:.././crypto/XTS-AES/aescrypt.c ****     return EXIT_SUCCESS;
+ 963              		.loc 1 167 5 view .LVU129
+ 964              		.loc 1 167 12 is_stmt 0 view .LVU130
+ 965 0964 0020     		movs	r0, #0
+ 966              	.L1:
+ 168:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 169:.././crypto/XTS-AES/aescrypt.c **** }
+ 967              		.loc 1 169 1 view .LVU131
+ 968 0966 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 969              	.L22:
+ 970 096a 00BF     		.align	2
+ 971              	.L21:
+ 972 096c 00000000 		.word	t_fl
+ 973              	.LVL92:
+ 974              	.L5:
+ 117:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 975              		.loc 1 117 9 is_stmt 1 view .LVU132
+ 976 0970 4FEA106C 		lsr	ip, r0, #24
+ 977 0974 E34B     		ldr	r3, .L23
+ 978 0976 EFB2     		uxtb	r7, r5
+ 979 0978 0CF5407C 		add	ip, ip, #768
+ 980 097c 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 981 0980 53F82CE0 		ldr	lr, [r3, ip, lsl #2]
+ 982 0984 87EA0E0E 		eor	lr, r7, lr
+ 983 0988 1769     		ldr	r7, [r2, #16]
+ 984 098a 8EEA070E 		eor	lr, lr, r7
+ 985 098e C6F30727 		ubfx	r7, r6, #8, #8
+ 986 0992 07F58077 		add	r7, r7, #256
+ 987 0996 4FEA156C 		lsr	ip, r5, #24
+ 988 099a 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 989 099e 8EEA070E 		eor	lr, lr, r7
+ 990 09a2 C4F30747 		ubfx	r7, r4, #16, #8
+ 991 09a6 07F50077 		add	r7, r7, #512
+ 992 09aa 0CF5407C 		add	ip, ip, #768
+ 993 09ae 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 994 09b2 53F82CC0 		ldr	ip, [r3, ip, lsl #2]
+ 995 09b6 8EEA070E 		eor	lr, lr, r7
+ 996              	.LVL93:
+ 117:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 997              		.loc 1 117 9 view .LVU133
+ 998 09ba F7B2     		uxtb	r7, r6
+ 999 09bc 4FEA1668 		lsr	r8, r6, #24
+ 1000 09c0 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 1001 09c4 87EA0C0C 		eor	ip, r7, ip
+ 1002 09c8 5769     		ldr	r7, [r2, #20]
+ 1003 09ca 8CEA070C 		eor	ip, ip, r7
+ 1004 09ce C4F30727 		ubfx	r7, r4, #8, #8
+ 1005 09d2 07F58077 		add	r7, r7, #256
+ 1006 09d6 08F54078 		add	r8, r8, #768
+ 1007 09da 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 1008 09de 53F82880 		ldr	r8, [r3, r8, lsl #2]
+ 1009 09e2 8CEA070C 		eor	ip, ip, r7
+ 1010 09e6 C0F30747 		ubfx	r7, r0, #16, #8
+ 1011 09ea 07F50077 		add	r7, r7, #512
+ 1012 09ee C6F30746 		ubfx	r6, r6, #16, #8
+ 1013              	.LVL94:
+ 117:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 1014              		.loc 1 117 9 is_stmt 0 view .LVU134
+ 1015 09f2 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 1016 09f6 8CEA070C 		eor	ip, ip, r7
+ 1017              	.LVL95:
+ 117:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 1018              		.loc 1 117 9 is_stmt 1 view .LVU135
+ 1019 09fa E7B2     		uxtb	r7, r4
+ 1020 09fc 240E     		lsrs	r4, r4, #24
+ 1021              	.LVL96:
+ 117:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 1022              		.loc 1 117 9 is_stmt 0 view .LVU136
+ 1023 09fe 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 1024 0a02 87EA0808 		eor	r8, r7, r8
+ 1025 0a06 9769     		ldr	r7, [r2, #24]
+ 1026 0a08 88EA0707 		eor	r7, r8, r7
+ 1027 0a0c C0F30728 		ubfx	r8, r0, #8, #8
+ 1028 0a10 08F58078 		add	r8, r8, #256
+ 1029 0a14 C0B2     		uxtb	r0, r0
+ 1030              	.LVL97:
+ 117:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 1031              		.loc 1 117 9 view .LVU137
+ 1032 0a16 53F82880 		ldr	r8, [r3, r8, lsl #2]
+ 1033 0a1a 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1034 0a1e 87EA0807 		eor	r7, r7, r8
+ 1035 0a22 C5F30748 		ubfx	r8, r5, #16, #8
+ 1036 0a26 08F50078 		add	r8, r8, #512
+ 1037 0a2a 04F54074 		add	r4, r4, #768
+ 1038 0a2e 53F82880 		ldr	r8, [r3, r8, lsl #2]
+ 1039 0a32 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 1040 0a36 C5F30725 		ubfx	r5, r5, #8, #8
+ 1041              	.LVL98:
+ 117:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 1042              		.loc 1 117 9 view .LVU138
+ 1043 0a3a 87EA0807 		eor	r7, r7, r8
+ 1044              	.LVL99:
+ 117:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 1045              		.loc 1 117 9 is_stmt 1 view .LVU139
+ 1046 0a3e 05F58075 		add	r5, r5, #256
+ 1047 0a42 80EA0408 		eor	r8, r0, r4
+ 1048 0a46 D069     		ldr	r0, [r2, #28]
+ 1049 0a48 06F50076 		add	r6, r6, #512
+ 1050 0a4c 88EA0008 		eor	r8, r8, r0
+ 1051 0a50 53F82500 		ldr	r0, [r3, r5, lsl #2]
+ 1052 0a54 88EA0008 		eor	r8, r8, r0
+ 1053 0a58 53F82600 		ldr	r0, [r3, r6, lsl #2]
+ 1054 0a5c 88EA0008 		eor	r8, r8, r0
+ 1055              	.LVL100:
+ 118:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1056              		.loc 1 118 9 view .LVU140
+ 1057 0a60 4FEA1860 		lsr	r0, r8, #24
+ 1058 0a64 5FFA8EF4 		uxtb	r4, lr
+ 1059 0a68 00F54070 		add	r0, r0, #768
+ 1060 0a6c 53F82450 		ldr	r5, [r3, r4, lsl #2]
+ 1061 0a70 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1062 0a74 4540     		eors	r5, r5, r0
+ 1063 0a76 106A     		ldr	r0, [r2, #32]
+ 1064 0a78 4540     		eors	r5, r5, r0
+ 1065 0a7a CCF30720 		ubfx	r0, ip, #8, #8
+ 1066 0a7e 00F58070 		add	r0, r0, #256
+ 1067 0a82 5FFA8CF4 		uxtb	r4, ip
+ 1068 0a86 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1069 0a8a 53F82460 		ldr	r6, [r3, r4, lsl #2]
+ 1070 0a8e 4540     		eors	r5, r5, r0
+ 1071 0a90 C7F30740 		ubfx	r0, r7, #16, #8
+ 1072 0a94 00F50070 		add	r0, r0, #512
+ 119:.././crypto/XTS-AES/aescrypt.c ****     case 12 * 16:
+ 1073              		.loc 1 119 12 is_stmt 0 view .LVU141
+ 1074 0a98 2032     		adds	r2, r2, #32
+ 1075              	.LVL101:
+ 118:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1076              		.loc 1 118 9 view .LVU142
+ 1077 0a9a 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1078 0a9e 4540     		eors	r5, r5, r0
+ 1079              	.LVL102:
+ 118:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1080              		.loc 1 118 9 is_stmt 1 view .LVU143
+ 1081 0aa0 4FEA1E60 		lsr	r0, lr, #24
+ 1082 0aa4 00F54070 		add	r0, r0, #768
+ 1083 0aa8 53F82040 		ldr	r4, [r3, r0, lsl #2]
+ 1084 0aac C7F30720 		ubfx	r0, r7, #8, #8
+ 1085 0ab0 6640     		eors	r6, r6, r4
+ 1086 0ab2 00F58070 		add	r0, r0, #256
+ 1087 0ab6 5468     		ldr	r4, [r2, #4]
+ 1088 0ab8 6640     		eors	r6, r6, r4
+ 1089 0aba 53F82040 		ldr	r4, [r3, r0, lsl #2]
+ 1090 0abe C8F30740 		ubfx	r0, r8, #16, #8
+ 1091 0ac2 00F50070 		add	r0, r0, #512
+ 1092 0ac6 6640     		eors	r6, r6, r4
+ 1093 0ac8 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1094 0acc 4640     		eors	r6, r6, r0
+ 1095              	.LVL103:
+ 118:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1096              		.loc 1 118 9 view .LVU144
+ 1097 0ace 4FEA1C60 		lsr	r0, ip, #24
+ 1098 0ad2 FCB2     		uxtb	r4, r7
+ 1099 0ad4 00F54070 		add	r0, r0, #768
+ 1100 0ad8 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 1101 0adc 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1102 0ae0 4440     		eors	r4, r4, r0
+ 1103 0ae2 9068     		ldr	r0, [r2, #8]
+ 1104 0ae4 4440     		eors	r4, r4, r0
+ 1105 0ae6 C8F30720 		ubfx	r0, r8, #8, #8
+ 1106 0aea 00F58070 		add	r0, r0, #256
+ 1107 0aee 3F0E     		lsrs	r7, r7, #24
+ 1108              	.LVL104:
+ 118:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1109              		.loc 1 118 9 is_stmt 0 view .LVU145
+ 1110 0af0 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1111 0af4 4440     		eors	r4, r4, r0
+ 1112 0af6 CEF30740 		ubfx	r0, lr, #16, #8
+ 1113 0afa 00F50070 		add	r0, r0, #512
+ 1114 0afe 5FFA88F8 		uxtb	r8, r8
+ 1115              	.LVL105:
+ 118:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1116              		.loc 1 118 9 view .LVU146
+ 1117 0b02 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1118 0b06 07F54077 		add	r7, r7, #768
+ 1119 0b0a 4440     		eors	r4, r4, r0
+ 1120              	.LVL106:
+ 118:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1121              		.loc 1 118 9 is_stmt 1 view .LVU147
+ 1122 0b0c 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 1123 0b10 53F82800 		ldr	r0, [r3, r8, lsl #2]
+ 1124 0b14 CEF3072E 		ubfx	lr, lr, #8, #8
+ 1125              	.LVL107:
+ 118:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1126              		.loc 1 118 9 is_stmt 0 view .LVU148
+ 1127 0b18 4740     		eors	r7, r7, r0
+ 1128 0b1a 0EF5807E 		add	lr, lr, #256
+ 1129 0b1e D068     		ldr	r0, [r2, #12]
+ 1130 0b20 CCF3074C 		ubfx	ip, ip, #16, #8
+ 1131              	.LVL108:
+ 118:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1132              		.loc 1 118 9 view .LVU149
+ 1133 0b24 0CF5007C 		add	ip, ip, #512
+ 1134 0b28 7840     		eors	r0, r0, r7
+ 1135 0b2a 53F82E70 		ldr	r7, [r3, lr, lsl #2]
+ 1136 0b2e 53F82C30 		ldr	r3, [r3, ip, lsl #2]
+ 1137 0b32 7840     		eors	r0, r0, r7
+ 1138 0b34 5840     		eors	r0, r0, r3
+ 1139              	.LVL109:
+ 119:.././crypto/XTS-AES/aescrypt.c ****     case 12 * 16:
+ 1140              		.loc 1 119 9 is_stmt 1 view .LVU150
+ 1141              	.L4:
+ 121:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 1142              		.loc 1 121 9 view .LVU151
+ 1143 0b36 4FEA106C 		lsr	ip, r0, #24
+ 1144 0b3a 724B     		ldr	r3, .L23
+ 1145 0b3c EFB2     		uxtb	r7, r5
+ 1146 0b3e 0CF5407C 		add	ip, ip, #768
+ 1147 0b42 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 1148 0b46 53F82CE0 		ldr	lr, [r3, ip, lsl #2]
+ 1149 0b4a 87EA0E0E 		eor	lr, r7, lr
+ 1150 0b4e 1769     		ldr	r7, [r2, #16]
+ 1151 0b50 8EEA070E 		eor	lr, lr, r7
+ 1152 0b54 C6F30727 		ubfx	r7, r6, #8, #8
+ 1153 0b58 07F58077 		add	r7, r7, #256
+ 1154 0b5c 4FEA156C 		lsr	ip, r5, #24
+ 1155 0b60 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 1156 0b64 8EEA070E 		eor	lr, lr, r7
+ 1157 0b68 C4F30747 		ubfx	r7, r4, #16, #8
+ 1158 0b6c 07F50077 		add	r7, r7, #512
+ 1159 0b70 0CF5407C 		add	ip, ip, #768
+ 1160 0b74 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 1161 0b78 53F82CC0 		ldr	ip, [r3, ip, lsl #2]
+ 1162 0b7c 8EEA070E 		eor	lr, lr, r7
+ 1163              	.LVL110:
+ 121:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 1164              		.loc 1 121 9 view .LVU152
+ 1165 0b80 F7B2     		uxtb	r7, r6
+ 1166 0b82 4FEA1668 		lsr	r8, r6, #24
+ 1167 0b86 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 1168 0b8a 87EA0C0C 		eor	ip, r7, ip
+ 1169 0b8e 5769     		ldr	r7, [r2, #20]
+ 1170 0b90 8CEA070C 		eor	ip, ip, r7
+ 1171 0b94 C4F30727 		ubfx	r7, r4, #8, #8
+ 1172 0b98 07F58077 		add	r7, r7, #256
+ 1173 0b9c 08F54078 		add	r8, r8, #768
+ 1174 0ba0 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 1175 0ba4 53F82880 		ldr	r8, [r3, r8, lsl #2]
+ 1176 0ba8 8CEA070C 		eor	ip, ip, r7
+ 1177 0bac C0F30747 		ubfx	r7, r0, #16, #8
+ 1178 0bb0 07F50077 		add	r7, r7, #512
+ 1179 0bb4 C6F30746 		ubfx	r6, r6, #16, #8
+ 1180              	.LVL111:
+ 121:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 1181              		.loc 1 121 9 is_stmt 0 view .LVU153
+ 1182 0bb8 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 1183 0bbc 8CEA070C 		eor	ip, ip, r7
+ 1184              	.LVL112:
+ 121:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 1185              		.loc 1 121 9 is_stmt 1 view .LVU154
+ 1186 0bc0 E7B2     		uxtb	r7, r4
+ 1187 0bc2 240E     		lsrs	r4, r4, #24
+ 1188              	.LVL113:
+ 121:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 1189              		.loc 1 121 9 is_stmt 0 view .LVU155
+ 1190 0bc4 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 1191 0bc8 87EA0808 		eor	r8, r7, r8
+ 1192 0bcc 9769     		ldr	r7, [r2, #24]
+ 1193 0bce 88EA0707 		eor	r7, r8, r7
+ 1194 0bd2 C0F30728 		ubfx	r8, r0, #8, #8
+ 1195 0bd6 08F58078 		add	r8, r8, #256
+ 1196 0bda C0B2     		uxtb	r0, r0
+ 1197              	.LVL114:
+ 121:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 1198              		.loc 1 121 9 view .LVU156
+ 1199 0bdc 53F82880 		ldr	r8, [r3, r8, lsl #2]
+ 1200 0be0 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1201 0be4 87EA0807 		eor	r7, r7, r8
+ 1202 0be8 C5F30748 		ubfx	r8, r5, #16, #8
+ 1203 0bec 08F50078 		add	r8, r8, #512
+ 1204 0bf0 04F54074 		add	r4, r4, #768
+ 1205 0bf4 53F82880 		ldr	r8, [r3, r8, lsl #2]
+ 1206 0bf8 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 1207 0bfc C5F30725 		ubfx	r5, r5, #8, #8
+ 1208              	.LVL115:
+ 121:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 1209              		.loc 1 121 9 view .LVU157
+ 1210 0c00 87EA0807 		eor	r7, r7, r8
+ 1211              	.LVL116:
+ 121:.././crypto/XTS-AES/aescrypt.c ****         round(fwd_rnd,  b0, b1, kp + 2 * N_COLS);
+ 1212              		.loc 1 121 9 is_stmt 1 view .LVU158
+ 1213 0c04 05F58075 		add	r5, r5, #256
+ 1214 0c08 80EA0408 		eor	r8, r0, r4
+ 1215 0c0c D069     		ldr	r0, [r2, #28]
+ 1216 0c0e 06F50076 		add	r6, r6, #512
+ 1217 0c12 88EA0008 		eor	r8, r8, r0
+ 1218 0c16 53F82500 		ldr	r0, [r3, r5, lsl #2]
+ 1219 0c1a 88EA0008 		eor	r8, r8, r0
+ 1220 0c1e 53F82600 		ldr	r0, [r3, r6, lsl #2]
+ 1221 0c22 88EA0008 		eor	r8, r8, r0
+ 1222              	.LVL117:
+ 122:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1223              		.loc 1 122 9 view .LVU159
+ 1224 0c26 4FEA1860 		lsr	r0, r8, #24
+ 1225 0c2a 5FFA8EF4 		uxtb	r4, lr
+ 1226 0c2e 00F54070 		add	r0, r0, #768
+ 1227 0c32 53F82450 		ldr	r5, [r3, r4, lsl #2]
+ 1228 0c36 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1229 0c3a 4540     		eors	r5, r5, r0
+ 1230 0c3c 106A     		ldr	r0, [r2, #32]
+ 1231 0c3e 4540     		eors	r5, r5, r0
+ 1232 0c40 CCF30720 		ubfx	r0, ip, #8, #8
+ 1233 0c44 00F58070 		add	r0, r0, #256
+ 1234 0c48 5FFA8CF4 		uxtb	r4, ip
+ 1235 0c4c 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1236 0c50 53F82460 		ldr	r6, [r3, r4, lsl #2]
+ 1237 0c54 4540     		eors	r5, r5, r0
+ 1238 0c56 C7F30740 		ubfx	r0, r7, #16, #8
+ 1239 0c5a 00F50070 		add	r0, r0, #512
+ 123:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 1240              		.loc 1 123 12 is_stmt 0 view .LVU160
+ 1241 0c5e 2032     		adds	r2, r2, #32
+ 1242              	.LVL118:
+ 122:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1243              		.loc 1 122 9 view .LVU161
+ 1244 0c60 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1245 0c64 4540     		eors	r5, r5, r0
+ 1246              	.LVL119:
+ 122:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1247              		.loc 1 122 9 is_stmt 1 view .LVU162
+ 1248 0c66 4FEA1E60 		lsr	r0, lr, #24
+ 1249 0c6a 00F54070 		add	r0, r0, #768
+ 1250 0c6e 53F82040 		ldr	r4, [r3, r0, lsl #2]
+ 1251 0c72 C7F30720 		ubfx	r0, r7, #8, #8
+ 1252 0c76 6640     		eors	r6, r6, r4
+ 1253 0c78 00F58070 		add	r0, r0, #256
+ 1254 0c7c 5468     		ldr	r4, [r2, #4]
+ 1255 0c7e 6640     		eors	r6, r6, r4
+ 1256 0c80 53F82040 		ldr	r4, [r3, r0, lsl #2]
+ 1257 0c84 C8F30740 		ubfx	r0, r8, #16, #8
+ 1258 0c88 00F50070 		add	r0, r0, #512
+ 1259 0c8c 6640     		eors	r6, r6, r4
+ 1260 0c8e 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1261 0c92 4640     		eors	r6, r6, r0
+ 1262              	.LVL120:
+ 122:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1263              		.loc 1 122 9 view .LVU163
+ 1264 0c94 4FEA1C60 		lsr	r0, ip, #24
+ 1265 0c98 FCB2     		uxtb	r4, r7
+ 1266 0c9a 00F54070 		add	r0, r0, #768
+ 1267 0c9e 53F82440 		ldr	r4, [r3, r4, lsl #2]
+ 1268 0ca2 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1269 0ca6 4440     		eors	r4, r4, r0
+ 1270 0ca8 9068     		ldr	r0, [r2, #8]
+ 1271 0caa 4440     		eors	r4, r4, r0
+ 1272 0cac C8F30720 		ubfx	r0, r8, #8, #8
+ 1273 0cb0 00F58070 		add	r0, r0, #256
+ 1274 0cb4 3F0E     		lsrs	r7, r7, #24
+ 1275              	.LVL121:
+ 122:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1276              		.loc 1 122 9 is_stmt 0 view .LVU164
+ 1277 0cb6 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1278 0cba 4440     		eors	r4, r4, r0
+ 1279 0cbc CEF30740 		ubfx	r0, lr, #16, #8
+ 1280 0cc0 00F50070 		add	r0, r0, #512
+ 1281 0cc4 5FFA88F8 		uxtb	r8, r8
+ 1282              	.LVL122:
+ 122:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1283              		.loc 1 122 9 view .LVU165
+ 1284 0cc8 53F82000 		ldr	r0, [r3, r0, lsl #2]
+ 1285 0ccc 07F54077 		add	r7, r7, #768
+ 1286 0cd0 4440     		eors	r4, r4, r0
+ 1287              	.LVL123:
+ 122:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1288              		.loc 1 122 9 is_stmt 1 view .LVU166
+ 1289 0cd2 53F82770 		ldr	r7, [r3, r7, lsl #2]
+ 1290 0cd6 53F82800 		ldr	r0, [r3, r8, lsl #2]
+ 1291 0cda CEF3072E 		ubfx	lr, lr, #8, #8
+ 1292              	.LVL124:
+ 122:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1293              		.loc 1 122 9 is_stmt 0 view .LVU167
+ 1294 0cde 4740     		eors	r7, r7, r0
+ 1295 0ce0 0EF5807E 		add	lr, lr, #256
+ 1296 0ce4 D068     		ldr	r0, [r2, #12]
+ 1297 0ce6 CCF3074C 		ubfx	ip, ip, #16, #8
+ 1298              	.LVL125:
+ 122:.././crypto/XTS-AES/aescrypt.c ****         kp += 2 * N_COLS;
+ 1299              		.loc 1 122 9 view .LVU168
+ 1300 0cea 0CF5007C 		add	ip, ip, #512
+ 1301 0cee 7840     		eors	r0, r0, r7
+ 1302 0cf0 53F82E70 		ldr	r7, [r3, lr, lsl #2]
+ 1303 0cf4 53F82C30 		ldr	r3, [r3, ip, lsl #2]
+ 1304 0cf8 7840     		eors	r0, r0, r7
+ 1305 0cfa 5840     		eors	r0, r0, r3
+ 1306              	.LVL126:
+ 123:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 1307              		.loc 1 123 9 is_stmt 1 view .LVU169
+ 123:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 1308              		.loc 1 123 9 is_stmt 0 view .LVU170
+ 1309 0cfc FFF7A1B9 		b	.L6
+ 1310              	.LVL127:
+ 1311              	.L8:
+ 106:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 1312              		.loc 1 106 16 view .LVU171
+ 1313 0d00 0120     		movs	r0, #1
+ 1314              	.LVL128:
+ 106:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 1315              		.loc 1 106 16 view .LVU172
+ 1316 0d02 30E6     		b	.L1
+ 1317              	.L24:
+ 1318              		.align	2
+ 1319              	.L23:
+ 1320 0d04 00000000 		.word	t_fn
+ 1321              		.cfi_endproc
+ 1322              	.LFE0:
+ 1324              		.section	.text.aes_decrypt,"ax",%progbits
+ 1325              		.align	1
+ 1326              		.global	aes_decrypt
+ 1327              		.syntax unified
+ 1328              		.thumb
+ 1329              		.thumb_func
+ 1330              		.fpu softvfp
+ 1332              	aes_decrypt:
+ 1333              	.LVL129:
+ 1334              	.LFB1:
+ 170:.././crypto/XTS-AES/aescrypt.c **** 
+ 171:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 172:.././crypto/XTS-AES/aescrypt.c **** 
+ 173:.././crypto/XTS-AES/aescrypt.c **** #if ( FUNCS_IN_C & DECRYPTION_IN_C)
+ 174:.././crypto/XTS-AES/aescrypt.c **** 
+ 175:.././crypto/XTS-AES/aescrypt.c **** /* Visual C++ .Net v7.1 provides the fastest encryption code when using
+ 176:.././crypto/XTS-AES/aescrypt.c ****    Pentium optimiation with small code but this is poor for decryption
+ 177:.././crypto/XTS-AES/aescrypt.c ****    so we need to control this with the following VC++ pragmas
+ 178:.././crypto/XTS-AES/aescrypt.c **** */
+ 179:.././crypto/XTS-AES/aescrypt.c **** 
+ 180:.././crypto/XTS-AES/aescrypt.c **** #if defined( _MSC_VER ) && !defined( _WIN64 )
+ 181:.././crypto/XTS-AES/aescrypt.c **** #pragma optimize( "t", on )
+ 182:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 183:.././crypto/XTS-AES/aescrypt.c **** 
+ 184:.././crypto/XTS-AES/aescrypt.c **** /* Given the column (c) of the output state variable, the following
+ 185:.././crypto/XTS-AES/aescrypt.c ****    macros give the input state variables which are needed in its
+ 186:.././crypto/XTS-AES/aescrypt.c ****    computation for each row (r) of the state. All the alternative
+ 187:.././crypto/XTS-AES/aescrypt.c ****    macros give the same end values but expand into different ways
+ 188:.././crypto/XTS-AES/aescrypt.c ****    of calculating these values.  In particular the complex macro
+ 189:.././crypto/XTS-AES/aescrypt.c ****    used for dynamically variable block sizes is designed to expand
+ 190:.././crypto/XTS-AES/aescrypt.c ****    to a compile time constant whenever possible but will expand to
+ 191:.././crypto/XTS-AES/aescrypt.c ****    conditional clauses on some branches (I am grateful to Frank
+ 192:.././crypto/XTS-AES/aescrypt.c ****    Yellin for this construction)
+ 193:.././crypto/XTS-AES/aescrypt.c **** */
+ 194:.././crypto/XTS-AES/aescrypt.c **** 
+ 195:.././crypto/XTS-AES/aescrypt.c **** #define inv_var(x,r,c)\
+ 196:.././crypto/XTS-AES/aescrypt.c ****  ( r == 0 ? ( c == 0 ? s(x,0) : c == 1 ? s(x,1) : c == 2 ? s(x,2) : s(x,3))\
+ 197:.././crypto/XTS-AES/aescrypt.c ****  : r == 1 ? ( c == 0 ? s(x,3) : c == 1 ? s(x,0) : c == 2 ? s(x,1) : s(x,2))\
+ 198:.././crypto/XTS-AES/aescrypt.c ****  : r == 2 ? ( c == 0 ? s(x,2) : c == 1 ? s(x,3) : c == 2 ? s(x,0) : s(x,1))\
+ 199:.././crypto/XTS-AES/aescrypt.c ****  :          ( c == 0 ? s(x,1) : c == 1 ? s(x,2) : c == 2 ? s(x,3) : s(x,0)))
+ 200:.././crypto/XTS-AES/aescrypt.c **** 
+ 201:.././crypto/XTS-AES/aescrypt.c **** #if defined(IT4_SET)
+ 202:.././crypto/XTS-AES/aescrypt.c **** #undef  dec_imvars
+ 203:.././crypto/XTS-AES/aescrypt.c **** #define inv_rnd(y,x,k,c)    (s(y,c) = (k)[c] ^ four_tables(x,t_use(i,n),inv_var,rf1,c))
+ 204:.././crypto/XTS-AES/aescrypt.c **** #elif defined(IT1_SET)
+ 205:.././crypto/XTS-AES/aescrypt.c **** #undef  dec_imvars
+ 206:.././crypto/XTS-AES/aescrypt.c **** #define inv_rnd(y,x,k,c)    (s(y,c) = (k)[c] ^ one_table(x,upr,t_use(i,n),inv_var,rf1,c))
+ 207:.././crypto/XTS-AES/aescrypt.c **** #else
+ 208:.././crypto/XTS-AES/aescrypt.c **** #define inv_rnd(y,x,k,c)    (s(y,c) = inv_mcol((k)[c] ^ no_table(x,t_use(i,box),inv_var,rf1,c)))
+ 209:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 210:.././crypto/XTS-AES/aescrypt.c **** 
+ 211:.././crypto/XTS-AES/aescrypt.c **** #if defined(IL4_SET)
+ 212:.././crypto/XTS-AES/aescrypt.c **** #define inv_lrnd(y,x,k,c)   (s(y,c) = (k)[c] ^ four_tables(x,t_use(i,l),inv_var,rf1,c))
+ 213:.././crypto/XTS-AES/aescrypt.c **** #elif defined(IL1_SET)
+ 214:.././crypto/XTS-AES/aescrypt.c **** #define inv_lrnd(y,x,k,c)   (s(y,c) = (k)[c] ^ one_table(x,ups,t_use(i,l),inv_var,rf1,c))
+ 215:.././crypto/XTS-AES/aescrypt.c **** #else
+ 216:.././crypto/XTS-AES/aescrypt.c **** #define inv_lrnd(y,x,k,c)   (s(y,c) = (k)[c] ^ no_table(x,t_use(i,box),inv_var,rf1,c))
+ 217:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 218:.././crypto/XTS-AES/aescrypt.c **** 
+ 219:.././crypto/XTS-AES/aescrypt.c **** /* This code can work with the decryption key schedule in the   */
+ 220:.././crypto/XTS-AES/aescrypt.c **** /* order that is used for encrytpion (where the 1st decryption  */
+ 221:.././crypto/XTS-AES/aescrypt.c **** /* round key is at the high end ot the schedule) or with a key  */
+ 222:.././crypto/XTS-AES/aescrypt.c **** /* schedule that has been reversed to put the 1st decryption    */
+ 223:.././crypto/XTS-AES/aescrypt.c **** /* round key at the low end of the schedule in memory (when     */
+ 224:.././crypto/XTS-AES/aescrypt.c **** /* AES_REV_DKS is defined)                                      */
+ 225:.././crypto/XTS-AES/aescrypt.c **** 
+ 226:.././crypto/XTS-AES/aescrypt.c **** #ifdef AES_REV_DKS
+ 227:.././crypto/XTS-AES/aescrypt.c **** #define key_ofs     0
+ 228:.././crypto/XTS-AES/aescrypt.c **** #define rnd_key(n)  (kp + n * N_COLS)
+ 229:.././crypto/XTS-AES/aescrypt.c **** #else
+ 230:.././crypto/XTS-AES/aescrypt.c **** #define key_ofs     1
+ 231:.././crypto/XTS-AES/aescrypt.c **** #define rnd_key(n)  (kp - n * N_COLS)
+ 232:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 233:.././crypto/XTS-AES/aescrypt.c **** 
+ 234:.././crypto/XTS-AES/aescrypt.c **** AES_RETURN aes_decrypt(const unsigned char *in, unsigned char *out, const aes_decrypt_ctx cx[1])
+ 235:.././crypto/XTS-AES/aescrypt.c **** {   uint_32t        locals(b0, b1);
+ 1335              		.loc 1 235 1 is_stmt 1 view -0
+ 1336              		.cfi_startproc
+ 1337              		@ args = 0, pretend = 0, frame = 0
+ 1338              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1339              		.loc 1 235 5 view .LVU174
+ 236:.././crypto/XTS-AES/aescrypt.c **** #if defined( dec_imvars )
+ 237:.././crypto/XTS-AES/aescrypt.c ****     dec_imvars; /* declare variables for inv_mcol() if needed */
+ 238:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 239:.././crypto/XTS-AES/aescrypt.c ****     const uint_32t *kp;
+ 1340              		.loc 1 239 5 view .LVU175
+ 240:.././crypto/XTS-AES/aescrypt.c **** 
+ 241:.././crypto/XTS-AES/aescrypt.c **** #if defined( AES_ERR_CHK )
+ 242:.././crypto/XTS-AES/aescrypt.c ****     if( cx->inf.b[0] != 10 * 16 && cx->inf.b[0] != 12 * 16 && cx->inf.b[0] != 14 * 16 )
+ 1341              		.loc 1 242 5 view .LVU176
+ 235:.././crypto/XTS-AES/aescrypt.c **** #if defined( dec_imvars )
+ 1342              		.loc 1 235 1 is_stmt 0 view .LVU177
+ 1343 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 1344              	.LCFI1:
+ 1345              		.cfi_def_cfa_offset 36
+ 1346              		.cfi_offset 4, -36
+ 1347              		.cfi_offset 5, -32
+ 1348              		.cfi_offset 6, -28
+ 1349              		.cfi_offset 7, -24
+ 1350              		.cfi_offset 8, -20
+ 1351              		.cfi_offset 9, -16
+ 1352              		.cfi_offset 10, -12
+ 1353              		.cfi_offset 11, -8
+ 1354              		.cfi_offset 14, -4
+ 1355              		.loc 1 242 18 view .LVU178
+ 1356 0004 92F8F060 		ldrb	r6, [r2, #240]	@ zero_extendqisi2
+ 1357              		.loc 1 242 7 view .LVU179
+ 1358 0008 06F0BF03 		and	r3, r6, #191
+ 1359 000c A02B     		cmp	r3, #160
+ 1360 000e 02D0     		beq	.L26
+ 1361              		.loc 1 242 33 discriminator 1 view .LVU180
+ 1362 0010 C02E     		cmp	r6, #192
+ 1363 0012 40F0E186 		bne	.L32
+ 1364              	.L26:
+ 243:.././crypto/XTS-AES/aescrypt.c ****         return EXIT_FAILURE;
+ 244:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 245:.././crypto/XTS-AES/aescrypt.c **** 
+ 246:.././crypto/XTS-AES/aescrypt.c ****     kp = cx->ks + (key_ofs ? (cx->inf.b[0] >> 2) : 0);
+ 1365              		.loc 1 246 5 is_stmt 1 view .LVU181
+ 1366              	.LVL130:
+ 247:.././crypto/XTS-AES/aescrypt.c ****     state_in(b0, in, kp);
+ 1367              		.loc 1 247 5 view .LVU182
+ 1368 0016 0568     		ldr	r5, [r0]	@ unaligned
+ 1369 0018 1368     		ldr	r3, [r2]
+ 1370 001a 4468     		ldr	r4, [r0, #4]	@ unaligned
+ 1371 001c 8768     		ldr	r7, [r0, #8]	@ unaligned
+ 1372 001e D0F80C80 		ldr	r8, [r0, #12]	@ unaligned
+ 1373 0022 D068     		ldr	r0, [r2, #12]
+ 1374              	.LVL131:
+ 1375              		.loc 1 247 5 is_stmt 0 view .LVU183
+ 1376 0024 5D40     		eors	r5, r5, r3
+ 1377              	.LVL132:
+ 1378              		.loc 1 247 5 is_stmt 1 view .LVU184
+ 1379 0026 5368     		ldr	r3, [r2, #4]
+ 1380 0028 5C40     		eors	r4, r4, r3
+ 1381              	.LVL133:
+ 1382              		.loc 1 247 5 view .LVU185
+ 1383 002a 9368     		ldr	r3, [r2, #8]
+ 1384 002c 88EA0008 		eor	r8, r8, r0
+ 248:.././crypto/XTS-AES/aescrypt.c **** 
+ 249:.././crypto/XTS-AES/aescrypt.c **** #if (DEC_UNROLL == FULL)
+ 250:.././crypto/XTS-AES/aescrypt.c **** 
+ 251:.././crypto/XTS-AES/aescrypt.c ****     kp = cx->ks + (key_ofs ? 0 : (cx->inf.b[0] >> 2));
+ 252:.././crypto/XTS-AES/aescrypt.c ****     switch(cx->inf.b[0])
+ 1385              		.loc 1 252 5 is_stmt 0 view .LVU186
+ 1386 0030 C02E     		cmp	r6, #192
+ 251:.././crypto/XTS-AES/aescrypt.c ****     switch(cx->inf.b[0])
+ 1387              		.loc 1 251 17 view .LVU187
+ 1388 0032 06F0FC00 		and	r0, r6, #252
+ 247:.././crypto/XTS-AES/aescrypt.c ****     state_in(b0, in, kp);
+ 1389              		.loc 1 247 5 view .LVU188
+ 1390 0036 83EA0703 		eor	r3, r3, r7
+ 1391              	.LVL134:
+ 247:.././crypto/XTS-AES/aescrypt.c ****     state_in(b0, in, kp);
+ 1392              		.loc 1 247 5 is_stmt 1 view .LVU189
+ 251:.././crypto/XTS-AES/aescrypt.c ****     switch(cx->inf.b[0])
+ 1393              		.loc 1 251 5 view .LVU190
+ 251:.././crypto/XTS-AES/aescrypt.c ****     switch(cx->inf.b[0])
+ 1394              		.loc 1 251 17 is_stmt 0 view .LVU191
+ 1395 003a 4FEA960B 		lsr	fp, r6, #2
+ 251:.././crypto/XTS-AES/aescrypt.c ****     switch(cx->inf.b[0])
+ 1396              		.loc 1 251 8 view .LVU192
+ 1397 003e 1044     		add	r0, r0, r2
+ 1398              	.LVL135:
+ 1399              		.loc 1 252 5 is_stmt 1 view .LVU193
+ 1400 0040 00F0D485 		beq	.L28
+ 1401 0044 E02E     		cmp	r6, #224
+ 1402 0046 00F0E184 		beq	.L29
+ 1403 004a A02E     		cmp	r6, #160
+ 1404 004c 40F0B884 		bne	.L31
+ 1405              	.L30:
+ 253:.././crypto/XTS-AES/aescrypt.c ****     {
+ 254:.././crypto/XTS-AES/aescrypt.c ****     case 14 * 16:
+ 255:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-13));
+ 256:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-12));
+ 257:.././crypto/XTS-AES/aescrypt.c ****     case 12 * 16:
+ 258:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-11));
+ 259:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-10));
+ 260:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 261:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-9));
+ 1406              		.loc 1 261 9 view .LVU194
+ 1407 0050 4FEA146C 		lsr	ip, r4, #24
+ 1408 0054 F94F     		ldr	r7, .L42
+ 1409 0056 EEB2     		uxtb	r6, r5
+ 1410 0058 0CF5407C 		add	ip, ip, #768
+ 1411 005c 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1412 0060 57F82CE0 		ldr	lr, [r7, ip, lsl #2]
+ 1413 0064 86EA0E0E 		eor	lr, r6, lr
+ 1414 0068 50F8906C 		ldr	r6, [r0, #-144]
+ 1415 006c 8EEA060E 		eor	lr, lr, r6
+ 1416 0070 C8F30726 		ubfx	r6, r8, #8, #8
+ 1417 0074 06F58076 		add	r6, r6, #256
+ 1418 0078 4FEA136C 		lsr	ip, r3, #24
+ 1419 007c 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1420 0080 8EEA060E 		eor	lr, lr, r6
+ 1421 0084 C3F30746 		ubfx	r6, r3, #16, #8
+ 1422 0088 06F50076 		add	r6, r6, #512
+ 1423 008c 0CF5407C 		add	ip, ip, #768
+ 1424 0090 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1425 0094 57F82CC0 		ldr	ip, [r7, ip, lsl #2]
+ 1426 0098 8EEA060E 		eor	lr, lr, r6
+ 1427              	.LVL136:
+ 1428              		.loc 1 261 9 view .LVU195
+ 1429 009c E6B2     		uxtb	r6, r4
+ 1430 009e 4FEA1869 		lsr	r9, r8, #24
+ 1431 00a2 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1432 00a6 86EA0C0C 		eor	ip, r6, ip
+ 1433 00aa 50F88C6C 		ldr	r6, [r0, #-140]
+ 1434 00ae 8CEA060C 		eor	ip, ip, r6
+ 1435 00b2 C5F30726 		ubfx	r6, r5, #8, #8
+ 1436 00b6 06F58076 		add	r6, r6, #256
+ 1437 00ba 09F54079 		add	r9, r9, #768
+ 1438 00be 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1439 00c2 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 1440 00c6 8CEA060C 		eor	ip, ip, r6
+ 1441 00ca C8F30746 		ubfx	r6, r8, #16, #8
+ 1442 00ce 06F50076 		add	r6, r6, #512
+ 1443 00d2 C4F3072A 		ubfx	r10, r4, #8, #8
+ 1444 00d6 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1445 00da 8CEA060C 		eor	ip, ip, r6
+ 1446              	.LVL137:
+ 1447              		.loc 1 261 9 view .LVU196
+ 1448 00de DEB2     		uxtb	r6, r3
+ 1449 00e0 0AF5807A 		add	r10, r10, #256
+ 1450 00e4 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1451 00e8 86EA0909 		eor	r9, r6, r9
+ 1452 00ec 50F8886C 		ldr	r6, [r0, #-136]
+ 1453 00f0 89EA0609 		eor	r9, r9, r6
+ 1454 00f4 57F82A60 		ldr	r6, [r7, r10, lsl #2]
+ 1455 00f8 89EA0609 		eor	r9, r9, r6
+ 1456 00fc C5F30746 		ubfx	r6, r5, #16, #8
+ 1457 0100 06F50076 		add	r6, r6, #512
+ 1458 0104 2D0E     		lsrs	r5, r5, #24
+ 1459              	.LVL138:
+ 1460              		.loc 1 261 9 is_stmt 0 view .LVU197
+ 1461 0106 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1462 010a 5FFA88F8 		uxtb	r8, r8
+ 1463              	.LVL139:
+ 1464              		.loc 1 261 9 view .LVU198
+ 1465 010e 89EA0609 		eor	r9, r9, r6
+ 1466              	.LVL140:
+ 1467              		.loc 1 261 9 is_stmt 1 view .LVU199
+ 1468 0112 05F54076 		add	r6, r5, #768
+ 1469 0116 C3F30723 		ubfx	r3, r3, #8, #8
+ 1470              	.LVL141:
+ 1471              		.loc 1 261 9 is_stmt 0 view .LVU200
+ 1472 011a 57F82850 		ldr	r5, [r7, r8, lsl #2]
+ 1473 011e 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1474 0122 03F58073 		add	r3, r3, #256
+ 1475 0126 6E40     		eors	r6, r6, r5
+ 1476 0128 C4F30744 		ubfx	r4, r4, #16, #8
+ 1477              	.LVL142:
+ 1478              		.loc 1 261 9 view .LVU201
+ 1479 012c 50F8845C 		ldr	r5, [r0, #-132]
+ 1480 0130 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1481 0134 04F50074 		add	r4, r4, #512
+ 1482 0138 7540     		eors	r5, r5, r6
+ 1483 013a 5D40     		eors	r5, r5, r3
+ 1484 013c 57F82430 		ldr	r3, [r7, r4, lsl #2]
+ 262:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-8));
+ 1485              		.loc 1 262 9 view .LVU202
+ 1486 0140 4FEA1C64 		lsr	r4, ip, #24
+ 261:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-8));
+ 1487              		.loc 1 261 9 view .LVU203
+ 1488 0144 5D40     		eors	r5, r5, r3
+ 1489              	.LVL143:
+ 1490              		.loc 1 262 9 is_stmt 1 view .LVU204
+ 1491 0146 04F54074 		add	r4, r4, #768
+ 1492 014a 5FFA8EF3 		uxtb	r3, lr
+ 1493 014e 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1494 0152 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1495 0156 83EA0408 		eor	r8, r3, r4
+ 1496 015a 50F8803C 		ldr	r3, [r0, #-128]
+ 1497 015e 88EA0308 		eor	r8, r8, r3
+ 1498 0162 C5F30723 		ubfx	r3, r5, #8, #8
+ 1499 0166 03F58073 		add	r3, r3, #256
+ 1500 016a 4FEA1964 		lsr	r4, r9, #24
+ 1501 016e 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1502 0172 88EA0308 		eor	r8, r8, r3
+ 1503 0176 C9F30743 		ubfx	r3, r9, #16, #8
+ 1504 017a 03F50073 		add	r3, r3, #512
+ 1505 017e 04F54074 		add	r4, r4, #768
+ 1506 0182 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1507 0186 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1508 018a 88EA0308 		eor	r8, r8, r3
+ 1509              	.LVL144:
+ 1510              		.loc 1 262 9 view .LVU205
+ 1511 018e 5FFA8CF3 		uxtb	r3, ip
+ 1512 0192 2E0E     		lsrs	r6, r5, #24
+ 1513 0194 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1514 0198 5C40     		eors	r4, r4, r3
+ 1515 019a 50F87C3C 		ldr	r3, [r0, #-124]
+ 1516 019e 6340     		eors	r3, r3, r4
+ 1517 01a0 CEF30724 		ubfx	r4, lr, #8, #8
+ 1518 01a4 04F58074 		add	r4, r4, #256
+ 1519 01a8 06F54076 		add	r6, r6, #768
+ 1520 01ac 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1521 01b0 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1522 01b4 6340     		eors	r3, r3, r4
+ 1523 01b6 C5F30744 		ubfx	r4, r5, #16, #8
+ 1524 01ba 04F50074 		add	r4, r4, #512
+ 1525 01be EDB2     		uxtb	r5, r5
+ 1526              	.LVL145:
+ 1527              		.loc 1 262 9 is_stmt 0 view .LVU206
+ 1528 01c0 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1529 01c4 6340     		eors	r3, r3, r4
+ 1530              	.LVL146:
+ 1531              		.loc 1 262 9 is_stmt 1 view .LVU207
+ 1532 01c6 5FFA89F4 		uxtb	r4, r9
+ 1533 01ca C9F30729 		ubfx	r9, r9, #8, #8
+ 1534              	.LVL147:
+ 1535              		.loc 1 262 9 is_stmt 0 view .LVU208
+ 1536 01ce 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1537 01d2 84EA060A 		eor	r10, r4, r6
+ 1538 01d6 CCF30726 		ubfx	r6, ip, #8, #8
+ 1539 01da 50F8784C 		ldr	r4, [r0, #-120]
+ 1540 01de 57F82550 		ldr	r5, [r7, r5, lsl #2]
+ 1541 01e2 06F58076 		add	r6, r6, #256
+ 1542 01e6 8AEA040A 		eor	r10, r10, r4
+ 1543 01ea 57F82640 		ldr	r4, [r7, r6, lsl #2]
+ 1544 01ee 8AEA040A 		eor	r10, r10, r4
+ 1545 01f2 CEF30744 		ubfx	r4, lr, #16, #8
+ 1546 01f6 04F50074 		add	r4, r4, #512
+ 1547 01fa 4FEA1E6E 		lsr	lr, lr, #24
+ 1548              	.LVL148:
+ 1549              		.loc 1 262 9 view .LVU209
+ 1550 01fe 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1551 0202 0EF5407E 		add	lr, lr, #768
+ 1552 0206 8AEA040A 		eor	r10, r10, r4
+ 1553              	.LVL149:
+ 1554              		.loc 1 262 9 is_stmt 1 view .LVU210
+ 1555 020a 57F82E40 		ldr	r4, [r7, lr, lsl #2]
+ 1556 020e 09F58079 		add	r9, r9, #256
+ 1557 0212 6C40     		eors	r4, r4, r5
+ 1558 0214 50F8745C 		ldr	r5, [r0, #-116]
+ 1559 0218 CCF3074C 		ubfx	ip, ip, #16, #8
+ 1560              	.LVL150:
+ 1561              		.loc 1 262 9 is_stmt 0 view .LVU211
+ 1562 021c 6540     		eors	r5, r5, r4
+ 1563 021e 0CF5007C 		add	ip, ip, #512
+ 1564 0222 57F82940 		ldr	r4, [r7, r9, lsl #2]
+ 1565 0226 6540     		eors	r5, r5, r4
+ 1566 0228 57F82C40 		ldr	r4, [r7, ip, lsl #2]
+ 263:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-7));
+ 1567              		.loc 1 263 9 view .LVU212
+ 1568 022c 1E0E     		lsrs	r6, r3, #24
+ 262:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-8));
+ 1569              		.loc 1 262 9 view .LVU213
+ 1570 022e 6540     		eors	r5, r5, r4
+ 1571              	.LVL151:
+ 1572              		.loc 1 263 9 is_stmt 1 view .LVU214
+ 1573 0230 06F54076 		add	r6, r6, #768
+ 1574 0234 5FFA88F4 		uxtb	r4, r8
+ 1575 0238 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1576 023c 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1577 0240 84EA060C 		eor	ip, r4, r6
+ 1578 0244 50F8704C 		ldr	r4, [r0, #-112]
+ 1579 0248 8CEA040C 		eor	ip, ip, r4
+ 1580 024c C5F30724 		ubfx	r4, r5, #8, #8
+ 1581 0250 04F58074 		add	r4, r4, #256
+ 1582 0254 4FEA1A66 		lsr	r6, r10, #24
+ 1583 0258 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1584 025c 8CEA040C 		eor	ip, ip, r4
+ 1585 0260 CAF30744 		ubfx	r4, r10, #16, #8
+ 1586 0264 04F50074 		add	r4, r4, #512
+ 1587 0268 06F54076 		add	r6, r6, #768
+ 1588 026c 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1589 0270 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1590 0274 8CEA040C 		eor	ip, ip, r4
+ 1591              	.LVL152:
+ 1592              		.loc 1 263 9 view .LVU215
+ 1593 0278 DCB2     		uxtb	r4, r3
+ 1594 027a 4FEA156E 		lsr	lr, r5, #24
+ 1595 027e 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1596 0282 6640     		eors	r6, r6, r4
+ 1597 0284 50F86C4C 		ldr	r4, [r0, #-108]
+ 1598 0288 7440     		eors	r4, r4, r6
+ 1599 028a C8F30726 		ubfx	r6, r8, #8, #8
+ 1600 028e 06F58076 		add	r6, r6, #256
+ 1601 0292 0EF5407E 		add	lr, lr, #768
+ 1602 0296 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1603 029a 57F82EE0 		ldr	lr, [r7, lr, lsl #2]
+ 1604 029e 7440     		eors	r4, r4, r6
+ 1605 02a0 C5F30746 		ubfx	r6, r5, #16, #8
+ 1606 02a4 06F50076 		add	r6, r6, #512
+ 1607 02a8 EDB2     		uxtb	r5, r5
+ 1608              	.LVL153:
+ 1609              		.loc 1 263 9 is_stmt 0 view .LVU216
+ 1610 02aa 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1611 02ae 57F82550 		ldr	r5, [r7, r5, lsl #2]
+ 1612 02b2 7440     		eors	r4, r4, r6
+ 1613              	.LVL154:
+ 1614              		.loc 1 263 9 is_stmt 1 view .LVU217
+ 1615 02b4 5FFA8AF6 		uxtb	r6, r10
+ 1616 02b8 CAF3072A 		ubfx	r10, r10, #8, #8
+ 1617              	.LVL155:
+ 1618              		.loc 1 263 9 is_stmt 0 view .LVU218
+ 1619 02bc 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1620 02c0 86EA0E0E 		eor	lr, r6, lr
+ 1621 02c4 50F8686C 		ldr	r6, [r0, #-104]
+ 1622 02c8 8EEA0606 		eor	r6, lr, r6
+ 1623 02cc C3F3072E 		ubfx	lr, r3, #8, #8
+ 1624 02d0 0EF5807E 		add	lr, lr, #256
+ 1625 02d4 0AF5807A 		add	r10, r10, #256
+ 1626 02d8 57F82EE0 		ldr	lr, [r7, lr, lsl #2]
+ 1627 02dc 86EA0E06 		eor	r6, r6, lr
+ 1628 02e0 C8F3074E 		ubfx	lr, r8, #16, #8
+ 1629 02e4 0EF5007E 		add	lr, lr, #512
+ 1630 02e8 4FEA1868 		lsr	r8, r8, #24
+ 1631              	.LVL156:
+ 1632              		.loc 1 263 9 view .LVU219
+ 1633 02ec 57F82EE0 		ldr	lr, [r7, lr, lsl #2]
+ 1634 02f0 08F54078 		add	r8, r8, #768
+ 1635 02f4 86EA0E06 		eor	r6, r6, lr
+ 1636              	.LVL157:
+ 1637              		.loc 1 263 9 is_stmt 1 view .LVU220
+ 1638 02f8 57F828E0 		ldr	lr, [r7, r8, lsl #2]
+ 1639 02fc C3F30743 		ubfx	r3, r3, #16, #8
+ 1640              	.LVL158:
+ 1641              		.loc 1 263 9 is_stmt 0 view .LVU221
+ 1642 0300 85EA0E0E 		eor	lr, r5, lr
+ 1643 0304 50F8645C 		ldr	r5, [r0, #-100]
+ 1644 0308 03F50073 		add	r3, r3, #512
+ 1645 030c 8EEA0505 		eor	r5, lr, r5
+ 1646 0310 57F82AE0 		ldr	lr, [r7, r10, lsl #2]
+ 1647 0314 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1648 0318 85EA0E05 		eor	r5, r5, lr
+ 264:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-6));
+ 1649              		.loc 1 264 9 view .LVU222
+ 1650 031c 4FEA146E 		lsr	lr, r4, #24
+ 263:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-7));
+ 1651              		.loc 1 263 9 view .LVU223
+ 1652 0320 5D40     		eors	r5, r5, r3
+ 1653              	.LVL159:
+ 1654              		.loc 1 264 9 is_stmt 1 view .LVU224
+ 1655 0322 0EF5407E 		add	lr, lr, #768
+ 1656 0326 5FFA8CF3 		uxtb	r3, ip
+ 1657 032a 57F82EE0 		ldr	lr, [r7, lr, lsl #2]
+ 1658 032e 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1659 0332 83EA0E0E 		eor	lr, r3, lr
+ 1660 0336 50F8603C 		ldr	r3, [r0, #-96]
+ 1661 033a 8EEA030E 		eor	lr, lr, r3
+ 1662 033e C5F30723 		ubfx	r3, r5, #8, #8
+ 1663 0342 03F58073 		add	r3, r3, #256
+ 1664 0346 4FEA1668 		lsr	r8, r6, #24
+ 1665 034a 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1666 034e 8EEA030E 		eor	lr, lr, r3
+ 1667 0352 C6F30743 		ubfx	r3, r6, #16, #8
+ 1668 0356 03F50073 		add	r3, r3, #512
+ 1669 035a 08F54078 		add	r8, r8, #768
+ 1670 035e 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1671 0362 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 1672 0366 8EEA030E 		eor	lr, lr, r3
+ 1673              	.LVL160:
+ 1674              		.loc 1 264 9 view .LVU225
+ 1675 036a E3B2     		uxtb	r3, r4
+ 1676 036c 4FEA1569 		lsr	r9, r5, #24
+ 1677 0370 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1678 0374 83EA0808 		eor	r8, r3, r8
+ 1679 0378 50F85C3C 		ldr	r3, [r0, #-92]
+ 1680 037c 88EA0303 		eor	r3, r8, r3
+ 1681 0380 CCF30728 		ubfx	r8, ip, #8, #8
+ 1682 0384 08F58078 		add	r8, r8, #256
+ 1683 0388 09F54079 		add	r9, r9, #768
+ 1684 038c 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 1685 0390 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 1686 0394 83EA0803 		eor	r3, r3, r8
+ 1687 0398 C5F30748 		ubfx	r8, r5, #16, #8
+ 1688 039c 08F50078 		add	r8, r8, #512
+ 1689 03a0 EDB2     		uxtb	r5, r5
+ 1690              	.LVL161:
+ 1691              		.loc 1 264 9 is_stmt 0 view .LVU226
+ 1692 03a2 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 1693 03a6 57F82550 		ldr	r5, [r7, r5, lsl #2]
+ 1694 03aa 83EA0803 		eor	r3, r3, r8
+ 1695              	.LVL162:
+ 1696              		.loc 1 264 9 is_stmt 1 view .LVU227
+ 1697 03ae 5FFA86F8 		uxtb	r8, r6
+ 1698 03b2 C6F30726 		ubfx	r6, r6, #8, #8
+ 1699              	.LVL163:
+ 1700              		.loc 1 264 9 is_stmt 0 view .LVU228
+ 1701 03b6 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 1702 03ba 88EA0908 		eor	r8, r8, r9
+ 1703 03be 50F8589C 		ldr	r9, [r0, #-88]
+ 1704 03c2 88EA0908 		eor	r8, r8, r9
+ 1705 03c6 C4F30729 		ubfx	r9, r4, #8, #8
+ 1706 03ca 09F58079 		add	r9, r9, #256
+ 1707 03ce 06F58076 		add	r6, r6, #256
+ 1708 03d2 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 1709 03d6 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1710 03da 88EA0908 		eor	r8, r8, r9
+ 1711 03de CCF30749 		ubfx	r9, ip, #16, #8
+ 1712 03e2 4FEA1C6C 		lsr	ip, ip, #24
+ 1713              	.LVL164:
+ 1714              		.loc 1 264 9 view .LVU229
+ 1715 03e6 0CF5407C 		add	ip, ip, #768
+ 1716 03ea C4F30744 		ubfx	r4, r4, #16, #8
+ 1717              	.LVL165:
+ 1718              		.loc 1 264 9 view .LVU230
+ 1719 03ee 57F82CC0 		ldr	ip, [r7, ip, lsl #2]
+ 1720 03f2 04F50074 		add	r4, r4, #512
+ 1721 03f6 85EA0C0C 		eor	ip, r5, ip
+ 1722 03fa 50F8545C 		ldr	r5, [r0, #-84]
+ 1723 03fe 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1724 0402 8CEA0505 		eor	r5, ip, r5
+ 1725 0406 7540     		eors	r5, r5, r6
+ 265:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-5));
+ 1726              		.loc 1 265 9 view .LVU231
+ 1727 0408 1E0E     		lsrs	r6, r3, #24
+ 264:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-6));
+ 1728              		.loc 1 264 9 view .LVU232
+ 1729 040a 6540     		eors	r5, r5, r4
+ 1730              		.loc 1 265 9 view .LVU233
+ 1731 040c 06F54076 		add	r6, r6, #768
+ 1732 0410 5FFA8EF4 		uxtb	r4, lr
+ 1733 0414 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1734 0418 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1735 041c 84EA060C 		eor	ip, r4, r6
+ 1736 0420 50F8504C 		ldr	r4, [r0, #-80]
+ 264:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-6));
+ 1737              		.loc 1 264 9 view .LVU234
+ 1738 0424 09F50079 		add	r9, r9, #512
+ 1739              		.loc 1 265 9 view .LVU235
+ 1740 0428 8CEA040C 		eor	ip, ip, r4
+ 1741 042c C5F30724 		ubfx	r4, r5, #8, #8
+ 1742 0430 04F58074 		add	r4, r4, #256
+ 264:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-6));
+ 1743              		.loc 1 264 9 view .LVU236
+ 1744 0434 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 1745 0438 02E0     		b	.L43
+ 1746              	.L44:
+ 1747 043a 00BF     		.align	2
+ 1748              	.L42:
+ 1749 043c 00000000 		.word	t_in
+ 1750              	.L43:
+ 1751              		.loc 1 265 9 view .LVU237
+ 1752 0440 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 264:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-6));
+ 1753              		.loc 1 264 9 view .LVU238
+ 1754 0444 88EA0908 		eor	r8, r8, r9
+ 1755              	.LVL166:
+ 264:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-6));
+ 1756              		.loc 1 264 9 is_stmt 1 view .LVU239
+ 1757              		.loc 1 265 9 view .LVU240
+ 1758 0448 8CEA040C 		eor	ip, ip, r4
+ 1759 044c C8F30744 		ubfx	r4, r8, #16, #8
+ 1760 0450 04F50074 		add	r4, r4, #512
+ 1761 0454 4FEA1866 		lsr	r6, r8, #24
+ 1762 0458 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1763 045c 06F54076 		add	r6, r6, #768
+ 1764 0460 8CEA040C 		eor	ip, ip, r4
+ 1765              	.LVL167:
+ 1766              		.loc 1 265 9 view .LVU241
+ 1767 0464 DCB2     		uxtb	r4, r3
+ 1768 0466 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1769 046a 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1770 046e 6640     		eors	r6, r6, r4
+ 1771 0470 50F84C4C 		ldr	r4, [r0, #-76]
+ 1772 0474 7440     		eors	r4, r4, r6
+ 1773 0476 CEF30726 		ubfx	r6, lr, #8, #8
+ 1774 047a 06F58076 		add	r6, r6, #256
+ 1775 047e 4FEA1569 		lsr	r9, r5, #24
+ 1776 0482 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1777 0486 7440     		eors	r4, r4, r6
+ 1778 0488 C5F30746 		ubfx	r6, r5, #16, #8
+ 1779 048c 06F50076 		add	r6, r6, #512
+ 1780 0490 09F54079 		add	r9, r9, #768
+ 1781 0494 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1782 0498 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 1783 049c 7440     		eors	r4, r4, r6
+ 1784              	.LVL168:
+ 1785              		.loc 1 265 9 view .LVU242
+ 1786 049e 5FFA88F6 		uxtb	r6, r8
+ 1787 04a2 EDB2     		uxtb	r5, r5
+ 1788              	.LVL169:
+ 1789              		.loc 1 265 9 is_stmt 0 view .LVU243
+ 1790 04a4 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1791 04a8 57F82550 		ldr	r5, [r7, r5, lsl #2]
+ 1792 04ac 86EA0909 		eor	r9, r6, r9
+ 1793 04b0 50F8486C 		ldr	r6, [r0, #-72]
+ 1794 04b4 89EA0606 		eor	r6, r9, r6
+ 1795 04b8 C3F30729 		ubfx	r9, r3, #8, #8
+ 1796 04bc 09F58079 		add	r9, r9, #256
+ 1797 04c0 C8F30728 		ubfx	r8, r8, #8, #8
+ 1798              	.LVL170:
+ 1799              		.loc 1 265 9 view .LVU244
+ 1800 04c4 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 1801 04c8 86EA0906 		eor	r6, r6, r9
+ 1802 04cc CEF30749 		ubfx	r9, lr, #16, #8
+ 1803 04d0 4FEA1E6E 		lsr	lr, lr, #24
+ 1804              	.LVL171:
+ 1805              		.loc 1 265 9 view .LVU245
+ 1806 04d4 09F50079 		add	r9, r9, #512
+ 1807 04d8 0EF5407E 		add	lr, lr, #768
+ 1808 04dc 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 1809 04e0 57F82EE0 		ldr	lr, [r7, lr, lsl #2]
+ 1810 04e4 08F58078 		add	r8, r8, #256
+ 1811 04e8 85EA0E0E 		eor	lr, r5, lr
+ 1812 04ec C3F30743 		ubfx	r3, r3, #16, #8
+ 1813              	.LVL172:
+ 1814              		.loc 1 265 9 view .LVU246
+ 1815 04f0 50F8445C 		ldr	r5, [r0, #-68]
+ 1816 04f4 03F50073 		add	r3, r3, #512
+ 1817 04f8 8EEA0505 		eor	r5, lr, r5
+ 1818 04fc 57F828E0 		ldr	lr, [r7, r8, lsl #2]
+ 1819 0500 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1820 0504 85EA0E05 		eor	r5, r5, lr
+ 266:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-4));
+ 1821              		.loc 1 266 9 view .LVU247
+ 1822 0508 4FEA146E 		lsr	lr, r4, #24
+ 265:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-5));
+ 1823              		.loc 1 265 9 view .LVU248
+ 1824 050c 5D40     		eors	r5, r5, r3
+ 1825              		.loc 1 266 9 view .LVU249
+ 1826 050e 0EF5407E 		add	lr, lr, #768
+ 1827 0512 5FFA8CF3 		uxtb	r3, ip
+ 1828 0516 57F82EE0 		ldr	lr, [r7, lr, lsl #2]
+ 1829 051a 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1830 051e 83EA0E0E 		eor	lr, r3, lr
+ 1831 0522 50F8403C 		ldr	r3, [r0, #-64]
+ 1832 0526 8EEA030E 		eor	lr, lr, r3
+ 1833 052a C5F30723 		ubfx	r3, r5, #8, #8
+ 1834 052e 03F58073 		add	r3, r3, #256
+ 265:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-5));
+ 1835              		.loc 1 265 9 view .LVU250
+ 1836 0532 86EA0906 		eor	r6, r6, r9
+ 1837              	.LVL173:
+ 265:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-5));
+ 1838              		.loc 1 265 9 is_stmt 1 view .LVU251
+ 1839              		.loc 1 266 9 view .LVU252
+ 1840 0536 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1841 053a 8EEA030E 		eor	lr, lr, r3
+ 1842 053e C6F30743 		ubfx	r3, r6, #16, #8
+ 1843 0542 03F50073 		add	r3, r3, #512
+ 1844 0546 4FEA1668 		lsr	r8, r6, #24
+ 1845 054a 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1846 054e 08F54078 		add	r8, r8, #768
+ 1847 0552 8EEA030E 		eor	lr, lr, r3
+ 1848              	.LVL174:
+ 1849              		.loc 1 266 9 view .LVU253
+ 1850 0556 E3B2     		uxtb	r3, r4
+ 1851 0558 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 1852 055c 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1853 0560 83EA0808 		eor	r8, r3, r8
+ 1854 0564 50F83C3C 		ldr	r3, [r0, #-60]
+ 1855 0568 88EA0303 		eor	r3, r8, r3
+ 1856 056c CCF30728 		ubfx	r8, ip, #8, #8
+ 1857 0570 08F58078 		add	r8, r8, #256
+ 1858 0574 4FEA1569 		lsr	r9, r5, #24
+ 1859 0578 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 1860 057c 83EA0803 		eor	r3, r3, r8
+ 1861 0580 C5F30748 		ubfx	r8, r5, #16, #8
+ 1862 0584 08F50078 		add	r8, r8, #512
+ 1863 0588 09F54079 		add	r9, r9, #768
+ 1864 058c 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 1865 0590 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 1866 0594 83EA0803 		eor	r3, r3, r8
+ 1867              	.LVL175:
+ 1868              		.loc 1 266 9 view .LVU254
+ 1869 0598 5FFA86F8 		uxtb	r8, r6
+ 1870 059c EDB2     		uxtb	r5, r5
+ 1871              	.LVL176:
+ 1872              		.loc 1 266 9 is_stmt 0 view .LVU255
+ 1873 059e 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 1874 05a2 57F82550 		ldr	r5, [r7, r5, lsl #2]
+ 1875 05a6 88EA0908 		eor	r8, r8, r9
+ 1876 05aa 50F8389C 		ldr	r9, [r0, #-56]
+ 1877 05ae 88EA0908 		eor	r8, r8, r9
+ 1878 05b2 C4F30729 		ubfx	r9, r4, #8, #8
+ 1879 05b6 09F58079 		add	r9, r9, #256
+ 1880 05ba C6F30726 		ubfx	r6, r6, #8, #8
+ 1881              	.LVL177:
+ 1882              		.loc 1 266 9 view .LVU256
+ 1883 05be 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 1884 05c2 88EA0908 		eor	r8, r8, r9
+ 1885 05c6 CCF30749 		ubfx	r9, ip, #16, #8
+ 1886 05ca 4FEA1C6C 		lsr	ip, ip, #24
+ 1887              	.LVL178:
+ 1888              		.loc 1 266 9 view .LVU257
+ 1889 05ce 0CF5407C 		add	ip, ip, #768
+ 1890 05d2 06F58076 		add	r6, r6, #256
+ 1891 05d6 57F82CC0 		ldr	ip, [r7, ip, lsl #2]
+ 1892 05da 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1893 05de C4F30744 		ubfx	r4, r4, #16, #8
+ 1894              	.LVL179:
+ 1895              		.loc 1 266 9 view .LVU258
+ 1896 05e2 85EA0C0C 		eor	ip, r5, ip
+ 1897 05e6 04F50074 		add	r4, r4, #512
+ 1898 05ea 50F8345C 		ldr	r5, [r0, #-52]
+ 1899 05ee 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1900 05f2 8CEA0505 		eor	r5, ip, r5
+ 1901 05f6 7540     		eors	r5, r5, r6
+ 267:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-3));
+ 1902              		.loc 1 267 9 view .LVU259
+ 1903 05f8 1E0E     		lsrs	r6, r3, #24
+ 266:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-4));
+ 1904              		.loc 1 266 9 view .LVU260
+ 1905 05fa 6540     		eors	r5, r5, r4
+ 1906              		.loc 1 267 9 view .LVU261
+ 1907 05fc 06F54076 		add	r6, r6, #768
+ 1908 0600 5FFA8EF4 		uxtb	r4, lr
+ 1909 0604 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1910 0608 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1911 060c 84EA060C 		eor	ip, r4, r6
+ 1912 0610 50F8304C 		ldr	r4, [r0, #-48]
+ 266:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-4));
+ 1913              		.loc 1 266 9 view .LVU262
+ 1914 0614 09F50079 		add	r9, r9, #512
+ 1915              		.loc 1 267 9 view .LVU263
+ 1916 0618 8CEA040C 		eor	ip, ip, r4
+ 1917 061c C5F30724 		ubfx	r4, r5, #8, #8
+ 1918 0620 04F58074 		add	r4, r4, #256
+ 266:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-4));
+ 1919              		.loc 1 266 9 view .LVU264
+ 1920 0624 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 1921              		.loc 1 267 9 view .LVU265
+ 1922 0628 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 266:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-4));
+ 1923              		.loc 1 266 9 view .LVU266
+ 1924 062c 88EA0908 		eor	r8, r8, r9
+ 1925              	.LVL180:
+ 266:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-4));
+ 1926              		.loc 1 266 9 is_stmt 1 view .LVU267
+ 1927              		.loc 1 267 9 view .LVU268
+ 1928 0630 8CEA040C 		eor	ip, ip, r4
+ 1929 0634 C8F30744 		ubfx	r4, r8, #16, #8
+ 1930 0638 04F50074 		add	r4, r4, #512
+ 1931 063c 4FEA1866 		lsr	r6, r8, #24
+ 1932 0640 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1933 0644 06F54076 		add	r6, r6, #768
+ 1934 0648 8CEA040C 		eor	ip, ip, r4
+ 1935              	.LVL181:
+ 1936              		.loc 1 267 9 view .LVU269
+ 1937 064c DCB2     		uxtb	r4, r3
+ 1938 064e 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1939 0652 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 1940 0656 6640     		eors	r6, r6, r4
+ 1941 0658 50F82C4C 		ldr	r4, [r0, #-44]
+ 1942 065c 7440     		eors	r4, r4, r6
+ 1943 065e CEF30726 		ubfx	r6, lr, #8, #8
+ 1944 0662 06F58076 		add	r6, r6, #256
+ 1945 0666 4FEA1569 		lsr	r9, r5, #24
+ 1946 066a 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1947 066e 7440     		eors	r4, r4, r6
+ 1948 0670 C5F30746 		ubfx	r6, r5, #16, #8
+ 1949 0674 06F50076 		add	r6, r6, #512
+ 1950 0678 09F54079 		add	r9, r9, #768
+ 1951 067c 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1952 0680 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 1953 0684 7440     		eors	r4, r4, r6
+ 1954              	.LVL182:
+ 1955              		.loc 1 267 9 view .LVU270
+ 1956 0686 5FFA88F6 		uxtb	r6, r8
+ 1957 068a EDB2     		uxtb	r5, r5
+ 1958              	.LVL183:
+ 1959              		.loc 1 267 9 is_stmt 0 view .LVU271
+ 1960 068c 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 1961 0690 57F82550 		ldr	r5, [r7, r5, lsl #2]
+ 1962 0694 86EA0909 		eor	r9, r6, r9
+ 1963 0698 50F8286C 		ldr	r6, [r0, #-40]
+ 1964 069c 89EA0606 		eor	r6, r9, r6
+ 1965 06a0 C3F30729 		ubfx	r9, r3, #8, #8
+ 1966 06a4 09F58079 		add	r9, r9, #256
+ 1967 06a8 C8F30728 		ubfx	r8, r8, #8, #8
+ 1968              	.LVL184:
+ 1969              		.loc 1 267 9 view .LVU272
+ 1970 06ac 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 1971 06b0 86EA0906 		eor	r6, r6, r9
+ 1972 06b4 CEF30749 		ubfx	r9, lr, #16, #8
+ 1973 06b8 4FEA1E6E 		lsr	lr, lr, #24
+ 1974              	.LVL185:
+ 1975              		.loc 1 267 9 view .LVU273
+ 1976 06bc 0EF5407E 		add	lr, lr, #768
+ 1977 06c0 08F58078 		add	r8, r8, #256
+ 1978 06c4 57F82EE0 		ldr	lr, [r7, lr, lsl #2]
+ 1979 06c8 C3F30743 		ubfx	r3, r3, #16, #8
+ 1980              	.LVL186:
+ 1981              		.loc 1 267 9 view .LVU274
+ 1982 06cc 85EA0E0E 		eor	lr, r5, lr
+ 1983 06d0 50F8245C 		ldr	r5, [r0, #-36]
+ 1984 06d4 03F50073 		add	r3, r3, #512
+ 1985 06d8 8EEA0505 		eor	r5, lr, r5
+ 1986 06dc 57F828E0 		ldr	lr, [r7, r8, lsl #2]
+ 1987 06e0 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1988 06e4 85EA0E05 		eor	r5, r5, lr
+ 268:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-2));
+ 1989              		.loc 1 268 9 view .LVU275
+ 1990 06e8 4FEA146E 		lsr	lr, r4, #24
+ 267:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-3));
+ 1991              		.loc 1 267 9 view .LVU276
+ 1992 06ec 5D40     		eors	r5, r5, r3
+ 1993              		.loc 1 268 9 view .LVU277
+ 1994 06ee 0EF5407E 		add	lr, lr, #768
+ 1995 06f2 5FFA8CF3 		uxtb	r3, ip
+ 1996 06f6 57F82EE0 		ldr	lr, [r7, lr, lsl #2]
+ 1997 06fa 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 1998 06fe 83EA0E0E 		eor	lr, r3, lr
+ 1999 0702 50F8203C 		ldr	r3, [r0, #-32]
+ 267:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-3));
+ 2000              		.loc 1 267 9 view .LVU278
+ 2001 0706 09F50079 		add	r9, r9, #512
+ 2002              		.loc 1 268 9 view .LVU279
+ 2003 070a 8EEA030E 		eor	lr, lr, r3
+ 2004 070e C5F30723 		ubfx	r3, r5, #8, #8
+ 2005 0712 03F58073 		add	r3, r3, #256
+ 267:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-3));
+ 2006              		.loc 1 267 9 view .LVU280
+ 2007 0716 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 2008              		.loc 1 268 9 view .LVU281
+ 2009 071a 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 267:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-3));
+ 2010              		.loc 1 267 9 view .LVU282
+ 2011 071e 86EA0906 		eor	r6, r6, r9
+ 2012              	.LVL187:
+ 267:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-3));
+ 2013              		.loc 1 267 9 is_stmt 1 view .LVU283
+ 2014              		.loc 1 268 9 view .LVU284
+ 2015 0722 8EEA030E 		eor	lr, lr, r3
+ 2016 0726 C6F30743 		ubfx	r3, r6, #16, #8
+ 2017 072a 03F50073 		add	r3, r3, #512
+ 2018 072e 4FEA1668 		lsr	r8, r6, #24
+ 2019 0732 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2020 0736 08F54078 		add	r8, r8, #768
+ 2021 073a 8EEA030E 		eor	lr, lr, r3
+ 2022              	.LVL188:
+ 2023              		.loc 1 268 9 view .LVU285
+ 2024 073e E3B2     		uxtb	r3, r4
+ 2025 0740 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 2026 0744 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2027 0748 83EA0808 		eor	r8, r3, r8
+ 2028 074c 50F81C3C 		ldr	r3, [r0, #-28]
+ 2029 0750 88EA0303 		eor	r3, r8, r3
+ 2030 0754 CCF30728 		ubfx	r8, ip, #8, #8
+ 2031 0758 08F58078 		add	r8, r8, #256
+ 2032 075c 4FEA1569 		lsr	r9, r5, #24
+ 2033 0760 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 2034 0764 83EA0803 		eor	r3, r3, r8
+ 2035 0768 C5F30748 		ubfx	r8, r5, #16, #8
+ 2036 076c 08F50078 		add	r8, r8, #512
+ 2037 0770 09F54079 		add	r9, r9, #768
+ 2038 0774 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 2039 0778 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 2040 077c 83EA0803 		eor	r3, r3, r8
+ 2041              	.LVL189:
+ 2042              		.loc 1 268 9 view .LVU286
+ 2043 0780 5FFA86F8 		uxtb	r8, r6
+ 2044 0784 EDB2     		uxtb	r5, r5
+ 2045              	.LVL190:
+ 2046              		.loc 1 268 9 is_stmt 0 view .LVU287
+ 2047 0786 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 2048 078a 57F82550 		ldr	r5, [r7, r5, lsl #2]
+ 2049 078e 88EA0908 		eor	r8, r8, r9
+ 2050 0792 50F8189C 		ldr	r9, [r0, #-24]
+ 2051 0796 88EA0908 		eor	r8, r8, r9
+ 2052 079a C4F30729 		ubfx	r9, r4, #8, #8
+ 2053 079e 09F58079 		add	r9, r9, #256
+ 2054 07a2 C6F30726 		ubfx	r6, r6, #8, #8
+ 2055              	.LVL191:
+ 2056              		.loc 1 268 9 view .LVU288
+ 2057 07a6 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 2058 07aa 88EA0908 		eor	r8, r8, r9
+ 2059 07ae CCF30749 		ubfx	r9, ip, #16, #8
+ 2060 07b2 4FEA1C6C 		lsr	ip, ip, #24
+ 2061              	.LVL192:
+ 2062              		.loc 1 268 9 view .LVU289
+ 2063 07b6 0CF5407C 		add	ip, ip, #768
+ 2064 07ba 06F58076 		add	r6, r6, #256
+ 2065 07be 57F82CC0 		ldr	ip, [r7, ip, lsl #2]
+ 2066 07c2 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 2067 07c6 C4F30744 		ubfx	r4, r4, #16, #8
+ 2068              	.LVL193:
+ 2069              		.loc 1 268 9 view .LVU290
+ 2070 07ca 85EA0C0C 		eor	ip, r5, ip
+ 2071 07ce 04F50074 		add	r4, r4, #512
+ 2072 07d2 50F8145C 		ldr	r5, [r0, #-20]
+ 2073 07d6 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 2074 07da 8CEA0505 		eor	r5, ip, r5
+ 2075 07de 7540     		eors	r5, r5, r6
+ 2076 07e0 6540     		eors	r5, r5, r4
+ 269:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-1));
+ 2077              		.loc 1 269 9 view .LVU291
+ 2078 07e2 1C0E     		lsrs	r4, r3, #24
+ 2079 07e4 5FFA8EF6 		uxtb	r6, lr
+ 268:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-2));
+ 2080              		.loc 1 268 9 view .LVU292
+ 2081 07e8 09F50079 		add	r9, r9, #512
+ 2082              		.loc 1 269 9 view .LVU293
+ 2083 07ec 04F54074 		add	r4, r4, #768
+ 268:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-2));
+ 2084              		.loc 1 268 9 view .LVU294
+ 2085 07f0 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 2086              		.loc 1 269 9 view .LVU295
+ 2087 07f4 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 2088 07f8 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 2089 07fc 6640     		eors	r6, r6, r4
+ 2090 07fe 50F8104C 		ldr	r4, [r0, #-16]
+ 2091 0802 6640     		eors	r6, r6, r4
+ 2092 0804 C5F30724 		ubfx	r4, r5, #8, #8
+ 2093 0808 04F58074 		add	r4, r4, #256
+ 268:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-2));
+ 2094              		.loc 1 268 9 view .LVU296
+ 2095 080c 88EA0908 		eor	r8, r8, r9
+ 2096              	.LVL194:
+ 268:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-2));
+ 2097              		.loc 1 268 9 is_stmt 1 view .LVU297
+ 2098              		.loc 1 269 9 view .LVU298
+ 2099 0810 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 2100 0814 6640     		eors	r6, r6, r4
+ 2101 0816 C8F30744 		ubfx	r4, r8, #16, #8
+ 2102 081a 04F50074 		add	r4, r4, #512
+ 2103 081e 4FEA186C 		lsr	ip, r8, #24
+ 2104 0822 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 2105 0826 0CF5407C 		add	ip, ip, #768
+ 2106 082a 6640     		eors	r6, r6, r4
+ 2107              	.LVL195:
+ 2108              		.loc 1 269 9 view .LVU299
+ 2109 082c DCB2     		uxtb	r4, r3
+ 2110 082e 57F82CC0 		ldr	ip, [r7, ip, lsl #2]
+ 2111 0832 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 2112 0836 84EA0C0C 		eor	ip, r4, ip
+ 2113 083a 50F80C4C 		ldr	r4, [r0, #-12]
+ 2114 083e 8CEA040C 		eor	ip, ip, r4
+ 2115 0842 CEF30724 		ubfx	r4, lr, #8, #8
+ 2116 0846 04F58074 		add	r4, r4, #256
+ 2117 084a 4FEA1569 		lsr	r9, r5, #24
+ 2118 084e 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 2119 0852 8CEA040C 		eor	ip, ip, r4
+ 2120 0856 C5F30744 		ubfx	r4, r5, #16, #8
+ 2121 085a 04F50074 		add	r4, r4, #512
+ 2122 085e 09F54079 		add	r9, r9, #768
+ 2123 0862 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 2124 0866 57F82990 		ldr	r9, [r7, r9, lsl #2]
+ 2125 086a 8CEA040C 		eor	ip, ip, r4
+ 2126              	.LVL196:
+ 2127              		.loc 1 269 9 view .LVU300
+ 2128 086e 5FFA88F4 		uxtb	r4, r8
+ 2129 0872 C3F3072A 		ubfx	r10, r3, #8, #8
+ 2130 0876 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 2131 087a 0AF5807A 		add	r10, r10, #256
+ 2132 087e 84EA0909 		eor	r9, r4, r9
+ 2133 0882 50F8084C 		ldr	r4, [r0, #-8]
+ 2134 0886 89EA0409 		eor	r9, r9, r4
+ 2135 088a 57F82A40 		ldr	r4, [r7, r10, lsl #2]
+ 2136 088e 89EA0409 		eor	r9, r9, r4
+ 2137 0892 CEF30744 		ubfx	r4, lr, #16, #8
+ 2138 0896 04F50074 		add	r4, r4, #512
+ 2139 089a 4FEA1E6E 		lsr	lr, lr, #24
+ 2140              	.LVL197:
+ 2141              		.loc 1 269 9 is_stmt 0 view .LVU301
+ 2142 089e 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 2143 08a2 EDB2     		uxtb	r5, r5
+ 2144              	.LVL198:
+ 2145              		.loc 1 269 9 view .LVU302
+ 2146 08a4 0EF5407E 		add	lr, lr, #768
+ 2147 08a8 89EA0409 		eor	r9, r9, r4
+ 2148              	.LVL199:
+ 2149              		.loc 1 269 9 is_stmt 1 view .LVU303
+ 2150 08ac 57F82540 		ldr	r4, [r7, r5, lsl #2]
+ 2151 08b0 57F82E50 		ldr	r5, [r7, lr, lsl #2]
+ 2152 08b4 C8F30728 		ubfx	r8, r8, #8, #8
+ 2153              	.LVL200:
+ 2154              		.loc 1 269 9 is_stmt 0 view .LVU304
+ 2155 08b8 84EA050E 		eor	lr, r4, r5
+ 2156 08bc 08F58078 		add	r8, r8, #256
+ 2157 08c0 50F8045C 		ldr	r5, [r0, #-4]
+ 2158 08c4 C3F30743 		ubfx	r3, r3, #16, #8
+ 2159              	.LVL201:
+ 2160              		.loc 1 269 9 view .LVU305
+ 2161 08c8 8EEA050E 		eor	lr, lr, r5
+ 2162 08cc 03F50073 		add	r3, r3, #512
+ 2163 08d0 57F82850 		ldr	r5, [r7, r8, lsl #2]
+ 2164 08d4 8EEA050E 		eor	lr, lr, r5
+ 2165 08d8 57F82350 		ldr	r5, [r7, r3, lsl #2]
+ 270:.././crypto/XTS-AES/aescrypt.c ****         round(inv_lrnd, b0, b1, rnd_key( 0));
+ 2166              		.loc 1 270 9 view .LVU306
+ 2167 08dc 4A4F     		ldr	r7, .L45
+ 2168 08de 4FEA1C63 		lsr	r3, ip, #24
+ 2169 08e2 F4B2     		uxtb	r4, r6
+ 2170 08e4 03F54073 		add	r3, r3, #768
+ 269:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b1, b0, rnd_key(-1));
+ 2171              		.loc 1 269 9 view .LVU307
+ 2172 08e8 8EEA050E 		eor	lr, lr, r5
+ 2173              	.LVL202:
+ 2174              		.loc 1 270 9 is_stmt 1 view .LVU308
+ 2175 08ec 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2176 08f0 57F82450 		ldr	r5, [r7, r4, lsl #2]
+ 2177 08f4 5D40     		eors	r5, r5, r3
+ 2178 08f6 52F82B30 		ldr	r3, [r2, fp, lsl #2]
+ 2179 08fa 5D40     		eors	r5, r5, r3
+ 2180 08fc CEF30723 		ubfx	r3, lr, #8, #8
+ 2181 0900 03F58073 		add	r3, r3, #256
+ 2182 0904 5FFA8CF2 		uxtb	r2, ip
+ 2183              	.LVL203:
+ 2184              		.loc 1 270 9 is_stmt 0 view .LVU309
+ 2185 0908 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2186 090c 57F82240 		ldr	r4, [r7, r2, lsl #2]
+ 2187 0910 5D40     		eors	r5, r5, r3
+ 2188 0912 C9F30743 		ubfx	r3, r9, #16, #8
+ 2189 0916 03F50073 		add	r3, r3, #512
+ 2190 091a 4FEA1E62 		lsr	r2, lr, #24
+ 2191 091e 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2192 0922 5D40     		eors	r5, r5, r3
+ 2193              	.LVL204:
+ 2194              		.loc 1 270 9 is_stmt 1 view .LVU310
+ 2195 0924 4FEA1963 		lsr	r3, r9, #24
+ 2196 0928 03F54073 		add	r3, r3, #768
+ 2197 092c 02F54072 		add	r2, r2, #768
+ 2198 0930 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2199 0934 57F82220 		ldr	r2, [r7, r2, lsl #2]
+ 2200 0938 5C40     		eors	r4, r4, r3
+ 2201 093a 4368     		ldr	r3, [r0, #4]
+ 2202 093c 5C40     		eors	r4, r4, r3
+ 2203 093e C6F30723 		ubfx	r3, r6, #8, #8
+ 2204 0942 03F58073 		add	r3, r3, #256
+ 2205 0946 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2206 094a 5C40     		eors	r4, r4, r3
+ 2207 094c CEF30743 		ubfx	r3, lr, #16, #8
+ 2208 0950 03F50073 		add	r3, r3, #512
+ 2209 0954 5FFA8EFE 		uxtb	lr, lr
+ 2210              	.LVL205:
+ 2211              		.loc 1 270 9 is_stmt 0 view .LVU311
+ 2212 0958 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2213 095c 5C40     		eors	r4, r4, r3
+ 2214              	.LVL206:
+ 2215              		.loc 1 270 9 is_stmt 1 view .LVU312
+ 2216 095e 5FFA89F3 		uxtb	r3, r9
+ 2217 0962 C9F30729 		ubfx	r9, r9, #8, #8
+ 2218              	.LVL207:
+ 2219              		.loc 1 270 9 is_stmt 0 view .LVU313
+ 2220 0966 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2221 096a 5A40     		eors	r2, r2, r3
+ 2222 096c 8368     		ldr	r3, [r0, #8]
+ 2223 096e 5340     		eors	r3, r3, r2
+ 2224 0970 CCF30722 		ubfx	r2, ip, #8, #8
+ 2225 0974 02F58072 		add	r2, r2, #256
+ 2226 0978 09F58079 		add	r9, r9, #256
+ 2227 097c 57F82220 		ldr	r2, [r7, r2, lsl #2]
+ 2228 0980 5340     		eors	r3, r3, r2
+ 2229 0982 C6F30742 		ubfx	r2, r6, #16, #8
+ 2230 0986 02F50072 		add	r2, r2, #512
+ 2231 098a 360E     		lsrs	r6, r6, #24
+ 2232              	.LVL208:
+ 2233              		.loc 1 270 9 view .LVU314
+ 2234 098c 57F82220 		ldr	r2, [r7, r2, lsl #2]
+ 2235 0990 06F54076 		add	r6, r6, #768
+ 2236 0994 5340     		eors	r3, r3, r2
+ 2237              	.LVL209:
+ 2238              		.loc 1 270 9 is_stmt 1 view .LVU315
+ 2239 0996 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 2240 099a 57F82E20 		ldr	r2, [r7, lr, lsl #2]
+ 2241 099e 82EA0608 		eor	r8, r2, r6
+ 2242 09a2 C268     		ldr	r2, [r0, #12]
+ 2243 09a4 CCF3074C 		ubfx	ip, ip, #16, #8
+ 2244              	.LVL210:
+ 2245              		.loc 1 270 9 is_stmt 0 view .LVU316
+ 2246 09a8 88EA0208 		eor	r8, r8, r2
+ 2247 09ac 0CF5007C 		add	ip, ip, #512
+ 2248 09b0 57F82920 		ldr	r2, [r7, r9, lsl #2]
+ 2249 09b4 88EA0208 		eor	r8, r8, r2
+ 2250 09b8 57F82C20 		ldr	r2, [r7, ip, lsl #2]
+ 2251 09bc 88EA0208 		eor	r8, r8, r2
+ 2252              	.LVL211:
+ 2253              	.L31:
+ 271:.././crypto/XTS-AES/aescrypt.c ****     }
+ 272:.././crypto/XTS-AES/aescrypt.c **** 
+ 273:.././crypto/XTS-AES/aescrypt.c **** #else
+ 274:.././crypto/XTS-AES/aescrypt.c **** 
+ 275:.././crypto/XTS-AES/aescrypt.c **** #if (DEC_UNROLL == PARTIAL)
+ 276:.././crypto/XTS-AES/aescrypt.c ****     {   uint_32t    rnd;
+ 277:.././crypto/XTS-AES/aescrypt.c ****         for(rnd = 0; rnd < (cx->inf.b[0] >> 5) - 1; ++rnd)
+ 278:.././crypto/XTS-AES/aescrypt.c ****         {
+ 279:.././crypto/XTS-AES/aescrypt.c ****             kp = rnd_key(1);
+ 280:.././crypto/XTS-AES/aescrypt.c ****             round(inv_rnd, b1, b0, kp);
+ 281:.././crypto/XTS-AES/aescrypt.c ****             kp = rnd_key(1);
+ 282:.././crypto/XTS-AES/aescrypt.c ****             round(inv_rnd, b0, b1, kp);
+ 283:.././crypto/XTS-AES/aescrypt.c ****         }
+ 284:.././crypto/XTS-AES/aescrypt.c ****         kp = rnd_key(1);
+ 285:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd, b1, b0, kp);
+ 286:.././crypto/XTS-AES/aescrypt.c **** #else
+ 287:.././crypto/XTS-AES/aescrypt.c ****     {   uint_32t    rnd;
+ 288:.././crypto/XTS-AES/aescrypt.c ****         for(rnd = 0; rnd < (cx->inf.b[0] >> 4) - 1; ++rnd)
+ 289:.././crypto/XTS-AES/aescrypt.c ****         {
+ 290:.././crypto/XTS-AES/aescrypt.c ****             kp = rnd_key(1);
+ 291:.././crypto/XTS-AES/aescrypt.c ****             round(inv_rnd, b1, b0, kp);
+ 292:.././crypto/XTS-AES/aescrypt.c ****             l_copy(b0, b1);
+ 293:.././crypto/XTS-AES/aescrypt.c ****         }
+ 294:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 295:.././crypto/XTS-AES/aescrypt.c ****         kp = rnd_key(1);
+ 296:.././crypto/XTS-AES/aescrypt.c ****         round(inv_lrnd, b0, b1, kp);
+ 297:.././crypto/XTS-AES/aescrypt.c ****         }
+ 298:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 299:.././crypto/XTS-AES/aescrypt.c **** 
+ 300:.././crypto/XTS-AES/aescrypt.c ****     state_out(out, b0);
+ 2254              		.loc 1 300 5 is_stmt 1 view .LVU317
+ 2255 09c0 2A0A     		lsrs	r2, r5, #8
+ 2256 09c2 4A70     		strb	r2, [r1, #1]
+ 2257 09c4 2A0C     		lsrs	r2, r5, #16
+ 2258 09c6 8A70     		strb	r2, [r1, #2]
+ 2259 09c8 220A     		lsrs	r2, r4, #8
+ 2260 09ca 4A71     		strb	r2, [r1, #5]
+ 2261 09cc 220C     		lsrs	r2, r4, #16
+ 2262 09ce 8A71     		strb	r2, [r1, #6]
+ 2263 09d0 1A0A     		lsrs	r2, r3, #8
+ 2264 09d2 0B72     		strb	r3, [r1, #8]
+ 2265 09d4 4A72     		strb	r2, [r1, #9]
+ 2266 09d6 1A0C     		lsrs	r2, r3, #16
+ 2267 09d8 1B0E     		lsrs	r3, r3, #24
+ 2268              	.LVL212:
+ 2269              		.loc 1 300 5 is_stmt 0 view .LVU318
+ 2270 09da CB72     		strb	r3, [r1, #11]
+ 2271 09dc 4FEA1823 		lsr	r3, r8, #8
+ 2272 09e0 0D70     		strb	r5, [r1]
+ 2273              		.loc 1 300 5 is_stmt 1 view .LVU319
+ 2274              		.loc 1 300 5 view .LVU320
+ 2275              		.loc 1 300 5 view .LVU321
+ 2276 09e2 0C71     		strb	r4, [r1, #4]
+ 2277 09e4 2D0E     		lsrs	r5, r5, #24
+ 2278              	.LVL213:
+ 2279              		.loc 1 300 5 is_stmt 0 view .LVU322
+ 2280 09e6 240E     		lsrs	r4, r4, #24
+ 2281              	.LVL214:
+ 2282              		.loc 1 300 5 view .LVU323
+ 2283 09e8 81F80C80 		strb	r8, [r1, #12]
+ 2284 09ec 4B73     		strb	r3, [r1, #13]
+ 2285 09ee 4FEA1843 		lsr	r3, r8, #16
+ 2286 09f2 4FEA1868 		lsr	r8, r8, #24
+ 2287              	.LVL215:
+ 2288              		.loc 1 300 5 view .LVU324
+ 2289 09f6 CD70     		strb	r5, [r1, #3]
+ 2290              		.loc 1 300 5 is_stmt 1 view .LVU325
+ 2291              		.loc 1 300 5 view .LVU326
+ 2292              		.loc 1 300 5 view .LVU327
+ 2293              		.loc 1 300 5 view .LVU328
+ 2294              		.loc 1 300 5 view .LVU329
+ 2295 09f8 CC71     		strb	r4, [r1, #7]
+ 2296              		.loc 1 300 5 view .LVU330
+ 2297              		.loc 1 300 5 view .LVU331
+ 2298              		.loc 1 300 5 view .LVU332
+ 2299              		.loc 1 300 5 view .LVU333
+ 2300 09fa 8A72     		strb	r2, [r1, #10]
+ 2301              		.loc 1 300 5 view .LVU334
+ 2302              		.loc 1 300 5 view .LVU335
+ 2303              		.loc 1 300 5 view .LVU336
+ 2304              		.loc 1 300 5 view .LVU337
+ 2305              		.loc 1 300 5 view .LVU338
+ 2306 09fc 8B73     		strb	r3, [r1, #14]
+ 2307              		.loc 1 300 5 view .LVU339
+ 2308 09fe 81F80F80 		strb	r8, [r1, #15]
+ 2309              		.loc 1 300 23 view .LVU340
+ 301:.././crypto/XTS-AES/aescrypt.c **** 
+ 302:.././crypto/XTS-AES/aescrypt.c **** #if defined( AES_ERR_CHK )
+ 303:.././crypto/XTS-AES/aescrypt.c ****     return EXIT_SUCCESS;
+ 2310              		.loc 1 303 5 view .LVU341
+ 2311              		.loc 1 303 12 is_stmt 0 view .LVU342
+ 2312 0a02 0020     		movs	r0, #0
+ 2313              	.LVL216:
+ 2314              	.L25:
+ 304:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 305:.././crypto/XTS-AES/aescrypt.c **** }
+ 2315              		.loc 1 305 1 view .LVU343
+ 2316 0a04 BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 2317              	.L46:
+ 2318              		.align	2
+ 2319              	.L45:
+ 2320 0a08 00000000 		.word	t_il
+ 2321              	.LVL217:
+ 2322              	.L29:
+ 255:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-12));
+ 2323              		.loc 1 255 9 is_stmt 1 view .LVU344
+ 2324 0a0c 4FEA146C 		lsr	ip, r4, #24
+ 2325 0a10 F24F     		ldr	r7, .L47
+ 2326 0a12 EEB2     		uxtb	r6, r5
+ 2327 0a14 0CF5407C 		add	ip, ip, #768
+ 2328 0a18 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 2329 0a1c 57F82CE0 		ldr	lr, [r7, ip, lsl #2]
+ 2330 0a20 86EA0E0E 		eor	lr, r6, lr
+ 2331 0a24 C8F30726 		ubfx	r6, r8, #8, #8
+ 2332 0a28 06F58076 		add	r6, r6, #256
+ 2333 0a2c 4FEA136C 		lsr	ip, r3, #24
+ 2334 0a30 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 2335 0a34 8EEA060E 		eor	lr, lr, r6
+ 2336 0a38 C3F30746 		ubfx	r6, r3, #16, #8
+ 2337 0a3c 06F50076 		add	r6, r6, #512
+ 2338 0a40 0CF5407C 		add	ip, ip, #768
+ 2339 0a44 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 2340 0a48 57F82CC0 		ldr	ip, [r7, ip, lsl #2]
+ 2341 0a4c 8EEA060E 		eor	lr, lr, r6
+ 2342 0a50 50F8D06C 		ldr	r6, [r0, #-208]
+ 2343 0a54 8EEA060E 		eor	lr, lr, r6
+ 2344              	.LVL218:
+ 255:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-12));
+ 2345              		.loc 1 255 9 view .LVU345
+ 2346 0a58 E6B2     		uxtb	r6, r4
+ 2347 0a5a 4FEA186A 		lsr	r10, r8, #24
+ 2348 0a5e 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 2349 0a62 86EA0C0C 		eor	ip, r6, ip
+ 2350 0a66 C5F30726 		ubfx	r6, r5, #8, #8
+ 2351 0a6a 06F58076 		add	r6, r6, #256
+ 2352 0a6e 0AF5407A 		add	r10, r10, #768
+ 2353 0a72 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 2354 0a76 8CEA060C 		eor	ip, ip, r6
+ 2355 0a7a C8F30746 		ubfx	r6, r8, #16, #8
+ 2356 0a7e 06F50076 		add	r6, r6, #512
+ 2357 0a82 5FFA88F8 		uxtb	r8, r8
+ 2358              	.LVL219:
+ 255:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-12));
+ 2359              		.loc 1 255 9 is_stmt 0 view .LVU346
+ 2360 0a86 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 2361 0a8a 8CEA060C 		eor	ip, ip, r6
+ 2362 0a8e 50F8CC6C 		ldr	r6, [r0, #-204]
+ 2363 0a92 8CEA060C 		eor	ip, ip, r6
+ 2364              	.LVL220:
+ 255:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-12));
+ 2365              		.loc 1 255 9 is_stmt 1 view .LVU347
+ 2366 0a96 DEB2     		uxtb	r6, r3
+ 2367 0a98 C3F30723 		ubfx	r3, r3, #8, #8
+ 2368              	.LVL221:
+ 255:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-12));
+ 2369              		.loc 1 255 9 is_stmt 0 view .LVU348
+ 2370 0a9c 57F82690 		ldr	r9, [r7, r6, lsl #2]
+ 2371 0aa0 57F82A60 		ldr	r6, [r7, r10, lsl #2]
+ 2372 0aa4 89EA0609 		eor	r9, r9, r6
+ 2373 0aa8 C4F30726 		ubfx	r6, r4, #8, #8
+ 2374 0aac 06F58076 		add	r6, r6, #256
+ 2375 0ab0 03F58073 		add	r3, r3, #256
+ 2376 0ab4 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 2377 0ab8 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2378 0abc 89EA0609 		eor	r9, r9, r6
+ 2379 0ac0 C5F30746 		ubfx	r6, r5, #16, #8
+ 2380 0ac4 06F50076 		add	r6, r6, #512
+ 2381 0ac8 2D0E     		lsrs	r5, r5, #24
+ 2382              	.LVL222:
+ 255:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-12));
+ 2383              		.loc 1 255 9 view .LVU349
+ 2384 0aca 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 2385 0ace 05F54075 		add	r5, r5, #768
+ 2386 0ad2 89EA0609 		eor	r9, r9, r6
+ 2387 0ad6 50F8C86C 		ldr	r6, [r0, #-200]
+ 2388 0ada 57F82550 		ldr	r5, [r7, r5, lsl #2]
+ 2389 0ade 89EA0609 		eor	r9, r9, r6
+ 2390              	.LVL223:
+ 255:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-12));
+ 2391              		.loc 1 255 9 is_stmt 1 view .LVU350
+ 2392 0ae2 C4F30744 		ubfx	r4, r4, #16, #8
+ 2393              	.LVL224:
+ 255:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-12));
+ 2394              		.loc 1 255 9 is_stmt 0 view .LVU351
+ 2395 0ae6 57F82860 		ldr	r6, [r7, r8, lsl #2]
+ 2396 0aea 04F50074 		add	r4, r4, #512
+ 2397 0aee 6E40     		eors	r6, r6, r5
+ 2398 0af0 5E40     		eors	r6, r6, r3
+ 2399 0af2 57F82430 		ldr	r3, [r7, r4, lsl #2]
+ 2400 0af6 5E40     		eors	r6, r6, r3
+ 2401 0af8 50F8C43C 		ldr	r3, [r0, #-196]
+ 2402 0afc 5E40     		eors	r6, r6, r3
+ 2403              	.LVL225:
+ 256:.././crypto/XTS-AES/aescrypt.c ****     case 12 * 16:
+ 2404              		.loc 1 256 9 is_stmt 1 view .LVU352
+ 2405 0afe 4FEA1C63 		lsr	r3, ip, #24
+ 2406 0b02 5FFA8EF4 		uxtb	r4, lr
+ 2407 0b06 03F54073 		add	r3, r3, #768
+ 2408 0b0a 57F82450 		ldr	r5, [r7, r4, lsl #2]
+ 2409 0b0e 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2410 0b12 5D40     		eors	r5, r5, r3
+ 2411 0b14 50F8C03C 		ldr	r3, [r0, #-192]
+ 2412 0b18 5D40     		eors	r5, r5, r3
+ 2413 0b1a C6F30723 		ubfx	r3, r6, #8, #8
+ 2414 0b1e 03F58073 		add	r3, r3, #256
+ 2415 0b22 5FFA8CF4 		uxtb	r4, ip
+ 2416 0b26 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2417 0b2a 57F82440 		ldr	r4, [r7, r4, lsl #2]
+ 2418 0b2e 5D40     		eors	r5, r5, r3
+ 2419 0b30 C9F30743 		ubfx	r3, r9, #16, #8
+ 2420 0b34 03F50073 		add	r3, r3, #512
+ 2421 0b38 4FEA1668 		lsr	r8, r6, #24
+ 2422 0b3c 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2423 0b40 5D40     		eors	r5, r5, r3
+ 2424              	.LVL226:
+ 256:.././crypto/XTS-AES/aescrypt.c ****     case 12 * 16:
+ 2425              		.loc 1 256 9 view .LVU353
+ 2426 0b42 4FEA1963 		lsr	r3, r9, #24
+ 2427 0b46 03F54073 		add	r3, r3, #768
+ 2428 0b4a 08F54078 		add	r8, r8, #768
+ 2429 0b4e 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2430 0b52 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 2431 0b56 5C40     		eors	r4, r4, r3
+ 2432 0b58 50F8BC3C 		ldr	r3, [r0, #-188]
+ 2433 0b5c 5C40     		eors	r4, r4, r3
+ 2434 0b5e CEF30723 		ubfx	r3, lr, #8, #8
+ 2435 0b62 03F58073 		add	r3, r3, #256
+ 2436 0b66 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2437 0b6a 5C40     		eors	r4, r4, r3
+ 2438 0b6c C6F30743 		ubfx	r3, r6, #16, #8
+ 2439 0b70 03F50073 		add	r3, r3, #512
+ 2440 0b74 F6B2     		uxtb	r6, r6
+ 2441              	.LVL227:
+ 256:.././crypto/XTS-AES/aescrypt.c ****     case 12 * 16:
+ 2442              		.loc 1 256 9 is_stmt 0 view .LVU354
+ 2443 0b76 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2444 0b7a 5C40     		eors	r4, r4, r3
+ 2445              	.LVL228:
+ 256:.././crypto/XTS-AES/aescrypt.c ****     case 12 * 16:
+ 2446              		.loc 1 256 9 is_stmt 1 view .LVU355
+ 2447 0b7c 5FFA89F3 		uxtb	r3, r9
+ 2448 0b80 57F82330 		ldr	r3, [r7, r3, lsl #2]
+ 2449 0b84 83EA0808 		eor	r8, r3, r8
+ 2450 0b88 50F8B83C 		ldr	r3, [r0, #-184]
+ 2451 0b8c 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 2452 0b90 88EA0303 		eor	r3, r8, r3
+ 2453 0b94 CCF30728 		ubfx	r8, ip, #8, #8
+ 2454 0b98 08F58078 		add	r8, r8, #256
+ 2455 0b9c 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 2456 0ba0 83EA0803 		eor	r3, r3, r8
+ 2457 0ba4 CEF30748 		ubfx	r8, lr, #16, #8
+ 2458 0ba8 08F50078 		add	r8, r8, #512
+ 2459 0bac 4FEA1E6E 		lsr	lr, lr, #24
+ 2460              	.LVL229:
+ 256:.././crypto/XTS-AES/aescrypt.c ****     case 12 * 16:
+ 2461              		.loc 1 256 9 is_stmt 0 view .LVU356
+ 2462 0bb0 57F82880 		ldr	r8, [r7, r8, lsl #2]
+ 2463 0bb4 0EF5407E 		add	lr, lr, #768
+ 2464 0bb8 83EA0803 		eor	r3, r3, r8
+ 2465              	.LVL230:
+ 256:.././crypto/XTS-AES/aescrypt.c ****     case 12 * 16:
+ 2466              		.loc 1 256 9 is_stmt 1 view .LVU357
+ 2467 0bbc 57F82E80 		ldr	r8, [r7, lr, lsl #2]
+ 2468 0bc0 86EA0808 		eor	r8, r6, r8
+ 2469 0bc4 50F8B46C 		ldr	r6, [r0, #-180]
+ 2470 0bc8 88EA0608 		eor	r8, r8, r6
+ 2471 0bcc C9F30726 		ubfx	r6, r9, #8, #8
+ 2472 0bd0 06F58076 		add	r6, r6, #256
+ 2473 0bd4 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 2474 0bd8 88EA0608 		eor	r8, r8, r6
+ 2475 0bdc CCF30746 		ubfx	r6, ip, #16, #8
+ 2476 0be0 06F50076 		add	r6, r6, #512
+ 2477 0be4 57F82660 		ldr	r6, [r7, r6, lsl #2]
+ 2478 0be8 88EA0608 		eor	r8, r8, r6
+ 2479              	.LVL231:
+ 2480              	.L28:
+ 258:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-10));
+ 2481              		.loc 1 258 9 view .LVU358
+ 2482 0bec 4FEA146C 		lsr	ip, r4, #24
+ 2483 0bf0 7A4E     		ldr	r6, .L47
+ 2484 0bf2 EFB2     		uxtb	r7, r5
+ 2485 0bf4 0CF5407C 		add	ip, ip, #768
+ 2486 0bf8 56F82770 		ldr	r7, [r6, r7, lsl #2]
+ 2487 0bfc 56F82CC0 		ldr	ip, [r6, ip, lsl #2]
+ 2488 0c00 87EA0C0C 		eor	ip, r7, ip
+ 2489 0c04 50F8B07C 		ldr	r7, [r0, #-176]
+ 2490 0c08 8CEA070C 		eor	ip, ip, r7
+ 2491 0c0c C8F30727 		ubfx	r7, r8, #8, #8
+ 2492 0c10 07F58077 		add	r7, r7, #256
+ 2493 0c14 4FEA136E 		lsr	lr, r3, #24
+ 2494 0c18 56F82770 		ldr	r7, [r6, r7, lsl #2]
+ 2495 0c1c 8CEA070C 		eor	ip, ip, r7
+ 2496 0c20 C3F30747 		ubfx	r7, r3, #16, #8
+ 2497 0c24 07F50077 		add	r7, r7, #512
+ 2498 0c28 0EF5407E 		add	lr, lr, #768
+ 2499 0c2c 56F82770 		ldr	r7, [r6, r7, lsl #2]
+ 2500 0c30 56F82EE0 		ldr	lr, [r6, lr, lsl #2]
+ 2501 0c34 8CEA070C 		eor	ip, ip, r7
+ 2502              	.LVL232:
+ 258:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-10));
+ 2503              		.loc 1 258 9 view .LVU359
+ 2504 0c38 E7B2     		uxtb	r7, r4
+ 2505 0c3a 4FEA1869 		lsr	r9, r8, #24
+ 2506 0c3e 56F82770 		ldr	r7, [r6, r7, lsl #2]
+ 2507 0c42 87EA0E0E 		eor	lr, r7, lr
+ 2508 0c46 50F8AC7C 		ldr	r7, [r0, #-172]
+ 2509 0c4a 8EEA0707 		eor	r7, lr, r7
+ 2510 0c4e C5F3072E 		ubfx	lr, r5, #8, #8
+ 2511 0c52 0EF5807E 		add	lr, lr, #256
+ 2512 0c56 09F54079 		add	r9, r9, #768
+ 2513 0c5a 56F82EE0 		ldr	lr, [r6, lr, lsl #2]
+ 2514 0c5e 56F82990 		ldr	r9, [r6, r9, lsl #2]
+ 2515 0c62 87EA0E07 		eor	r7, r7, lr
+ 2516 0c66 C8F3074E 		ubfx	lr, r8, #16, #8
+ 2517 0c6a 0EF5007E 		add	lr, lr, #512
+ 2518 0c6e 5FFA88F8 		uxtb	r8, r8
+ 2519              	.LVL233:
+ 258:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-10));
+ 2520              		.loc 1 258 9 is_stmt 0 view .LVU360
+ 2521 0c72 56F82EE0 		ldr	lr, [r6, lr, lsl #2]
+ 2522 0c76 87EA0E07 		eor	r7, r7, lr
+ 2523              	.LVL234:
+ 258:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-10));
+ 2524              		.loc 1 258 9 is_stmt 1 view .LVU361
+ 2525 0c7a 5FFA83FE 		uxtb	lr, r3
+ 2526 0c7e C3F30723 		ubfx	r3, r3, #8, #8
+ 2527              	.LVL235:
+ 258:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-10));
+ 2528              		.loc 1 258 9 is_stmt 0 view .LVU362
+ 2529 0c82 56F82EE0 		ldr	lr, [r6, lr, lsl #2]
+ 2530 0c86 8EEA090E 		eor	lr, lr, r9
+ 2531 0c8a 50F8A89C 		ldr	r9, [r0, #-168]
+ 2532 0c8e 8EEA090E 		eor	lr, lr, r9
+ 2533 0c92 C4F30729 		ubfx	r9, r4, #8, #8
+ 2534 0c96 09F58079 		add	r9, r9, #256
+ 2535 0c9a 03F58073 		add	r3, r3, #256
+ 2536 0c9e 56F82990 		ldr	r9, [r6, r9, lsl #2]
+ 2537 0ca2 8EEA090E 		eor	lr, lr, r9
+ 2538 0ca6 C5F30749 		ubfx	r9, r5, #16, #8
+ 2539 0caa 09F50079 		add	r9, r9, #512
+ 2540 0cae 2D0E     		lsrs	r5, r5, #24
+ 2541              	.LVL236:
+ 258:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-10));
+ 2542              		.loc 1 258 9 view .LVU363
+ 2543 0cb0 56F82990 		ldr	r9, [r6, r9, lsl #2]
+ 2544 0cb4 8EEA090E 		eor	lr, lr, r9
+ 2545              	.LVL237:
+ 258:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-10));
+ 2546              		.loc 1 258 9 is_stmt 1 view .LVU364
+ 2547 0cb8 05F54079 		add	r9, r5, #768
+ 2548 0cbc 56F82850 		ldr	r5, [r6, r8, lsl #2]
+ 2549 0cc0 56F82980 		ldr	r8, [r6, r9, lsl #2]
+ 2550 0cc4 85EA0808 		eor	r8, r5, r8
+ 2551 0cc8 50F8A45C 		ldr	r5, [r0, #-164]
+ 2552 0ccc C4F30744 		ubfx	r4, r4, #16, #8
+ 2553              	.LVL238:
+ 258:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-10));
+ 2554              		.loc 1 258 9 is_stmt 0 view .LVU365
+ 2555 0cd0 88EA0508 		eor	r8, r8, r5
+ 2556 0cd4 04F50074 		add	r4, r4, #512
+ 2557 0cd8 56F82350 		ldr	r5, [r6, r3, lsl #2]
+ 259:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 2558              		.loc 1 259 9 view .LVU366
+ 2559 0cdc 3B0E     		lsrs	r3, r7, #24
+ 258:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-10));
+ 2560              		.loc 1 258 9 view .LVU367
+ 2561 0cde 88EA0508 		eor	r8, r8, r5
+ 259:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 2562              		.loc 1 259 9 view .LVU368
+ 2563 0ce2 03F54073 		add	r3, r3, #768
+ 258:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-10));
+ 2564              		.loc 1 258 9 view .LVU369
+ 2565 0ce6 56F82450 		ldr	r5, [r6, r4, lsl #2]
+ 259:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 2566              		.loc 1 259 9 view .LVU370
+ 2567 0cea 56F82330 		ldr	r3, [r6, r3, lsl #2]
+ 2568 0cee 5FFA8CF4 		uxtb	r4, ip
+ 258:.././crypto/XTS-AES/aescrypt.c ****         round(inv_rnd,  b0, b1, rnd_key(-10));
+ 2569              		.loc 1 258 9 view .LVU371
+ 2570 0cf2 88EA0508 		eor	r8, r8, r5
+ 2571              	.LVL239:
+ 259:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 2572              		.loc 1 259 9 is_stmt 1 view .LVU372
+ 2573 0cf6 56F82450 		ldr	r5, [r6, r4, lsl #2]
+ 2574 0cfa 5D40     		eors	r5, r5, r3
+ 2575 0cfc 50F8A03C 		ldr	r3, [r0, #-160]
+ 2576 0d00 5D40     		eors	r5, r5, r3
+ 2577 0d02 C8F30723 		ubfx	r3, r8, #8, #8
+ 2578 0d06 03F58073 		add	r3, r3, #256
+ 2579 0d0a FCB2     		uxtb	r4, r7
+ 2580 0d0c 56F82330 		ldr	r3, [r6, r3, lsl #2]
+ 2581 0d10 56F82440 		ldr	r4, [r6, r4, lsl #2]
+ 2582 0d14 5D40     		eors	r5, r5, r3
+ 2583 0d16 CEF30743 		ubfx	r3, lr, #16, #8
+ 2584 0d1a 03F50073 		add	r3, r3, #512
+ 2585 0d1e 4FEA1869 		lsr	r9, r8, #24
+ 2586 0d22 56F82330 		ldr	r3, [r6, r3, lsl #2]
+ 2587 0d26 5D40     		eors	r5, r5, r3
+ 2588              	.LVL240:
+ 259:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 2589              		.loc 1 259 9 view .LVU373
+ 2590 0d28 4FEA1E63 		lsr	r3, lr, #24
+ 2591 0d2c 03F54073 		add	r3, r3, #768
+ 2592 0d30 09F54079 		add	r9, r9, #768
+ 2593 0d34 56F82330 		ldr	r3, [r6, r3, lsl #2]
+ 2594 0d38 56F82990 		ldr	r9, [r6, r9, lsl #2]
+ 2595 0d3c 5C40     		eors	r4, r4, r3
+ 2596 0d3e 50F89C3C 		ldr	r3, [r0, #-156]
+ 2597 0d42 5C40     		eors	r4, r4, r3
+ 2598 0d44 CCF30723 		ubfx	r3, ip, #8, #8
+ 2599 0d48 03F58073 		add	r3, r3, #256
+ 2600 0d4c 56F82330 		ldr	r3, [r6, r3, lsl #2]
+ 2601 0d50 5C40     		eors	r4, r4, r3
+ 2602 0d52 C8F30743 		ubfx	r3, r8, #16, #8
+ 2603 0d56 03F50073 		add	r3, r3, #512
+ 2604 0d5a 5FFA88F8 		uxtb	r8, r8
+ 2605              	.LVL241:
+ 259:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 2606              		.loc 1 259 9 is_stmt 0 view .LVU374
+ 2607 0d5e 56F82330 		ldr	r3, [r6, r3, lsl #2]
+ 2608 0d62 5C40     		eors	r4, r4, r3
+ 2609              	.LVL242:
+ 259:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 2610              		.loc 1 259 9 is_stmt 1 view .LVU375
+ 2611 0d64 5FFA8EF3 		uxtb	r3, lr
+ 2612 0d68 CEF3072E 		ubfx	lr, lr, #8, #8
+ 2613              	.LVL243:
+ 259:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 2614              		.loc 1 259 9 is_stmt 0 view .LVU376
+ 2615 0d6c 56F82330 		ldr	r3, [r6, r3, lsl #2]
+ 2616 0d70 83EA0909 		eor	r9, r3, r9
+ 2617 0d74 50F8983C 		ldr	r3, [r0, #-152]
+ 2618 0d78 56F82880 		ldr	r8, [r6, r8, lsl #2]
+ 2619 0d7c 89EA0303 		eor	r3, r9, r3
+ 2620 0d80 C7F30729 		ubfx	r9, r7, #8, #8
+ 2621 0d84 09F58079 		add	r9, r9, #256
+ 2622 0d88 0EF5807E 		add	lr, lr, #256
+ 2623 0d8c 56F82990 		ldr	r9, [r6, r9, lsl #2]
+ 2624 0d90 83EA0903 		eor	r3, r3, r9
+ 2625 0d94 CCF30749 		ubfx	r9, ip, #16, #8
+ 2626 0d98 4FEA1C6C 		lsr	ip, ip, #24
+ 2627              	.LVL244:
+ 259:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 2628              		.loc 1 259 9 view .LVU377
+ 2629 0d9c 0CF5407C 		add	ip, ip, #768
+ 2630 0da0 C7F30747 		ubfx	r7, r7, #16, #8
+ 2631              	.LVL245:
+ 259:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 2632              		.loc 1 259 9 view .LVU378
+ 2633 0da4 56F82CC0 		ldr	ip, [r6, ip, lsl #2]
+ 2634 0da8 88EA0C08 		eor	r8, r8, ip
+ 2635 0dac 50F894CC 		ldr	ip, [r0, #-148]
+ 2636 0db0 09F50079 		add	r9, r9, #512
+ 2637 0db4 07F50077 		add	r7, r7, #512
+ 2638 0db8 88EA0C08 		eor	r8, r8, ip
+ 2639 0dbc 56F82EC0 		ldr	ip, [r6, lr, lsl #2]
+ 2640 0dc0 56F82990 		ldr	r9, [r6, r9, lsl #2]
+ 2641 0dc4 56F82760 		ldr	r6, [r6, r7, lsl #2]
+ 2642 0dc8 88EA0C08 		eor	r8, r8, ip
+ 2643 0dcc 83EA0903 		eor	r3, r3, r9
+ 2644              	.LVL246:
+ 259:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 2645              		.loc 1 259 9 is_stmt 1 view .LVU379
+ 2646 0dd0 88EA0608 		eor	r8, r8, r6
+ 2647              	.LVL247:
+ 259:.././crypto/XTS-AES/aescrypt.c ****     case 10 * 16:
+ 2648              		.loc 1 259 9 is_stmt 0 view .LVU380
+ 2649 0dd4 FFF73CB9 		b	.L30
+ 2650              	.LVL248:
+ 2651              	.L32:
+ 243:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 2652              		.loc 1 243 16 view .LVU381
+ 2653 0dd8 0120     		movs	r0, #1
+ 2654              	.LVL249:
+ 243:.././crypto/XTS-AES/aescrypt.c **** #endif
+ 2655              		.loc 1 243 16 view .LVU382
+ 2656 0dda 13E6     		b	.L25
+ 2657              	.L48:
+ 2658              		.align	2
+ 2659              	.L47:
+ 2660 0ddc 00000000 		.word	t_in
+ 2661              		.cfi_endproc
+ 2662              	.LFE1:
+ 2664              		.text
+ 2665              	.Letext0:
+ 2666              		.file 2 ".././crypto/XTS-AES/brg_types.h"
+ 2667              		.file 3 ".././crypto/XTS-AES/aes.h"
+ 2668              		.file 4 ".././crypto/XTS-AES/aestab.h"
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 aescrypt.c
+     /tmp/ccXmbXyO.s:16     .text.aes_encrypt:0000000000000000 $t
+     /tmp/ccXmbXyO.s:24     .text.aes_encrypt:0000000000000000 aes_encrypt
+     /tmp/ccXmbXyO.s:437    .text.aes_encrypt:0000000000000404 $d
+     /tmp/ccXmbXyO.s:439    .text.aes_encrypt:0000000000000408 $t
+     /tmp/ccXmbXyO.s:972    .text.aes_encrypt:000000000000096c $d
+     /tmp/ccXmbXyO.s:976    .text.aes_encrypt:0000000000000970 $t
+     /tmp/ccXmbXyO.s:1320   .text.aes_encrypt:0000000000000d04 $d
+     /tmp/ccXmbXyO.s:1325   .text.aes_decrypt:0000000000000000 $t
+     /tmp/ccXmbXyO.s:1332   .text.aes_decrypt:0000000000000000 aes_decrypt
+     /tmp/ccXmbXyO.s:1749   .text.aes_decrypt:000000000000043c $d
+     /tmp/ccXmbXyO.s:1752   .text.aes_decrypt:0000000000000440 $t
+     /tmp/ccXmbXyO.s:2320   .text.aes_decrypt:0000000000000a08 $d
+     /tmp/ccXmbXyO.s:2324   .text.aes_decrypt:0000000000000a0c $t
+     /tmp/ccXmbXyO.s:2660   .text.aes_decrypt:0000000000000ddc $d
+
+UNDEFINED SYMBOLS
+t_fn
+t_fl
+t_in
+t_il

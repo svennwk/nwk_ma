@@ -1,0 +1,2350 @@
+   1              		.cpu cortex-m4
+   2              		.eabi_attribute 20, 1
+   3              		.eabi_attribute 21, 1
+   4              		.eabi_attribute 23, 3
+   5              		.eabi_attribute 24, 1
+   6              		.eabi_attribute 25, 1
+   7              		.eabi_attribute 26, 1
+   8              		.eabi_attribute 30, 4
+   9              		.eabi_attribute 34, 1
+  10              		.eabi_attribute 18, 4
+  11              		.file	"aes.c"
+  12              		.text
+  13              	.Ltext0:
+  14              		.cfi_sections	.debug_frame
+  15              		.section	.text.KeyExpansion,"ax",%progbits
+  16              		.align	1
+  17              		.arch armv7e-m
+  18              		.syntax unified
+  19              		.thumb
+  20              		.thumb_func
+  21              		.fpu softvfp
+  23              	KeyExpansion:
+  24              	.LFB2:
+  25              		.file 1 ".././crypto/tiny-AES128-C/aes.c"
+   1:.././crypto/tiny-AES128-C/aes.c **** /* This AES-128 comes from https://github.com/kokke/tiny-AES128-C which is released into public dom
+   2:.././crypto/tiny-AES128-C/aes.c **** 
+   3:.././crypto/tiny-AES128-C/aes.c **** /*
+   4:.././crypto/tiny-AES128-C/aes.c **** 
+   5:.././crypto/tiny-AES128-C/aes.c **** This is an implementation of the AES128 algorithm, specifically ECB and CBC mode.
+   6:.././crypto/tiny-AES128-C/aes.c **** 
+   7:.././crypto/tiny-AES128-C/aes.c **** The implementation is verified against the test vectors in:
+   8:.././crypto/tiny-AES128-C/aes.c ****   National Institute of Standards and Technology Special Publication 800-38A 2001 ED
+   9:.././crypto/tiny-AES128-C/aes.c **** 
+  10:.././crypto/tiny-AES128-C/aes.c **** ECB-AES128
+  11:.././crypto/tiny-AES128-C/aes.c **** ----------
+  12:.././crypto/tiny-AES128-C/aes.c **** 
+  13:.././crypto/tiny-AES128-C/aes.c ****   plain-text:
+  14:.././crypto/tiny-AES128-C/aes.c ****     6bc1bee22e409f96e93d7e117393172a
+  15:.././crypto/tiny-AES128-C/aes.c ****     ae2d8a571e03ac9c9eb76fac45af8e51
+  16:.././crypto/tiny-AES128-C/aes.c ****     30c81c46a35ce411e5fbc1191a0a52ef
+  17:.././crypto/tiny-AES128-C/aes.c ****     f69f2445df4f9b17ad2b417be66c3710
+  18:.././crypto/tiny-AES128-C/aes.c **** 
+  19:.././crypto/tiny-AES128-C/aes.c ****   key:
+  20:.././crypto/tiny-AES128-C/aes.c ****     2b7e151628aed2a6abf7158809cf4f3c
+  21:.././crypto/tiny-AES128-C/aes.c **** 
+  22:.././crypto/tiny-AES128-C/aes.c ****   resulting cipher
+  23:.././crypto/tiny-AES128-C/aes.c ****     3ad77bb40d7a3660a89ecaf32466ef97 
+  24:.././crypto/tiny-AES128-C/aes.c ****     f5d3d58503b9699de785895a96fdbaaf 
+  25:.././crypto/tiny-AES128-C/aes.c ****     43b1cd7f598ece23881b00e3ed030688 
+  26:.././crypto/tiny-AES128-C/aes.c ****     7b0c785e27e8ad3f8223207104725dd4 
+  27:.././crypto/tiny-AES128-C/aes.c **** 
+  28:.././crypto/tiny-AES128-C/aes.c **** 
+  29:.././crypto/tiny-AES128-C/aes.c **** NOTE:   String length must be evenly divisible by 16byte (str_len % 16 == 0)
+  30:.././crypto/tiny-AES128-C/aes.c ****         You should pad the end of the string with zeros if this is not the case.
+  31:.././crypto/tiny-AES128-C/aes.c **** 
+  32:.././crypto/tiny-AES128-C/aes.c **** */
+  33:.././crypto/tiny-AES128-C/aes.c **** 
+  34:.././crypto/tiny-AES128-C/aes.c **** 
+  35:.././crypto/tiny-AES128-C/aes.c **** /*****************************************************************************/
+  36:.././crypto/tiny-AES128-C/aes.c **** /* Includes:                                                                 */
+  37:.././crypto/tiny-AES128-C/aes.c **** /*****************************************************************************/
+  38:.././crypto/tiny-AES128-C/aes.c **** #include <stdint.h>
+  39:.././crypto/tiny-AES128-C/aes.c **** #include <string.h> // CBC mode, for memset
+  40:.././crypto/tiny-AES128-C/aes.c **** #include "aes.h"
+  41:.././crypto/tiny-AES128-C/aes.c **** 
+  42:.././crypto/tiny-AES128-C/aes.c **** 
+  43:.././crypto/tiny-AES128-C/aes.c **** /*****************************************************************************/
+  44:.././crypto/tiny-AES128-C/aes.c **** /* Defines:                                                                  */
+  45:.././crypto/tiny-AES128-C/aes.c **** /*****************************************************************************/
+  46:.././crypto/tiny-AES128-C/aes.c **** // The number of columns comprising a state in AES. This is a constant in AES. Value=4
+  47:.././crypto/tiny-AES128-C/aes.c **** #define Nb 4
+  48:.././crypto/tiny-AES128-C/aes.c **** // The number of 32 bit words in a key.
+  49:.././crypto/tiny-AES128-C/aes.c **** #define Nk 4
+  50:.././crypto/tiny-AES128-C/aes.c **** // Key length in bytes [128 bit]
+  51:.././crypto/tiny-AES128-C/aes.c **** #define KEYLEN 16
+  52:.././crypto/tiny-AES128-C/aes.c **** // The number of rounds in AES Cipher.
+  53:.././crypto/tiny-AES128-C/aes.c **** #define Nr 10
+  54:.././crypto/tiny-AES128-C/aes.c **** 
+  55:.././crypto/tiny-AES128-C/aes.c **** // jcallan@github points out that declaring Multiply as a function 
+  56:.././crypto/tiny-AES128-C/aes.c **** // reduces code size considerably with the Keil ARM compiler.
+  57:.././crypto/tiny-AES128-C/aes.c **** // See this link for more information: https://github.com/kokke/tiny-AES128-C/pull/3
+  58:.././crypto/tiny-AES128-C/aes.c **** #ifndef MULTIPLY_AS_A_FUNCTION
+  59:.././crypto/tiny-AES128-C/aes.c ****   #define MULTIPLY_AS_A_FUNCTION 0
+  60:.././crypto/tiny-AES128-C/aes.c **** #endif
+  61:.././crypto/tiny-AES128-C/aes.c **** 
+  62:.././crypto/tiny-AES128-C/aes.c **** 
+  63:.././crypto/tiny-AES128-C/aes.c **** /*****************************************************************************/
+  64:.././crypto/tiny-AES128-C/aes.c **** /* Private variables:                                                        */
+  65:.././crypto/tiny-AES128-C/aes.c **** /*****************************************************************************/
+  66:.././crypto/tiny-AES128-C/aes.c **** // state - array holding the intermediate results during decryption.
+  67:.././crypto/tiny-AES128-C/aes.c **** typedef uint8_t state_t[4][4];
+  68:.././crypto/tiny-AES128-C/aes.c **** static state_t* state;
+  69:.././crypto/tiny-AES128-C/aes.c **** 
+  70:.././crypto/tiny-AES128-C/aes.c **** // The array that stores the round keys.
+  71:.././crypto/tiny-AES128-C/aes.c **** static uint8_t RoundKey[176];
+  72:.././crypto/tiny-AES128-C/aes.c **** 
+  73:.././crypto/tiny-AES128-C/aes.c **** static uint8_t input_save[16];
+  74:.././crypto/tiny-AES128-C/aes.c **** 
+  75:.././crypto/tiny-AES128-C/aes.c **** // The Key input to the AES Program
+  76:.././crypto/tiny-AES128-C/aes.c **** static uint8_t* Key;
+  77:.././crypto/tiny-AES128-C/aes.c **** 
+  78:.././crypto/tiny-AES128-C/aes.c **** // The lookup-tables are marked const so they can be placed in read-only storage instead of RAM
+  79:.././crypto/tiny-AES128-C/aes.c **** // The numbers below can be computed dynamically trading ROM for RAM - 
+  80:.././crypto/tiny-AES128-C/aes.c **** // This can be useful in (embedded) bootloader applications, where ROM is often limited.
+  81:.././crypto/tiny-AES128-C/aes.c **** AES_CONST_VAR uint8_t sbox[256] =   {
+  82:.././crypto/tiny-AES128-C/aes.c ****   //0     1    2      3     4    5     6     7      8    9     A      B    C     D     E     F
+  83:.././crypto/tiny-AES128-C/aes.c ****   0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
+  84:.././crypto/tiny-AES128-C/aes.c ****   0xca, 0x82, 0xc9, 0x7d, 0xfa, 0x59, 0x47, 0xf0, 0xad, 0xd4, 0xa2, 0xaf, 0x9c, 0xa4, 0x72, 0xc0,
+  85:.././crypto/tiny-AES128-C/aes.c ****   0xb7, 0xfd, 0x93, 0x26, 0x36, 0x3f, 0xf7, 0xcc, 0x34, 0xa5, 0xe5, 0xf1, 0x71, 0xd8, 0x31, 0x15,
+  86:.././crypto/tiny-AES128-C/aes.c ****   0x04, 0xc7, 0x23, 0xc3, 0x18, 0x96, 0x05, 0x9a, 0x07, 0x12, 0x80, 0xe2, 0xeb, 0x27, 0xb2, 0x75,
+  87:.././crypto/tiny-AES128-C/aes.c ****   0x09, 0x83, 0x2c, 0x1a, 0x1b, 0x6e, 0x5a, 0xa0, 0x52, 0x3b, 0xd6, 0xb3, 0x29, 0xe3, 0x2f, 0x84,
+  88:.././crypto/tiny-AES128-C/aes.c ****   0x53, 0xd1, 0x00, 0xed, 0x20, 0xfc, 0xb1, 0x5b, 0x6a, 0xcb, 0xbe, 0x39, 0x4a, 0x4c, 0x58, 0xcf,
+  89:.././crypto/tiny-AES128-C/aes.c ****   0xd0, 0xef, 0xaa, 0xfb, 0x43, 0x4d, 0x33, 0x85, 0x45, 0xf9, 0x02, 0x7f, 0x50, 0x3c, 0x9f, 0xa8,
+  90:.././crypto/tiny-AES128-C/aes.c ****   0x51, 0xa3, 0x40, 0x8f, 0x92, 0x9d, 0x38, 0xf5, 0xbc, 0xb6, 0xda, 0x21, 0x10, 0xff, 0xf3, 0xd2,
+  91:.././crypto/tiny-AES128-C/aes.c ****   0xcd, 0x0c, 0x13, 0xec, 0x5f, 0x97, 0x44, 0x17, 0xc4, 0xa7, 0x7e, 0x3d, 0x64, 0x5d, 0x19, 0x73,
+  92:.././crypto/tiny-AES128-C/aes.c ****   0x60, 0x81, 0x4f, 0xdc, 0x22, 0x2a, 0x90, 0x88, 0x46, 0xee, 0xb8, 0x14, 0xde, 0x5e, 0x0b, 0xdb,
+  93:.././crypto/tiny-AES128-C/aes.c ****   0xe0, 0x32, 0x3a, 0x0a, 0x49, 0x06, 0x24, 0x5c, 0xc2, 0xd3, 0xac, 0x62, 0x91, 0x95, 0xe4, 0x79,
+  94:.././crypto/tiny-AES128-C/aes.c ****   0xe7, 0xc8, 0x37, 0x6d, 0x8d, 0xd5, 0x4e, 0xa9, 0x6c, 0x56, 0xf4, 0xea, 0x65, 0x7a, 0xae, 0x08,
+  95:.././crypto/tiny-AES128-C/aes.c ****   0xba, 0x78, 0x25, 0x2e, 0x1c, 0xa6, 0xb4, 0xc6, 0xe8, 0xdd, 0x74, 0x1f, 0x4b, 0xbd, 0x8b, 0x8a,
+  96:.././crypto/tiny-AES128-C/aes.c ****   0x70, 0x3e, 0xb5, 0x66, 0x48, 0x03, 0xf6, 0x0e, 0x61, 0x35, 0x57, 0xb9, 0x86, 0xc1, 0x1d, 0x9e,
+  97:.././crypto/tiny-AES128-C/aes.c ****   0xe1, 0xf8, 0x98, 0x11, 0x69, 0xd9, 0x8e, 0x94, 0x9b, 0x1e, 0x87, 0xe9, 0xce, 0x55, 0x28, 0xdf,
+  98:.././crypto/tiny-AES128-C/aes.c ****   0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42, 0x68, 0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16 };
+  99:.././crypto/tiny-AES128-C/aes.c **** 
+ 100:.././crypto/tiny-AES128-C/aes.c **** AES_CONST_VAR uint8_t rsbox[256] =
+ 101:.././crypto/tiny-AES128-C/aes.c **** { 0x52, 0x09, 0x6a, 0xd5, 0x30, 0x36, 0xa5, 0x38, 0xbf, 0x40, 0xa3, 0x9e, 0x81, 0xf3, 0xd7, 0xfb,
+ 102:.././crypto/tiny-AES128-C/aes.c ****   0x7c, 0xe3, 0x39, 0x82, 0x9b, 0x2f, 0xff, 0x87, 0x34, 0x8e, 0x43, 0x44, 0xc4, 0xde, 0xe9, 0xcb,
+ 103:.././crypto/tiny-AES128-C/aes.c ****   0x54, 0x7b, 0x94, 0x32, 0xa6, 0xc2, 0x23, 0x3d, 0xee, 0x4c, 0x95, 0x0b, 0x42, 0xfa, 0xc3, 0x4e,
+ 104:.././crypto/tiny-AES128-C/aes.c ****   0x08, 0x2e, 0xa1, 0x66, 0x28, 0xd9, 0x24, 0xb2, 0x76, 0x5b, 0xa2, 0x49, 0x6d, 0x8b, 0xd1, 0x25,
+ 105:.././crypto/tiny-AES128-C/aes.c ****   0x72, 0xf8, 0xf6, 0x64, 0x86, 0x68, 0x98, 0x16, 0xd4, 0xa4, 0x5c, 0xcc, 0x5d, 0x65, 0xb6, 0x92,
+ 106:.././crypto/tiny-AES128-C/aes.c ****   0x6c, 0x70, 0x48, 0x50, 0xfd, 0xed, 0xb9, 0xda, 0x5e, 0x15, 0x46, 0x57, 0xa7, 0x8d, 0x9d, 0x84,
+ 107:.././crypto/tiny-AES128-C/aes.c ****   0x90, 0xd8, 0xab, 0x00, 0x8c, 0xbc, 0xd3, 0x0a, 0xf7, 0xe4, 0x58, 0x05, 0xb8, 0xb3, 0x45, 0x06,
+ 108:.././crypto/tiny-AES128-C/aes.c ****   0xd0, 0x2c, 0x1e, 0x8f, 0xca, 0x3f, 0x0f, 0x02, 0xc1, 0xaf, 0xbd, 0x03, 0x01, 0x13, 0x8a, 0x6b,
+ 109:.././crypto/tiny-AES128-C/aes.c ****   0x3a, 0x91, 0x11, 0x41, 0x4f, 0x67, 0xdc, 0xea, 0x97, 0xf2, 0xcf, 0xce, 0xf0, 0xb4, 0xe6, 0x73,
+ 110:.././crypto/tiny-AES128-C/aes.c ****   0x96, 0xac, 0x74, 0x22, 0xe7, 0xad, 0x35, 0x85, 0xe2, 0xf9, 0x37, 0xe8, 0x1c, 0x75, 0xdf, 0x6e,
+ 111:.././crypto/tiny-AES128-C/aes.c ****   0x47, 0xf1, 0x1a, 0x71, 0x1d, 0x29, 0xc5, 0x89, 0x6f, 0xb7, 0x62, 0x0e, 0xaa, 0x18, 0xbe, 0x1b,
+ 112:.././crypto/tiny-AES128-C/aes.c ****   0xfc, 0x56, 0x3e, 0x4b, 0xc6, 0xd2, 0x79, 0x20, 0x9a, 0xdb, 0xc0, 0xfe, 0x78, 0xcd, 0x5a, 0xf4,
+ 113:.././crypto/tiny-AES128-C/aes.c ****   0x1f, 0xdd, 0xa8, 0x33, 0x88, 0x07, 0xc7, 0x31, 0xb1, 0x12, 0x10, 0x59, 0x27, 0x80, 0xec, 0x5f,
+ 114:.././crypto/tiny-AES128-C/aes.c ****   0x60, 0x51, 0x7f, 0xa9, 0x19, 0xb5, 0x4a, 0x0d, 0x2d, 0xe5, 0x7a, 0x9f, 0x93, 0xc9, 0x9c, 0xef,
+ 115:.././crypto/tiny-AES128-C/aes.c ****   0xa0, 0xe0, 0x3b, 0x4d, 0xae, 0x2a, 0xf5, 0xb0, 0xc8, 0xeb, 0xbb, 0x3c, 0x83, 0x53, 0x99, 0x61,
+ 116:.././crypto/tiny-AES128-C/aes.c ****   0x17, 0x2b, 0x04, 0x7e, 0xba, 0x77, 0xd6, 0x26, 0xe1, 0x69, 0x14, 0x63, 0x55, 0x21, 0x0c, 0x7d };
+ 117:.././crypto/tiny-AES128-C/aes.c **** 
+ 118:.././crypto/tiny-AES128-C/aes.c **** 
+ 119:.././crypto/tiny-AES128-C/aes.c **** // The round constant word array, Rcon[i], contains the values given by 
+ 120:.././crypto/tiny-AES128-C/aes.c **** // x to th e power (i-1) being powers of x (x is denoted as {02}) in the field GF(2^8)
+ 121:.././crypto/tiny-AES128-C/aes.c **** // Note that i starts at 1, not 0).
+ 122:.././crypto/tiny-AES128-C/aes.c **** AES_CONST_VAR uint8_t Rcon[11] = {
+ 123:.././crypto/tiny-AES128-C/aes.c ****   0x8d, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36
+ 124:.././crypto/tiny-AES128-C/aes.c **** };
+ 125:.././crypto/tiny-AES128-C/aes.c **** 
+ 126:.././crypto/tiny-AES128-C/aes.c **** 
+ 127:.././crypto/tiny-AES128-C/aes.c **** /*****************************************************************************/
+ 128:.././crypto/tiny-AES128-C/aes.c **** /* Private functions:                                                        */
+ 129:.././crypto/tiny-AES128-C/aes.c **** /*****************************************************************************/
+ 130:.././crypto/tiny-AES128-C/aes.c **** static uint8_t getSBoxValue(uint8_t num)
+ 131:.././crypto/tiny-AES128-C/aes.c **** {
+ 132:.././crypto/tiny-AES128-C/aes.c ****   return sbox[num];
+ 133:.././crypto/tiny-AES128-C/aes.c **** }
+ 134:.././crypto/tiny-AES128-C/aes.c **** 
+ 135:.././crypto/tiny-AES128-C/aes.c **** static uint8_t getSBoxInvert(uint8_t num)
+ 136:.././crypto/tiny-AES128-C/aes.c **** {
+ 137:.././crypto/tiny-AES128-C/aes.c ****   return rsbox[num];
+ 138:.././crypto/tiny-AES128-C/aes.c **** }
+ 139:.././crypto/tiny-AES128-C/aes.c **** 
+ 140:.././crypto/tiny-AES128-C/aes.c **** // This function produces Nb(Nr+1) round keys. The round keys are used in each round to decrypt the
+ 141:.././crypto/tiny-AES128-C/aes.c **** static void KeyExpansion(void)
+ 142:.././crypto/tiny-AES128-C/aes.c **** {
+  26              		.loc 1 142 1 view -0
+  27              		.cfi_startproc
+  28              		@ args = 0, pretend = 0, frame = 8
+  29              		@ frame_needed = 0, uses_anonymous_args = 0
+ 143:.././crypto/tiny-AES128-C/aes.c ****   uint32_t i, j, k;
+  30              		.loc 1 143 3 view .LVU1
+ 144:.././crypto/tiny-AES128-C/aes.c ****   uint8_t tempa[4]; // Used for the column/row operations
+  31              		.loc 1 144 3 view .LVU2
+ 145:.././crypto/tiny-AES128-C/aes.c ****   
+ 146:.././crypto/tiny-AES128-C/aes.c ****   // The first round key is the key itself.
+ 147:.././crypto/tiny-AES128-C/aes.c ****   for(i = 0; i < Nk; ++i)
+  32              		.loc 1 147 3 view .LVU3
+  33              	.LVL0:
+  34              		.loc 1 147 14 view .LVU4
+ 142:.././crypto/tiny-AES128-C/aes.c ****   uint32_t i, j, k;
+  35              		.loc 1 142 1 is_stmt 0 view .LVU5
+  36 0000 37B5     		push	{r0, r1, r2, r4, r5, lr}
+  37              	.LCFI0:
+  38              		.cfi_def_cfa_offset 24
+  39              		.cfi_offset 4, -12
+  40              		.cfi_offset 5, -8
+  41              		.cfi_offset 14, -4
+  42 0002 274A     		ldr	r2, .L9
+  43 0004 52F8043B 		ldr	r3, [r2], #4
+  44 0008 03F11001 		add	r1, r3, #16
+  45              	.LVL1:
+  46              	.L2:
+ 148:.././crypto/tiny-AES128-C/aes.c ****   {
+ 149:.././crypto/tiny-AES128-C/aes.c ****     RoundKey[(i * 4) + 0] = Key[(i * 4) + 0];
+  47              		.loc 1 149 5 is_stmt 1 discriminator 3 view .LVU6
+  48              		.loc 1 149 32 is_stmt 0 discriminator 3 view .LVU7
+  49 000c 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+  50              		.loc 1 149 27 discriminator 3 view .LVU8
+  51 000e 1070     		strb	r0, [r2]
+ 150:.././crypto/tiny-AES128-C/aes.c ****     RoundKey[(i * 4) + 1] = Key[(i * 4) + 1];
+  52              		.loc 1 150 5 is_stmt 1 discriminator 3 view .LVU9
+  53              		.loc 1 150 32 is_stmt 0 discriminator 3 view .LVU10
+  54 0010 5878     		ldrb	r0, [r3, #1]	@ zero_extendqisi2
+  55              		.loc 1 150 27 discriminator 3 view .LVU11
+  56 0012 5070     		strb	r0, [r2, #1]
+ 151:.././crypto/tiny-AES128-C/aes.c ****     RoundKey[(i * 4) + 2] = Key[(i * 4) + 2];
+  57              		.loc 1 151 5 is_stmt 1 discriminator 3 view .LVU12
+  58              		.loc 1 151 32 is_stmt 0 discriminator 3 view .LVU13
+  59 0014 9878     		ldrb	r0, [r3, #2]	@ zero_extendqisi2
+  60              		.loc 1 151 27 discriminator 3 view .LVU14
+  61 0016 9070     		strb	r0, [r2, #2]
+ 152:.././crypto/tiny-AES128-C/aes.c ****     RoundKey[(i * 4) + 3] = Key[(i * 4) + 3];
+  62              		.loc 1 152 5 is_stmt 1 discriminator 3 view .LVU15
+  63              		.loc 1 152 32 is_stmt 0 discriminator 3 view .LVU16
+  64 0018 D878     		ldrb	r0, [r3, #3]	@ zero_extendqisi2
+  65              		.loc 1 152 27 discriminator 3 view .LVU17
+  66 001a D070     		strb	r0, [r2, #3]
+ 147:.././crypto/tiny-AES128-C/aes.c ****   {
+  67              		.loc 1 147 22 is_stmt 1 discriminator 3 view .LVU18
+ 147:.././crypto/tiny-AES128-C/aes.c ****   {
+  68              		.loc 1 147 14 discriminator 3 view .LVU19
+ 147:.././crypto/tiny-AES128-C/aes.c ****   {
+  69              		.loc 1 147 3 is_stmt 0 discriminator 3 view .LVU20
+  70 001c 0433     		adds	r3, r3, #4
+  71 001e 8B42     		cmp	r3, r1
+  72 0020 02F10402 		add	r2, r2, #4
+  73 0024 F2D1     		bne	.L2
+  74 0026 1F4B     		ldr	r3, .L9+4
+  75              	.LBB14:
+  76              	.LBB15:
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+  77              		.loc 1 132 14 view .LVU21
+  78 0028 1F48     		ldr	r0, .L9+8
+  79              	.LBE15:
+  80              	.LBE14:
+ 147:.././crypto/tiny-AES128-C/aes.c ****   {
+  81              		.loc 1 147 3 view .LVU22
+  82 002a 0421     		movs	r1, #4
+  83              	.L3:
+  84              	.LVL2:
+ 153:.././crypto/tiny-AES128-C/aes.c ****   }
+ 154:.././crypto/tiny-AES128-C/aes.c **** 
+ 155:.././crypto/tiny-AES128-C/aes.c ****   // All other round keys are found from the previous round keys.
+ 156:.././crypto/tiny-AES128-C/aes.c ****   for(; (i < (Nb * (Nr + 1))); ++i)
+ 157:.././crypto/tiny-AES128-C/aes.c ****   {
+ 158:.././crypto/tiny-AES128-C/aes.c ****     for(j = 0; j < 4; ++j)
+  85              		.loc 1 158 16 is_stmt 1 view .LVU23
+  86 002c 1A68     		ldr	r2, [r3]	@ unaligned
+ 159:.././crypto/tiny-AES128-C/aes.c ****     {
+ 160:.././crypto/tiny-AES128-C/aes.c ****       tempa[j]=RoundKey[(i-1) * 4 + j];
+  87              		.loc 1 160 15 is_stmt 0 view .LVU24
+  88 002e 0192     		str	r2, [sp, #4]
+  89              	.LVL3:
+ 161:.././crypto/tiny-AES128-C/aes.c ****     }
+ 162:.././crypto/tiny-AES128-C/aes.c ****     if (i % Nk == 0)
+  90              		.loc 1 162 5 is_stmt 1 view .LVU25
+  91              		.loc 1 162 8 is_stmt 0 view .LVU26
+  92 0030 8C07     		lsls	r4, r1, #30
+  93 0032 16D1     		bne	.L6
+ 163:.././crypto/tiny-AES128-C/aes.c ****     {
+ 164:.././crypto/tiny-AES128-C/aes.c ****       // This function rotates the 4 bytes in a word to the left once.
+ 165:.././crypto/tiny-AES128-C/aes.c ****       // [a0,a1,a2,a3] becomes [a1,a2,a3,a0]
+ 166:.././crypto/tiny-AES128-C/aes.c **** 
+ 167:.././crypto/tiny-AES128-C/aes.c ****       // Function RotWord()
+ 168:.././crypto/tiny-AES128-C/aes.c ****       {
+ 169:.././crypto/tiny-AES128-C/aes.c ****         k = tempa[0];
+  94              		.loc 1 169 9 is_stmt 1 view .LVU27
+  95              	.LVL4:
+ 170:.././crypto/tiny-AES128-C/aes.c ****         tempa[0] = tempa[1];
+  96              		.loc 1 170 9 view .LVU28
+ 171:.././crypto/tiny-AES128-C/aes.c ****         tempa[1] = tempa[2];
+  97              		.loc 1 171 9 view .LVU29
+ 172:.././crypto/tiny-AES128-C/aes.c ****         tempa[2] = tempa[3];
+  98              		.loc 1 172 9 view .LVU30
+ 173:.././crypto/tiny-AES128-C/aes.c ****         tempa[3] = k;
+  99              		.loc 1 173 9 view .LVU31
+ 174:.././crypto/tiny-AES128-C/aes.c ****       }
+ 175:.././crypto/tiny-AES128-C/aes.c **** 
+ 176:.././crypto/tiny-AES128-C/aes.c ****       // SubWord() is a function that takes a four-byte input word and 
+ 177:.././crypto/tiny-AES128-C/aes.c ****       // applies the S-box to each of the four bytes to produce an output word.
+ 178:.././crypto/tiny-AES128-C/aes.c **** 
+ 179:.././crypto/tiny-AES128-C/aes.c ****       // Function Subword()
+ 180:.././crypto/tiny-AES128-C/aes.c ****       {
+ 181:.././crypto/tiny-AES128-C/aes.c ****         tempa[0] = getSBoxValue(tempa[0]);
+ 100              		.loc 1 181 9 view .LVU32
+ 101              	.LBB19:
+ 102              	.LBI14:
+ 130:.././crypto/tiny-AES128-C/aes.c **** {
+ 103              		.loc 1 130 16 view .LVU33
+ 104              	.LBB16:
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+ 105              		.loc 1 132 3 view .LVU34
+ 106              	.LBE16:
+ 107              	.LBE19:
+ 108              	.LBB20:
+ 109              	.LBB21:
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+ 110              		.loc 1 132 14 is_stmt 0 view .LVU35
+ 111 0034 C2F30745 		ubfx	r5, r2, #16, #8
+ 112              	.LBE21:
+ 113              	.LBE20:
+ 114              	.LBB23:
+ 115              	.LBB17:
+ 116 0038 C2F30724 		ubfx	r4, r2, #8, #8
+ 117              	.LBE17:
+ 118              	.LBE23:
+ 182:.././crypto/tiny-AES128-C/aes.c ****         tempa[1] = getSBoxValue(tempa[1]);
+ 119              		.loc 1 182 18 view .LVU36
+ 120 003c 455D     		ldrb	r5, [r0, r5]	@ zero_extendqisi2
+ 121 003e 8DF80550 		strb	r5, [sp, #5]
+ 122              	.LVL5:
+ 123              	.LBB24:
+ 124              	.LBB25:
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+ 125              		.loc 1 132 14 view .LVU37
+ 126 0042 150E     		lsrs	r5, r2, #24
+ 127              	.LBE25:
+ 128              	.LBE24:
+ 129              	.LBB27:
+ 130              	.LBB28:
+ 131 0044 D2B2     		uxtb	r2, r2
+ 132              	.LBE28:
+ 133              	.LBE27:
+ 134              	.LBB30:
+ 135              	.LBB18:
+ 136 0046 045D     		ldrb	r4, [r0, r4]	@ zero_extendqisi2
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+ 137              		.loc 1 132 14 view .LVU38
+ 138              	.LBE18:
+ 139              	.LBE30:
+ 140              		.loc 1 182 9 is_stmt 1 view .LVU39
+ 141              	.LVL6:
+ 142              	.LBB31:
+ 143              	.LBI20:
+ 130:.././crypto/tiny-AES128-C/aes.c **** {
+ 144              		.loc 1 130 16 view .LVU40
+ 145              	.LBB22:
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+ 146              		.loc 1 132 3 view .LVU41
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+ 147              		.loc 1 132 3 is_stmt 0 view .LVU42
+ 148              	.LBE22:
+ 149              	.LBE31:
+ 183:.././crypto/tiny-AES128-C/aes.c ****         tempa[2] = getSBoxValue(tempa[2]);
+ 150              		.loc 1 183 9 is_stmt 1 view .LVU43
+ 151              	.LBB32:
+ 152              	.LBI24:
+ 130:.././crypto/tiny-AES128-C/aes.c **** {
+ 153              		.loc 1 130 16 view .LVU44
+ 154              	.LBB26:
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+ 155              		.loc 1 132 3 view .LVU45
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+ 156              		.loc 1 132 3 is_stmt 0 view .LVU46
+ 157              	.LBE26:
+ 158              	.LBE32:
+ 184:.././crypto/tiny-AES128-C/aes.c ****         tempa[3] = getSBoxValue(tempa[3]);
+ 159              		.loc 1 184 18 view .LVU47
+ 160 0048 825C     		ldrb	r2, [r0, r2]	@ zero_extendqisi2
+ 161 004a 8DF80720 		strb	r2, [sp, #7]
+ 185:.././crypto/tiny-AES128-C/aes.c ****       }
+ 186:.././crypto/tiny-AES128-C/aes.c **** 
+ 187:.././crypto/tiny-AES128-C/aes.c ****       tempa[0] =  tempa[0] ^ Rcon[i/Nk];
+ 162              		.loc 1 187 34 view .LVU48
+ 163 004e 00EB9102 		add	r2, r0, r1, lsr #2
+ 183:.././crypto/tiny-AES128-C/aes.c ****         tempa[3] = getSBoxValue(tempa[3]);
+ 164              		.loc 1 183 18 view .LVU49
+ 165 0052 455D     		ldrb	r5, [r0, r5]	@ zero_extendqisi2
+ 166              		.loc 1 187 16 view .LVU50
+ 167 0054 92F80021 		ldrb	r2, [r2, #256]	@ zero_extendqisi2
+ 183:.././crypto/tiny-AES128-C/aes.c ****         tempa[3] = getSBoxValue(tempa[3]);
+ 168              		.loc 1 183 18 view .LVU51
+ 169 0058 8DF80650 		strb	r5, [sp, #6]
+ 184:.././crypto/tiny-AES128-C/aes.c ****         tempa[3] = getSBoxValue(tempa[3]);
+ 170              		.loc 1 184 9 is_stmt 1 view .LVU52
+ 171              	.LVL7:
+ 172              	.LBB33:
+ 173              	.LBI27:
+ 130:.././crypto/tiny-AES128-C/aes.c **** {
+ 174              		.loc 1 130 16 view .LVU53
+ 175              	.LBB29:
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+ 176              		.loc 1 132 3 view .LVU54
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+ 177              		.loc 1 132 3 is_stmt 0 view .LVU55
+ 178              	.LBE29:
+ 179              	.LBE33:
+ 180              		.loc 1 187 7 is_stmt 1 view .LVU56
+ 181              		.loc 1 187 16 is_stmt 0 view .LVU57
+ 182 005c 6240     		eors	r2, r2, r4
+ 183 005e 8DF80420 		strb	r2, [sp, #4]
+ 184              	.LVL8:
+ 185              	.L6:
+ 188:.././crypto/tiny-AES128-C/aes.c ****     }
+ 189:.././crypto/tiny-AES128-C/aes.c ****     else if (Nk > 6 && i % Nk == 4)
+ 190:.././crypto/tiny-AES128-C/aes.c ****     {
+ 191:.././crypto/tiny-AES128-C/aes.c ****       // Function Subword()
+ 192:.././crypto/tiny-AES128-C/aes.c ****       {
+ 193:.././crypto/tiny-AES128-C/aes.c ****         tempa[0] = getSBoxValue(tempa[0]);
+ 194:.././crypto/tiny-AES128-C/aes.c ****         tempa[1] = getSBoxValue(tempa[1]);
+ 195:.././crypto/tiny-AES128-C/aes.c ****         tempa[2] = getSBoxValue(tempa[2]);
+ 196:.././crypto/tiny-AES128-C/aes.c ****         tempa[3] = getSBoxValue(tempa[3]);
+ 197:.././crypto/tiny-AES128-C/aes.c ****       }
+ 198:.././crypto/tiny-AES128-C/aes.c ****     }
+ 199:.././crypto/tiny-AES128-C/aes.c ****     RoundKey[i * 4 + 0] = RoundKey[(i - Nk) * 4 + 0] ^ tempa[0];
+ 186              		.loc 1 199 5 is_stmt 1 view .LVU58
+ 187              		.loc 1 199 25 is_stmt 0 view .LVU59
+ 188 0062 13F80C2C 		ldrb	r2, [r3, #-12]	@ zero_extendqisi2
+ 189 0066 9DF80440 		ldrb	r4, [sp, #4]	@ zero_extendqisi2
+ 190 006a 6240     		eors	r2, r2, r4
+ 191 006c 1A71     		strb	r2, [r3, #4]
+ 200:.././crypto/tiny-AES128-C/aes.c ****     RoundKey[i * 4 + 1] = RoundKey[(i - Nk) * 4 + 1] ^ tempa[1];
+ 192              		.loc 1 200 5 is_stmt 1 view .LVU60
+ 193              		.loc 1 200 25 is_stmt 0 view .LVU61
+ 194 006e 9DF80540 		ldrb	r4, [sp, #5]	@ zero_extendqisi2
+ 195 0072 13F80B2C 		ldrb	r2, [r3, #-11]	@ zero_extendqisi2
+ 196 0076 6240     		eors	r2, r2, r4
+ 197 0078 5A71     		strb	r2, [r3, #5]
+ 201:.././crypto/tiny-AES128-C/aes.c ****     RoundKey[i * 4 + 2] = RoundKey[(i - Nk) * 4 + 2] ^ tempa[2];
+ 198              		.loc 1 201 5 is_stmt 1 view .LVU62
+ 199              		.loc 1 201 25 is_stmt 0 view .LVU63
+ 200 007a 9DF80640 		ldrb	r4, [sp, #6]	@ zero_extendqisi2
+ 201 007e 13F80A2C 		ldrb	r2, [r3, #-10]	@ zero_extendqisi2
+ 202 0082 6240     		eors	r2, r2, r4
+ 203 0084 9A71     		strb	r2, [r3, #6]
+ 202:.././crypto/tiny-AES128-C/aes.c ****     RoundKey[i * 4 + 3] = RoundKey[(i - Nk) * 4 + 3] ^ tempa[3];
+ 204              		.loc 1 202 5 is_stmt 1 view .LVU64
+ 205              		.loc 1 202 25 is_stmt 0 view .LVU65
+ 206 0086 9DF80740 		ldrb	r4, [sp, #7]	@ zero_extendqisi2
+ 207 008a 13F8092C 		ldrb	r2, [r3, #-9]	@ zero_extendqisi2
+ 156:.././crypto/tiny-AES128-C/aes.c ****   {
+ 208              		.loc 1 156 32 view .LVU66
+ 209 008e 0131     		adds	r1, r1, #1
+ 210              	.LVL9:
+ 211              		.loc 1 202 25 view .LVU67
+ 212 0090 6240     		eors	r2, r2, r4
+ 156:.././crypto/tiny-AES128-C/aes.c ****   {
+ 213              		.loc 1 156 3 view .LVU68
+ 214 0092 2C29     		cmp	r1, #44
+ 215              		.loc 1 202 25 view .LVU69
+ 216 0094 DA71     		strb	r2, [r3, #7]
+ 156:.././crypto/tiny-AES128-C/aes.c ****   {
+ 217              		.loc 1 156 32 is_stmt 1 view .LVU70
+ 218              	.LVL10:
+ 156:.././crypto/tiny-AES128-C/aes.c ****   {
+ 219              		.loc 1 156 9 view .LVU71
+ 156:.././crypto/tiny-AES128-C/aes.c ****   {
+ 220              		.loc 1 156 3 is_stmt 0 view .LVU72
+ 221 0096 03F10403 		add	r3, r3, #4
+ 222 009a C7D1     		bne	.L3
+ 203:.././crypto/tiny-AES128-C/aes.c ****   }
+ 204:.././crypto/tiny-AES128-C/aes.c **** }
+ 223              		.loc 1 204 1 view .LVU73
+ 224 009c 03B0     		add	sp, sp, #12
+ 225              	.LCFI1:
+ 226              		.cfi_def_cfa_offset 12
+ 227              		@ sp needed
+ 228 009e 30BD     		pop	{r4, r5, pc}
+ 229              	.L10:
+ 230              		.align	2
+ 231              	.L9:
+ 232 00a0 00000000 		.word	.LANCHOR0
+ 233 00a4 10000000 		.word	.LANCHOR0+16
+ 234 00a8 00000000 		.word	.LANCHOR1
+ 235              		.cfi_endproc
+ 236              	.LFE2:
+ 238              		.section	.text.AddRoundKey,"ax",%progbits
+ 239              		.align	1
+ 240              		.syntax unified
+ 241              		.thumb
+ 242              		.thumb_func
+ 243              		.fpu softvfp
+ 245              	AddRoundKey:
+ 246              	.LVL11:
+ 247              	.LFB3:
+ 205:.././crypto/tiny-AES128-C/aes.c **** 
+ 206:.././crypto/tiny-AES128-C/aes.c **** // This function adds the round key to state.
+ 207:.././crypto/tiny-AES128-C/aes.c **** // The round key is added to the state by an XOR function.
+ 208:.././crypto/tiny-AES128-C/aes.c **** static void AddRoundKey(uint8_t round)
+ 209:.././crypto/tiny-AES128-C/aes.c **** {
+ 248              		.loc 1 209 1 is_stmt 1 view -0
+ 249              		.cfi_startproc
+ 250              		@ args = 0, pretend = 0, frame = 0
+ 251              		@ frame_needed = 0, uses_anonymous_args = 0
+ 210:.././crypto/tiny-AES128-C/aes.c ****   uint8_t i,j;
+ 252              		.loc 1 210 3 view .LVU75
+ 211:.././crypto/tiny-AES128-C/aes.c ****   for(i=0;i<4;++i)
+ 253              		.loc 1 211 3 view .LVU76
+ 254              		.loc 1 211 11 view .LVU77
+ 212:.././crypto/tiny-AES128-C/aes.c ****   {
+ 213:.././crypto/tiny-AES128-C/aes.c ****     for(j = 0; j < 4; ++j)
+ 214:.././crypto/tiny-AES128-C/aes.c ****     {
+ 215:.././crypto/tiny-AES128-C/aes.c ****       (*state)[i][j] ^= RoundKey[round * Nb * 4 + i * Nb + j];
+ 255              		.loc 1 215 22 is_stmt 0 view .LVU78
+ 256 0000 0B4B     		ldr	r3, .L16
+ 209:.././crypto/tiny-AES128-C/aes.c ****   uint8_t i,j;
+ 257              		.loc 1 209 1 view .LVU79
+ 258 0002 F0B5     		push	{r4, r5, r6, r7, lr}
+ 259              	.LCFI2:
+ 260              		.cfi_def_cfa_offset 20
+ 261              		.cfi_offset 4, -20
+ 262              		.cfi_offset 5, -16
+ 263              		.cfi_offset 6, -12
+ 264              		.cfi_offset 7, -8
+ 265              		.cfi_offset 14, -4
+ 266 0004 D3F8B440 		ldr	r4, [r3, #180]
+ 267 0008 0001     		lsls	r0, r0, #4
+ 268              	.LVL12:
+ 209:.././crypto/tiny-AES128-C/aes.c ****   uint8_t i,j;
+ 269              		.loc 1 209 1 view .LVU80
+ 270 000a 211D     		adds	r1, r4, #4
+ 271 000c 1A1D     		adds	r2, r3, #4
+ 272 000e 1434     		adds	r4, r4, #20
+ 273              	.LVL13:
+ 274              	.L12:
+ 213:.././crypto/tiny-AES128-C/aes.c ****     {
+ 275              		.loc 1 213 16 is_stmt 1 view .LVU81
+ 276 0010 0B1F     		subs	r3, r1, #4
+ 277 0012 1618     		adds	r6, r2, r0
+ 278              	.LVL14:
+ 279              	.L13:
+ 280              		.loc 1 215 7 discriminator 3 view .LVU82
+ 281              		.loc 1 215 22 is_stmt 0 discriminator 3 view .LVU83
+ 282 0014 1D78     		ldrb	r5, [r3]	@ zero_extendqisi2
+ 283              		.loc 1 215 33 discriminator 3 view .LVU84
+ 284 0016 16F8017B 		ldrb	r7, [r6], #1	@ zero_extendqisi2
+ 285              		.loc 1 215 22 discriminator 3 view .LVU85
+ 286 001a 7D40     		eors	r5, r5, r7
+ 287 001c 03F8015B 		strb	r5, [r3], #1
+ 213:.././crypto/tiny-AES128-C/aes.c ****     {
+ 288              		.loc 1 213 23 is_stmt 1 discriminator 3 view .LVU86
+ 213:.././crypto/tiny-AES128-C/aes.c ****     {
+ 289              		.loc 1 213 16 discriminator 3 view .LVU87
+ 213:.././crypto/tiny-AES128-C/aes.c ****     {
+ 290              		.loc 1 213 5 is_stmt 0 discriminator 3 view .LVU88
+ 291 0020 8B42     		cmp	r3, r1
+ 292 0022 F7D1     		bne	.L13
+ 211:.././crypto/tiny-AES128-C/aes.c ****   {
+ 293              		.loc 1 211 15 is_stmt 1 discriminator 2 view .LVU89
+ 294              	.LVL15:
+ 211:.././crypto/tiny-AES128-C/aes.c ****   {
+ 295              		.loc 1 211 11 discriminator 2 view .LVU90
+ 211:.././crypto/tiny-AES128-C/aes.c ****   {
+ 296              		.loc 1 211 3 is_stmt 0 discriminator 2 view .LVU91
+ 297 0024 191D     		adds	r1, r3, #4
+ 298 0026 A142     		cmp	r1, r4
+ 299 0028 00F10400 		add	r0, r0, #4
+ 300 002c F0D1     		bne	.L12
+ 216:.././crypto/tiny-AES128-C/aes.c ****     }
+ 217:.././crypto/tiny-AES128-C/aes.c ****   }
+ 218:.././crypto/tiny-AES128-C/aes.c **** }
+ 301              		.loc 1 218 1 view .LVU92
+ 302 002e F0BD     		pop	{r4, r5, r6, r7, pc}
+ 303              	.L17:
+ 304              		.align	2
+ 305              	.L16:
+ 306 0030 00000000 		.word	.LANCHOR0
+ 307              		.cfi_endproc
+ 308              	.LFE3:
+ 310              		.section	.text.SubBytes,"ax",%progbits
+ 311              		.align	1
+ 312              		.syntax unified
+ 313              		.thumb
+ 314              		.thumb_func
+ 315              		.fpu softvfp
+ 317              	SubBytes:
+ 318              	.LFB4:
+ 219:.././crypto/tiny-AES128-C/aes.c **** 
+ 220:.././crypto/tiny-AES128-C/aes.c **** // The SubBytes Function Substitutes the values in the
+ 221:.././crypto/tiny-AES128-C/aes.c **** // state matrix with values in an S-box.
+ 222:.././crypto/tiny-AES128-C/aes.c **** static void SubBytes(void)
+ 223:.././crypto/tiny-AES128-C/aes.c **** {
+ 319              		.loc 1 223 1 is_stmt 1 view -0
+ 320              		.cfi_startproc
+ 321              		@ args = 0, pretend = 0, frame = 0
+ 322              		@ frame_needed = 0, uses_anonymous_args = 0
+ 224:.././crypto/tiny-AES128-C/aes.c ****   uint8_t i, j;
+ 323              		.loc 1 224 3 view .LVU94
+ 225:.././crypto/tiny-AES128-C/aes.c ****   //for(int a = 0; a<10; a++)asm("nop");
+ 226:.././crypto/tiny-AES128-C/aes.c ****   for(i = 0; i < 4; ++i)
+ 324              		.loc 1 226 3 view .LVU95
+ 325              	.LVL16:
+ 326              		.loc 1 226 14 view .LVU96
+ 227:.././crypto/tiny-AES128-C/aes.c ****   {
+ 228:.././crypto/tiny-AES128-C/aes.c ****     for(j = 0; j < 4; ++j)
+ 229:.././crypto/tiny-AES128-C/aes.c ****     {
+ 230:.././crypto/tiny-AES128-C/aes.c ****       (*state)[j][i] = getSBoxValue((*state)[j][i]);
+ 327              		.loc 1 230 38 is_stmt 0 view .LVU97
+ 328 0000 094B     		ldr	r3, .L23
+ 329              	.LBB34:
+ 330              	.LBB35:
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+ 331              		.loc 1 132 14 view .LVU98
+ 332 0002 0A48     		ldr	r0, .L23+4
+ 333 0004 D3F8B430 		ldr	r3, [r3, #180]
+ 334              	.LBE35:
+ 335              	.LBE34:
+ 223:.././crypto/tiny-AES128-C/aes.c ****   uint8_t i, j;
+ 336              		.loc 1 223 1 view .LVU99
+ 337 0008 10B5     		push	{r4, lr}
+ 338              	.LCFI3:
+ 339              		.cfi_def_cfa_offset 8
+ 340              		.cfi_offset 4, -8
+ 341              		.cfi_offset 14, -4
+ 342 000a 191D     		adds	r1, r3, #4
+ 343              	.LVL17:
+ 344              	.L19:
+ 228:.././crypto/tiny-AES128-C/aes.c ****     {
+ 345              		.loc 1 228 16 is_stmt 1 view .LVU100
+ 223:.././crypto/tiny-AES128-C/aes.c ****   uint8_t i, j;
+ 346              		.loc 1 223 1 is_stmt 0 view .LVU101
+ 347 000c 0022     		movs	r2, #0
+ 348              	.LVL18:
+ 349              	.L20:
+ 350              		.loc 1 230 7 is_stmt 1 discriminator 3 view .LVU102
+ 351              	.LBB37:
+ 352              	.LBI34:
+ 130:.././crypto/tiny-AES128-C/aes.c **** {
+ 353              		.loc 1 130 16 discriminator 3 view .LVU103
+ 354              	.LBB36:
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+ 355              		.loc 1 132 3 discriminator 3 view .LVU104
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+ 356              		.loc 1 132 14 is_stmt 0 discriminator 3 view .LVU105
+ 357 000e 13F82240 		ldrb	r4, [r3, r2, lsl #2]	@ zero_extendqisi2
+ 358 0012 045D     		ldrb	r4, [r0, r4]	@ zero_extendqisi2
+ 359              	.LVL19:
+ 132:.././crypto/tiny-AES128-C/aes.c **** }
+ 360              		.loc 1 132 14 discriminator 3 view .LVU106
+ 361              	.LBE36:
+ 362              	.LBE37:
+ 363              		.loc 1 230 22 discriminator 3 view .LVU107
+ 364 0014 03F82240 		strb	r4, [r3, r2, lsl #2]
+ 228:.././crypto/tiny-AES128-C/aes.c ****     {
+ 365              		.loc 1 228 23 is_stmt 1 discriminator 3 view .LVU108
+ 366              	.LVL20:
+ 228:.././crypto/tiny-AES128-C/aes.c ****     {
+ 367              		.loc 1 228 16 discriminator 3 view .LVU109
+ 228:.././crypto/tiny-AES128-C/aes.c ****     {
+ 368              		.loc 1 228 5 is_stmt 0 discriminator 3 view .LVU110
+ 369 0018 0132     		adds	r2, r2, #1
+ 370              	.LVL21:
+ 228:.././crypto/tiny-AES128-C/aes.c ****     {
+ 371              		.loc 1 228 5 discriminator 3 view .LVU111
+ 372 001a 042A     		cmp	r2, #4
+ 373 001c F7D1     		bne	.L20
+ 226:.././crypto/tiny-AES128-C/aes.c ****   {
+ 374              		.loc 1 226 21 is_stmt 1 discriminator 2 view .LVU112
+ 375              	.LVL22:
+ 226:.././crypto/tiny-AES128-C/aes.c ****   {
+ 376              		.loc 1 226 14 discriminator 2 view .LVU113
+ 226:.././crypto/tiny-AES128-C/aes.c ****   {
+ 377              		.loc 1 226 3 is_stmt 0 discriminator 2 view .LVU114
+ 378 001e 0133     		adds	r3, r3, #1
+ 379              	.LVL23:
+ 226:.././crypto/tiny-AES128-C/aes.c ****   {
+ 380              		.loc 1 226 3 discriminator 2 view .LVU115
+ 381 0020 8B42     		cmp	r3, r1
+ 382 0022 F3D1     		bne	.L19
+ 231:.././crypto/tiny-AES128-C/aes.c ****     }
+ 232:.././crypto/tiny-AES128-C/aes.c ****   }
+ 233:.././crypto/tiny-AES128-C/aes.c **** }
+ 383              		.loc 1 233 1 view .LVU116
+ 384 0024 10BD     		pop	{r4, pc}
+ 385              	.L24:
+ 386 0026 00BF     		.align	2
+ 387              	.L23:
+ 388 0028 00000000 		.word	.LANCHOR0
+ 389 002c 00000000 		.word	.LANCHOR1
+ 390              		.cfi_endproc
+ 391              	.LFE4:
+ 393              		.section	.text.ShiftRows,"ax",%progbits
+ 394              		.align	1
+ 395              		.syntax unified
+ 396              		.thumb
+ 397              		.thumb_func
+ 398              		.fpu softvfp
+ 400              	ShiftRows:
+ 401              	.LFB5:
+ 234:.././crypto/tiny-AES128-C/aes.c **** 
+ 235:.././crypto/tiny-AES128-C/aes.c **** // The ShiftRows() function shifts the rows in the state to the left.
+ 236:.././crypto/tiny-AES128-C/aes.c **** // Each row is shifted with different offset.
+ 237:.././crypto/tiny-AES128-C/aes.c **** // Offset = Row number. So the first row is not shifted.
+ 238:.././crypto/tiny-AES128-C/aes.c **** static void ShiftRows(void)
+ 239:.././crypto/tiny-AES128-C/aes.c **** {
+ 402              		.loc 1 239 1 is_stmt 1 view -0
+ 403              		.cfi_startproc
+ 404              		@ args = 0, pretend = 0, frame = 0
+ 405              		@ frame_needed = 0, uses_anonymous_args = 0
+ 406              		@ link register save eliminated.
+ 240:.././crypto/tiny-AES128-C/aes.c ****   uint8_t temp;
+ 407              		.loc 1 240 3 view .LVU118
+ 241:.././crypto/tiny-AES128-C/aes.c **** 
+ 242:.././crypto/tiny-AES128-C/aes.c ****   // Rotate first row 1 columns to left  
+ 243:.././crypto/tiny-AES128-C/aes.c ****       #ifdef JITTER_2
+ 244:.././crypto/tiny-AES128-C/aes.c ****       if (input_save[1] & 0x01) {
+ 245:.././crypto/tiny-AES128-C/aes.c ****         volatile int i = 0;
+ 246:.././crypto/tiny-AES128-C/aes.c ****         i += 1;
+ 247:.././crypto/tiny-AES128-C/aes.c ****       }
+ 248:.././crypto/tiny-AES128-C/aes.c ****       if (input_save[2] & 0x02) {
+ 249:.././crypto/tiny-AES128-C/aes.c ****         volatile int i = 0;
+ 250:.././crypto/tiny-AES128-C/aes.c ****         i += 1;
+ 251:.././crypto/tiny-AES128-C/aes.c ****       }
+ 252:.././crypto/tiny-AES128-C/aes.c ****       #endif
+ 253:.././crypto/tiny-AES128-C/aes.c ****   #ifdef JITTER_2
+ 254:.././crypto/tiny-AES128-C/aes.c ****   #endif
+ 255:.././crypto/tiny-AES128-C/aes.c ****   temp           = (*state)[0][1];
+ 408              		.loc 1 255 3 view .LVU119
+ 409              		.loc 1 255 21 is_stmt 0 view .LVU120
+ 410 0000 0D4B     		ldr	r3, .L26
+ 411 0002 D3F8B430 		ldr	r3, [r3, #180]
+ 256:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][1] = (*state)[1][1];
+ 412              		.loc 1 256 18 view .LVU121
+ 413 0006 5979     		ldrb	r1, [r3, #5]	@ zero_extendqisi2
+ 255:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][1] = (*state)[1][1];
+ 414              		.loc 1 255 18 view .LVU122
+ 415 0008 5A78     		ldrb	r2, [r3, #1]	@ zero_extendqisi2
+ 416              	.LVL24:
+ 417              		.loc 1 256 3 is_stmt 1 view .LVU123
+ 418              		.loc 1 256 18 is_stmt 0 view .LVU124
+ 419 000a 5970     		strb	r1, [r3, #1]
+ 257:.././crypto/tiny-AES128-C/aes.c ****   (*state)[1][1] = (*state)[2][1];
+ 420              		.loc 1 257 3 is_stmt 1 view .LVU125
+ 421              		.loc 1 257 18 is_stmt 0 view .LVU126
+ 422 000c 597A     		ldrb	r1, [r3, #9]	@ zero_extendqisi2
+ 423 000e 5971     		strb	r1, [r3, #5]
+ 258:.././crypto/tiny-AES128-C/aes.c ****   (*state)[2][1] = (*state)[3][1];
+ 424              		.loc 1 258 3 is_stmt 1 view .LVU127
+ 425              		.loc 1 258 18 is_stmt 0 view .LVU128
+ 426 0010 597B     		ldrb	r1, [r3, #13]	@ zero_extendqisi2
+ 427 0012 5972     		strb	r1, [r3, #9]
+ 259:.././crypto/tiny-AES128-C/aes.c ****   (*state)[3][1] = temp;
+ 428              		.loc 1 259 3 is_stmt 1 view .LVU129
+ 260:.././crypto/tiny-AES128-C/aes.c **** 
+ 261:.././crypto/tiny-AES128-C/aes.c ****   // Rotate second row 2 columns to left  
+ 262:.././crypto/tiny-AES128-C/aes.c ****       #ifdef JITTER_2
+ 263:.././crypto/tiny-AES128-C/aes.c ****       if (input_save[4] & 0x01) {
+ 264:.././crypto/tiny-AES128-C/aes.c ****         volatile int i = 0;
+ 265:.././crypto/tiny-AES128-C/aes.c ****         i += 1;
+ 266:.././crypto/tiny-AES128-C/aes.c ****       }
+ 267:.././crypto/tiny-AES128-C/aes.c ****       if (input_save[10] & 0x02) {
+ 268:.././crypto/tiny-AES128-C/aes.c ****         volatile int i = 0;
+ 269:.././crypto/tiny-AES128-C/aes.c ****         i += 1;
+ 270:.././crypto/tiny-AES128-C/aes.c ****       }
+ 271:.././crypto/tiny-AES128-C/aes.c ****       #endif
+ 272:.././crypto/tiny-AES128-C/aes.c ****   #ifdef JITTER_2
+ 273:.././crypto/tiny-AES128-C/aes.c ****   #endif
+ 274:.././crypto/tiny-AES128-C/aes.c ****   temp           = (*state)[0][2];
+ 275:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][2] = (*state)[2][2];
+ 429              		.loc 1 275 18 is_stmt 0 view .LVU130
+ 430 0014 997A     		ldrb	r1, [r3, #10]	@ zero_extendqisi2
+ 259:.././crypto/tiny-AES128-C/aes.c ****   (*state)[3][1] = temp;
+ 431              		.loc 1 259 18 view .LVU131
+ 432 0016 5A73     		strb	r2, [r3, #13]
+ 274:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][2] = (*state)[2][2];
+ 433              		.loc 1 274 3 is_stmt 1 view .LVU132
+ 274:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][2] = (*state)[2][2];
+ 434              		.loc 1 274 18 is_stmt 0 view .LVU133
+ 435 0018 9A78     		ldrb	r2, [r3, #2]	@ zero_extendqisi2
+ 436              	.LVL25:
+ 437              		.loc 1 275 3 is_stmt 1 view .LVU134
+ 438              		.loc 1 275 18 is_stmt 0 view .LVU135
+ 439 001a 9970     		strb	r1, [r3, #2]
+ 276:.././crypto/tiny-AES128-C/aes.c ****   (*state)[2][2] = temp;
+ 440              		.loc 1 276 3 is_stmt 1 view .LVU136
+ 277:.././crypto/tiny-AES128-C/aes.c ****   // Rotate second row 2 columns to left  
+ 278:.././crypto/tiny-AES128-C/aes.c ****   #ifdef JITTER_2
+ 279:.././crypto/tiny-AES128-C/aes.c ****   #endif
+ 280:.././crypto/tiny-AES128-C/aes.c ****       #ifdef JITTER_2
+ 281:.././crypto/tiny-AES128-C/aes.c ****       if (input_save[5] & 0x01) {
+ 282:.././crypto/tiny-AES128-C/aes.c ****         volatile int i = 0;
+ 283:.././crypto/tiny-AES128-C/aes.c ****         i += 1;
+ 284:.././crypto/tiny-AES128-C/aes.c ****       }
+ 285:.././crypto/tiny-AES128-C/aes.c ****       if (input_save[8] & 0x02) {
+ 286:.././crypto/tiny-AES128-C/aes.c ****         volatile int i = 0;
+ 287:.././crypto/tiny-AES128-C/aes.c ****         i += 1;
+ 288:.././crypto/tiny-AES128-C/aes.c ****       }
+ 289:.././crypto/tiny-AES128-C/aes.c ****       #endif
+ 290:.././crypto/tiny-AES128-C/aes.c **** 
+ 291:.././crypto/tiny-AES128-C/aes.c ****   temp       = (*state)[1][2];
+ 292:.././crypto/tiny-AES128-C/aes.c ****   (*state)[1][2] = (*state)[3][2];
+ 441              		.loc 1 292 18 is_stmt 0 view .LVU137
+ 442 001c 997B     		ldrb	r1, [r3, #14]	@ zero_extendqisi2
+ 276:.././crypto/tiny-AES128-C/aes.c ****   (*state)[2][2] = temp;
+ 443              		.loc 1 276 18 view .LVU138
+ 444 001e 9A72     		strb	r2, [r3, #10]
+ 291:.././crypto/tiny-AES128-C/aes.c ****   (*state)[1][2] = (*state)[3][2];
+ 445              		.loc 1 291 3 is_stmt 1 view .LVU139
+ 291:.././crypto/tiny-AES128-C/aes.c ****   (*state)[1][2] = (*state)[3][2];
+ 446              		.loc 1 291 14 is_stmt 0 view .LVU140
+ 447 0020 9A79     		ldrb	r2, [r3, #6]	@ zero_extendqisi2
+ 448              	.LVL26:
+ 449              		.loc 1 292 3 is_stmt 1 view .LVU141
+ 450              		.loc 1 292 18 is_stmt 0 view .LVU142
+ 451 0022 9971     		strb	r1, [r3, #6]
+ 293:.././crypto/tiny-AES128-C/aes.c ****   (*state)[3][2] = temp;
+ 452              		.loc 1 293 3 is_stmt 1 view .LVU143
+ 294:.././crypto/tiny-AES128-C/aes.c **** 
+ 295:.././crypto/tiny-AES128-C/aes.c ****   // Rotate second row 2 columns to left  
+ 296:.././crypto/tiny-AES128-C/aes.c ****       #ifdef JITTER_2
+ 297:.././crypto/tiny-AES128-C/aes.c ****       if (input_save[0] & 0x01) {
+ 298:.././crypto/tiny-AES128-C/aes.c ****         volatile int i = 0;
+ 299:.././crypto/tiny-AES128-C/aes.c ****         i += 1;
+ 300:.././crypto/tiny-AES128-C/aes.c ****       }
+ 301:.././crypto/tiny-AES128-C/aes.c ****       if (input_save[3] & 0x02) {
+ 302:.././crypto/tiny-AES128-C/aes.c ****         volatile int i = 0;
+ 303:.././crypto/tiny-AES128-C/aes.c ****         i += 1;
+ 304:.././crypto/tiny-AES128-C/aes.c ****       }
+ 305:.././crypto/tiny-AES128-C/aes.c ****       #endif
+ 306:.././crypto/tiny-AES128-C/aes.c ****   #ifdef JITTER_2
+ 307:.././crypto/tiny-AES128-C/aes.c ****   #endif
+ 308:.././crypto/tiny-AES128-C/aes.c ****   // Rotate third row 3 columns to left
+ 309:.././crypto/tiny-AES128-C/aes.c ****   temp       = (*state)[0][3];
+ 310:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][3] = (*state)[3][3];
+ 453              		.loc 1 310 18 is_stmt 0 view .LVU144
+ 454 0024 D97B     		ldrb	r1, [r3, #15]	@ zero_extendqisi2
+ 293:.././crypto/tiny-AES128-C/aes.c ****   (*state)[3][2] = temp;
+ 455              		.loc 1 293 18 view .LVU145
+ 456 0026 9A73     		strb	r2, [r3, #14]
+ 309:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][3] = (*state)[3][3];
+ 457              		.loc 1 309 3 is_stmt 1 view .LVU146
+ 309:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][3] = (*state)[3][3];
+ 458              		.loc 1 309 14 is_stmt 0 view .LVU147
+ 459 0028 DA78     		ldrb	r2, [r3, #3]	@ zero_extendqisi2
+ 460              	.LVL27:
+ 461              		.loc 1 310 3 is_stmt 1 view .LVU148
+ 462              		.loc 1 310 18 is_stmt 0 view .LVU149
+ 463 002a D970     		strb	r1, [r3, #3]
+ 311:.././crypto/tiny-AES128-C/aes.c ****   (*state)[3][3] = (*state)[2][3];
+ 464              		.loc 1 311 3 is_stmt 1 view .LVU150
+ 465              		.loc 1 311 18 is_stmt 0 view .LVU151
+ 466 002c D97A     		ldrb	r1, [r3, #11]	@ zero_extendqisi2
+ 467 002e D973     		strb	r1, [r3, #15]
+ 312:.././crypto/tiny-AES128-C/aes.c ****   (*state)[2][3] = (*state)[1][3];
+ 468              		.loc 1 312 3 is_stmt 1 view .LVU152
+ 469              		.loc 1 312 18 is_stmt 0 view .LVU153
+ 470 0030 D979     		ldrb	r1, [r3, #7]	@ zero_extendqisi2
+ 471 0032 D972     		strb	r1, [r3, #11]
+ 313:.././crypto/tiny-AES128-C/aes.c ****   (*state)[1][3] = temp;
+ 472              		.loc 1 313 3 is_stmt 1 view .LVU154
+ 473              		.loc 1 313 18 is_stmt 0 view .LVU155
+ 474 0034 DA71     		strb	r2, [r3, #7]
+ 314:.././crypto/tiny-AES128-C/aes.c **** }
+ 475              		.loc 1 314 1 view .LVU156
+ 476 0036 7047     		bx	lr
+ 477              	.L27:
+ 478              		.align	2
+ 479              	.L26:
+ 480 0038 00000000 		.word	.LANCHOR0
+ 481              		.cfi_endproc
+ 482              	.LFE5:
+ 484              		.section	.text.xtime,"ax",%progbits
+ 485              		.align	1
+ 486              		.syntax unified
+ 487              		.thumb
+ 488              		.thumb_func
+ 489              		.fpu softvfp
+ 491              	xtime:
+ 492              	.LVL28:
+ 493              	.LFB6:
+ 315:.././crypto/tiny-AES128-C/aes.c **** 
+ 316:.././crypto/tiny-AES128-C/aes.c **** static uint8_t xtime(uint8_t x)
+ 317:.././crypto/tiny-AES128-C/aes.c **** {
+ 494              		.loc 1 317 1 is_stmt 1 view -0
+ 495              		.cfi_startproc
+ 496              		@ args = 0, pretend = 0, frame = 0
+ 497              		@ frame_needed = 0, uses_anonymous_args = 0
+ 498              		@ link register save eliminated.
+ 318:.././crypto/tiny-AES128-C/aes.c ****   return ((x<<1) ^ (((x>>7) & 1) * 0x1b));
+ 499              		.loc 1 318 3 view .LVU158
+ 500              		.loc 1 318 18 is_stmt 0 view .LVU159
+ 501 0000 C309     		lsrs	r3, r0, #7
+ 502 0002 03EB4303 		add	r3, r3, r3, lsl #1
+ 503 0006 03EBC303 		add	r3, r3, r3, lsl #3
+ 504 000a 83EA4000 		eor	r0, r3, r0, lsl #1
+ 505              	.LVL29:
+ 319:.././crypto/tiny-AES128-C/aes.c **** }
+ 506              		.loc 1 319 1 view .LVU160
+ 507 000e C0B2     		uxtb	r0, r0
+ 508 0010 7047     		bx	lr
+ 509              		.cfi_endproc
+ 510              	.LFE6:
+ 512              		.section	.text.InvSubBytes,"ax",%progbits
+ 513              		.align	1
+ 514              		.syntax unified
+ 515              		.thumb
+ 516              		.thumb_func
+ 517              		.fpu softvfp
+ 519              	InvSubBytes:
+ 520              	.LFB9:
+ 320:.././crypto/tiny-AES128-C/aes.c **** 
+ 321:.././crypto/tiny-AES128-C/aes.c **** // MixColumns function mixes the columns of the state matrix
+ 322:.././crypto/tiny-AES128-C/aes.c **** static void MixColumns(void)
+ 323:.././crypto/tiny-AES128-C/aes.c **** {
+ 324:.././crypto/tiny-AES128-C/aes.c ****   uint8_t i;
+ 325:.././crypto/tiny-AES128-C/aes.c ****   uint8_t Tmp,Tm,t;
+ 326:.././crypto/tiny-AES128-C/aes.c ****   for(i = 0; i < 4; ++i)
+ 327:.././crypto/tiny-AES128-C/aes.c ****   {  
+ 328:.././crypto/tiny-AES128-C/aes.c ****       #ifdef JITTER_2
+ 329:.././crypto/tiny-AES128-C/aes.c ****       if (input_save[4*i] & 0x01) {
+ 330:.././crypto/tiny-AES128-C/aes.c ****         volatile int i = 0;
+ 331:.././crypto/tiny-AES128-C/aes.c ****         i += 1;
+ 332:.././crypto/tiny-AES128-C/aes.c ****       }
+ 333:.././crypto/tiny-AES128-C/aes.c ****       if (input_save[4*i] & 0x02) {
+ 334:.././crypto/tiny-AES128-C/aes.c ****         volatile int i = 0;
+ 335:.././crypto/tiny-AES128-C/aes.c ****         i += 1;
+ 336:.././crypto/tiny-AES128-C/aes.c ****       }
+ 337:.././crypto/tiny-AES128-C/aes.c ****       #endif
+ 338:.././crypto/tiny-AES128-C/aes.c ****     t   = (*state)[i][0];
+ 339:.././crypto/tiny-AES128-C/aes.c ****     Tmp = (*state)[i][0] ^ (*state)[i][1] ^ (*state)[i][2] ^ (*state)[i][3] ;
+ 340:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][0] ^ (*state)[i][1] ; Tm = xtime(Tm);  (*state)[i][0] ^= Tm ^ Tmp ;
+ 341:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][1] ^ (*state)[i][2] ; Tm = xtime(Tm);  (*state)[i][1] ^= Tm ^ Tmp ;
+ 342:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][2] ^ (*state)[i][3] ; Tm = xtime(Tm);  (*state)[i][2] ^= Tm ^ Tmp ;
+ 343:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][3] ^ t ;        Tm = xtime(Tm);  (*state)[i][3] ^= Tm ^ Tmp ;
+ 344:.././crypto/tiny-AES128-C/aes.c ****   }
+ 345:.././crypto/tiny-AES128-C/aes.c **** }
+ 346:.././crypto/tiny-AES128-C/aes.c **** 
+ 347:.././crypto/tiny-AES128-C/aes.c **** // Multiply is used to multiply numbers in the field GF(2^8)
+ 348:.././crypto/tiny-AES128-C/aes.c **** #if MULTIPLY_AS_A_FUNCTION
+ 349:.././crypto/tiny-AES128-C/aes.c **** static uint8_t Multiply(uint8_t x, uint8_t y)
+ 350:.././crypto/tiny-AES128-C/aes.c **** {
+ 351:.././crypto/tiny-AES128-C/aes.c ****   return (((y & 1) * x) ^
+ 352:.././crypto/tiny-AES128-C/aes.c ****        ((y>>1 & 1) * xtime(x)) ^
+ 353:.././crypto/tiny-AES128-C/aes.c ****        ((y>>2 & 1) * xtime(xtime(x))) ^
+ 354:.././crypto/tiny-AES128-C/aes.c ****        ((y>>3 & 1) * xtime(xtime(xtime(x)))) ^
+ 355:.././crypto/tiny-AES128-C/aes.c ****        ((y>>4 & 1) * xtime(xtime(xtime(xtime(x))))));
+ 356:.././crypto/tiny-AES128-C/aes.c ****   }
+ 357:.././crypto/tiny-AES128-C/aes.c **** #else
+ 358:.././crypto/tiny-AES128-C/aes.c **** #define Multiply(x, y)                                \
+ 359:.././crypto/tiny-AES128-C/aes.c ****       (  ((y & 1) * x) ^                              \
+ 360:.././crypto/tiny-AES128-C/aes.c ****       ((y>>1 & 1) * xtime(x)) ^                       \
+ 361:.././crypto/tiny-AES128-C/aes.c ****       ((y>>2 & 1) * xtime(xtime(x))) ^                \
+ 362:.././crypto/tiny-AES128-C/aes.c ****       ((y>>3 & 1) * xtime(xtime(xtime(x)))) ^         \
+ 363:.././crypto/tiny-AES128-C/aes.c ****       ((y>>4 & 1) * xtime(xtime(xtime(xtime(x))))))   \
+ 364:.././crypto/tiny-AES128-C/aes.c **** 
+ 365:.././crypto/tiny-AES128-C/aes.c **** #endif
+ 366:.././crypto/tiny-AES128-C/aes.c **** 
+ 367:.././crypto/tiny-AES128-C/aes.c **** // MixColumns function mixes the columns of the state matrix.
+ 368:.././crypto/tiny-AES128-C/aes.c **** // The method used to multiply may be difficult to understand for the inexperienced.
+ 369:.././crypto/tiny-AES128-C/aes.c **** // Please use the references to gain more information.
+ 370:.././crypto/tiny-AES128-C/aes.c **** static void InvMixColumns(void)
+ 371:.././crypto/tiny-AES128-C/aes.c **** {
+ 372:.././crypto/tiny-AES128-C/aes.c ****   int i;
+ 373:.././crypto/tiny-AES128-C/aes.c ****   uint8_t a,b,c,d;
+ 374:.././crypto/tiny-AES128-C/aes.c ****   for(i=0;i<4;++i)
+ 375:.././crypto/tiny-AES128-C/aes.c ****   { 
+ 376:.././crypto/tiny-AES128-C/aes.c ****     a = (*state)[i][0];
+ 377:.././crypto/tiny-AES128-C/aes.c ****     b = (*state)[i][1];
+ 378:.././crypto/tiny-AES128-C/aes.c ****     c = (*state)[i][2];
+ 379:.././crypto/tiny-AES128-C/aes.c ****     d = (*state)[i][3];
+ 380:.././crypto/tiny-AES128-C/aes.c **** 
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][0] = Multiply(a, 0x0e) ^ Multiply(b, 0x0b) ^ Multiply(c, 0x0d) ^ Multiply(d, 0x09);
+ 382:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 383:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][2] = Multiply(a, 0x0d) ^ Multiply(b, 0x09) ^ Multiply(c, 0x0e) ^ Multiply(d, 0x0b);
+ 384:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][3] = Multiply(a, 0x0b) ^ Multiply(b, 0x0d) ^ Multiply(c, 0x09) ^ Multiply(d, 0x0e);
+ 385:.././crypto/tiny-AES128-C/aes.c ****   }
+ 386:.././crypto/tiny-AES128-C/aes.c **** }
+ 387:.././crypto/tiny-AES128-C/aes.c **** 
+ 388:.././crypto/tiny-AES128-C/aes.c **** 
+ 389:.././crypto/tiny-AES128-C/aes.c **** // The SubBytes Function Substitutes the values in the
+ 390:.././crypto/tiny-AES128-C/aes.c **** // state matrix with values in an S-box.
+ 391:.././crypto/tiny-AES128-C/aes.c **** static void InvSubBytes(void)
+ 392:.././crypto/tiny-AES128-C/aes.c **** {
+ 521              		.loc 1 392 1 is_stmt 1 view -0
+ 522              		.cfi_startproc
+ 523              		@ args = 0, pretend = 0, frame = 0
+ 524              		@ frame_needed = 0, uses_anonymous_args = 0
+ 393:.././crypto/tiny-AES128-C/aes.c ****   uint8_t i,j;
+ 525              		.loc 1 393 3 view .LVU162
+ 394:.././crypto/tiny-AES128-C/aes.c ****   for(i=0;i<4;++i)
+ 526              		.loc 1 394 3 view .LVU163
+ 527              	.LVL30:
+ 528              		.loc 1 394 11 view .LVU164
+ 395:.././crypto/tiny-AES128-C/aes.c ****   {
+ 396:.././crypto/tiny-AES128-C/aes.c ****     for(j=0;j<4;++j)
+ 397:.././crypto/tiny-AES128-C/aes.c ****     {
+ 398:.././crypto/tiny-AES128-C/aes.c ****       (*state)[j][i] = getSBoxInvert((*state)[j][i]);
+ 529              		.loc 1 398 39 is_stmt 0 view .LVU165
+ 530 0000 0A4B     		ldr	r3, .L34
+ 531 0002 D3F8B430 		ldr	r3, [r3, #180]
+ 392:.././crypto/tiny-AES128-C/aes.c ****   uint8_t i,j;
+ 532              		.loc 1 392 1 view .LVU166
+ 533 0006 10B5     		push	{r4, lr}
+ 534              	.LCFI4:
+ 535              		.cfi_def_cfa_offset 8
+ 536              		.cfi_offset 4, -8
+ 537              		.cfi_offset 14, -4
+ 538              	.LBB38:
+ 539              	.LBB39:
+ 137:.././crypto/tiny-AES128-C/aes.c **** }
+ 540              		.loc 1 137 15 view .LVU167
+ 541 0008 094C     		ldr	r4, .L34+4
+ 542 000a 181D     		adds	r0, r3, #4
+ 543              	.LVL31:
+ 544              	.L30:
+ 137:.././crypto/tiny-AES128-C/aes.c **** }
+ 545              		.loc 1 137 15 view .LVU168
+ 546              	.LBE39:
+ 547              	.LBE38:
+ 396:.././crypto/tiny-AES128-C/aes.c ****     {
+ 548              		.loc 1 396 13 is_stmt 1 view .LVU169
+ 392:.././crypto/tiny-AES128-C/aes.c ****   uint8_t i,j;
+ 549              		.loc 1 392 1 is_stmt 0 view .LVU170
+ 550 000c 0022     		movs	r2, #0
+ 551              	.LVL32:
+ 552              	.L31:
+ 553              		.loc 1 398 7 is_stmt 1 discriminator 3 view .LVU171
+ 554              	.LBB41:
+ 555              	.LBI38:
+ 135:.././crypto/tiny-AES128-C/aes.c **** {
+ 556              		.loc 1 135 16 discriminator 3 view .LVU172
+ 557              	.LBB40:
+ 137:.././crypto/tiny-AES128-C/aes.c **** }
+ 558              		.loc 1 137 3 discriminator 3 view .LVU173
+ 137:.././crypto/tiny-AES128-C/aes.c **** }
+ 559              		.loc 1 137 15 is_stmt 0 discriminator 3 view .LVU174
+ 560 000e 13F82210 		ldrb	r1, [r3, r2, lsl #2]	@ zero_extendqisi2
+ 561 0012 2144     		add	r1, r1, r4
+ 562 0014 91F80B11 		ldrb	r1, [r1, #267]	@ zero_extendqisi2
+ 563              	.LVL33:
+ 137:.././crypto/tiny-AES128-C/aes.c **** }
+ 564              		.loc 1 137 15 discriminator 3 view .LVU175
+ 565              	.LBE40:
+ 566              	.LBE41:
+ 567              		.loc 1 398 22 discriminator 3 view .LVU176
+ 568 0018 03F82210 		strb	r1, [r3, r2, lsl #2]
+ 396:.././crypto/tiny-AES128-C/aes.c ****     {
+ 569              		.loc 1 396 17 is_stmt 1 discriminator 3 view .LVU177
+ 570              	.LVL34:
+ 396:.././crypto/tiny-AES128-C/aes.c ****     {
+ 571              		.loc 1 396 13 discriminator 3 view .LVU178
+ 396:.././crypto/tiny-AES128-C/aes.c ****     {
+ 572              		.loc 1 396 5 is_stmt 0 discriminator 3 view .LVU179
+ 573 001c 0132     		adds	r2, r2, #1
+ 574              	.LVL35:
+ 396:.././crypto/tiny-AES128-C/aes.c ****     {
+ 575              		.loc 1 396 5 discriminator 3 view .LVU180
+ 576 001e 042A     		cmp	r2, #4
+ 577 0020 F5D1     		bne	.L31
+ 394:.././crypto/tiny-AES128-C/aes.c ****   {
+ 578              		.loc 1 394 15 is_stmt 1 discriminator 2 view .LVU181
+ 579              	.LVL36:
+ 394:.././crypto/tiny-AES128-C/aes.c ****   {
+ 580              		.loc 1 394 11 discriminator 2 view .LVU182
+ 394:.././crypto/tiny-AES128-C/aes.c ****   {
+ 581              		.loc 1 394 3 is_stmt 0 discriminator 2 view .LVU183
+ 582 0022 0133     		adds	r3, r3, #1
+ 583              	.LVL37:
+ 394:.././crypto/tiny-AES128-C/aes.c ****   {
+ 584              		.loc 1 394 3 discriminator 2 view .LVU184
+ 585 0024 8342     		cmp	r3, r0
+ 586 0026 F1D1     		bne	.L30
+ 399:.././crypto/tiny-AES128-C/aes.c ****     }
+ 400:.././crypto/tiny-AES128-C/aes.c ****   }
+ 401:.././crypto/tiny-AES128-C/aes.c **** }
+ 587              		.loc 1 401 1 view .LVU185
+ 588 0028 10BD     		pop	{r4, pc}
+ 589              	.L35:
+ 590 002a 00BF     		.align	2
+ 591              	.L34:
+ 592 002c 00000000 		.word	.LANCHOR0
+ 593 0030 00000000 		.word	.LANCHOR1
+ 594              		.cfi_endproc
+ 595              	.LFE9:
+ 597              		.section	.text.InvShiftRows,"ax",%progbits
+ 598              		.align	1
+ 599              		.syntax unified
+ 600              		.thumb
+ 601              		.thumb_func
+ 602              		.fpu softvfp
+ 604              	InvShiftRows:
+ 605              	.LFB10:
+ 402:.././crypto/tiny-AES128-C/aes.c **** 
+ 403:.././crypto/tiny-AES128-C/aes.c **** static void InvShiftRows(void)
+ 404:.././crypto/tiny-AES128-C/aes.c **** {
+ 606              		.loc 1 404 1 is_stmt 1 view -0
+ 607              		.cfi_startproc
+ 608              		@ args = 0, pretend = 0, frame = 0
+ 609              		@ frame_needed = 0, uses_anonymous_args = 0
+ 610              		@ link register save eliminated.
+ 405:.././crypto/tiny-AES128-C/aes.c ****   uint8_t temp;
+ 611              		.loc 1 405 3 view .LVU187
+ 406:.././crypto/tiny-AES128-C/aes.c **** 
+ 407:.././crypto/tiny-AES128-C/aes.c ****   // Rotate first row 1 columns to right  
+ 408:.././crypto/tiny-AES128-C/aes.c ****   temp=(*state)[3][1];
+ 612              		.loc 1 408 3 view .LVU188
+ 613              		.loc 1 408 9 is_stmt 0 view .LVU189
+ 614 0000 0D4B     		ldr	r3, .L37
+ 615 0002 D3F8B430 		ldr	r3, [r3, #180]
+ 409:.././crypto/tiny-AES128-C/aes.c ****   (*state)[3][1]=(*state)[2][1];
+ 616              		.loc 1 409 17 view .LVU190
+ 617 0006 597A     		ldrb	r1, [r3, #9]	@ zero_extendqisi2
+ 408:.././crypto/tiny-AES128-C/aes.c ****   (*state)[3][1]=(*state)[2][1];
+ 618              		.loc 1 408 7 view .LVU191
+ 619 0008 5A7B     		ldrb	r2, [r3, #13]	@ zero_extendqisi2
+ 620              	.LVL38:
+ 621              		.loc 1 409 3 is_stmt 1 view .LVU192
+ 622              		.loc 1 409 17 is_stmt 0 view .LVU193
+ 623 000a 5973     		strb	r1, [r3, #13]
+ 410:.././crypto/tiny-AES128-C/aes.c ****   (*state)[2][1]=(*state)[1][1];
+ 624              		.loc 1 410 3 is_stmt 1 view .LVU194
+ 625              		.loc 1 410 17 is_stmt 0 view .LVU195
+ 626 000c 5979     		ldrb	r1, [r3, #5]	@ zero_extendqisi2
+ 627 000e 5972     		strb	r1, [r3, #9]
+ 411:.././crypto/tiny-AES128-C/aes.c ****   (*state)[1][1]=(*state)[0][1];
+ 628              		.loc 1 411 3 is_stmt 1 view .LVU196
+ 629              		.loc 1 411 17 is_stmt 0 view .LVU197
+ 630 0010 5978     		ldrb	r1, [r3, #1]	@ zero_extendqisi2
+ 631 0012 5971     		strb	r1, [r3, #5]
+ 412:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][1]=temp;
+ 632              		.loc 1 412 3 is_stmt 1 view .LVU198
+ 413:.././crypto/tiny-AES128-C/aes.c **** 
+ 414:.././crypto/tiny-AES128-C/aes.c ****   // Rotate second row 2 columns to right 
+ 415:.././crypto/tiny-AES128-C/aes.c ****   temp=(*state)[0][2];
+ 416:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][2]=(*state)[2][2];
+ 633              		.loc 1 416 17 is_stmt 0 view .LVU199
+ 634 0014 997A     		ldrb	r1, [r3, #10]	@ zero_extendqisi2
+ 412:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][1]=temp;
+ 635              		.loc 1 412 17 view .LVU200
+ 636 0016 5A70     		strb	r2, [r3, #1]
+ 415:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][2]=(*state)[2][2];
+ 637              		.loc 1 415 3 is_stmt 1 view .LVU201
+ 415:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][2]=(*state)[2][2];
+ 638              		.loc 1 415 7 is_stmt 0 view .LVU202
+ 639 0018 9A78     		ldrb	r2, [r3, #2]	@ zero_extendqisi2
+ 640              	.LVL39:
+ 641              		.loc 1 416 3 is_stmt 1 view .LVU203
+ 642              		.loc 1 416 17 is_stmt 0 view .LVU204
+ 643 001a 9970     		strb	r1, [r3, #2]
+ 417:.././crypto/tiny-AES128-C/aes.c ****   (*state)[2][2]=temp;
+ 644              		.loc 1 417 3 is_stmt 1 view .LVU205
+ 418:.././crypto/tiny-AES128-C/aes.c **** 
+ 419:.././crypto/tiny-AES128-C/aes.c ****   temp=(*state)[1][2];
+ 420:.././crypto/tiny-AES128-C/aes.c ****   (*state)[1][2]=(*state)[3][2];
+ 645              		.loc 1 420 17 is_stmt 0 view .LVU206
+ 646 001c 997B     		ldrb	r1, [r3, #14]	@ zero_extendqisi2
+ 417:.././crypto/tiny-AES128-C/aes.c ****   (*state)[2][2]=temp;
+ 647              		.loc 1 417 17 view .LVU207
+ 648 001e 9A72     		strb	r2, [r3, #10]
+ 419:.././crypto/tiny-AES128-C/aes.c ****   (*state)[1][2]=(*state)[3][2];
+ 649              		.loc 1 419 3 is_stmt 1 view .LVU208
+ 419:.././crypto/tiny-AES128-C/aes.c ****   (*state)[1][2]=(*state)[3][2];
+ 650              		.loc 1 419 7 is_stmt 0 view .LVU209
+ 651 0020 9A79     		ldrb	r2, [r3, #6]	@ zero_extendqisi2
+ 652              	.LVL40:
+ 653              		.loc 1 420 3 is_stmt 1 view .LVU210
+ 654              		.loc 1 420 17 is_stmt 0 view .LVU211
+ 655 0022 9971     		strb	r1, [r3, #6]
+ 421:.././crypto/tiny-AES128-C/aes.c ****   (*state)[3][2]=temp;
+ 656              		.loc 1 421 3 is_stmt 1 view .LVU212
+ 422:.././crypto/tiny-AES128-C/aes.c **** 
+ 423:.././crypto/tiny-AES128-C/aes.c ****   // Rotate third row 3 columns to right
+ 424:.././crypto/tiny-AES128-C/aes.c ****   temp=(*state)[0][3];
+ 425:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][3]=(*state)[1][3];
+ 657              		.loc 1 425 17 is_stmt 0 view .LVU213
+ 658 0024 D979     		ldrb	r1, [r3, #7]	@ zero_extendqisi2
+ 421:.././crypto/tiny-AES128-C/aes.c ****   (*state)[3][2]=temp;
+ 659              		.loc 1 421 17 view .LVU214
+ 660 0026 9A73     		strb	r2, [r3, #14]
+ 424:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][3]=(*state)[1][3];
+ 661              		.loc 1 424 3 is_stmt 1 view .LVU215
+ 424:.././crypto/tiny-AES128-C/aes.c ****   (*state)[0][3]=(*state)[1][3];
+ 662              		.loc 1 424 7 is_stmt 0 view .LVU216
+ 663 0028 DA78     		ldrb	r2, [r3, #3]	@ zero_extendqisi2
+ 664              	.LVL41:
+ 665              		.loc 1 425 3 is_stmt 1 view .LVU217
+ 666              		.loc 1 425 17 is_stmt 0 view .LVU218
+ 667 002a D970     		strb	r1, [r3, #3]
+ 426:.././crypto/tiny-AES128-C/aes.c ****   (*state)[1][3]=(*state)[2][3];
+ 668              		.loc 1 426 3 is_stmt 1 view .LVU219
+ 669              		.loc 1 426 17 is_stmt 0 view .LVU220
+ 670 002c D97A     		ldrb	r1, [r3, #11]	@ zero_extendqisi2
+ 671 002e D971     		strb	r1, [r3, #7]
+ 427:.././crypto/tiny-AES128-C/aes.c ****   (*state)[2][3]=(*state)[3][3];
+ 672              		.loc 1 427 3 is_stmt 1 view .LVU221
+ 673              		.loc 1 427 17 is_stmt 0 view .LVU222
+ 674 0030 D97B     		ldrb	r1, [r3, #15]	@ zero_extendqisi2
+ 675 0032 D972     		strb	r1, [r3, #11]
+ 428:.././crypto/tiny-AES128-C/aes.c ****   (*state)[3][3]=temp;
+ 676              		.loc 1 428 3 is_stmt 1 view .LVU223
+ 677              		.loc 1 428 17 is_stmt 0 view .LVU224
+ 678 0034 DA73     		strb	r2, [r3, #15]
+ 429:.././crypto/tiny-AES128-C/aes.c **** }
+ 679              		.loc 1 429 1 view .LVU225
+ 680 0036 7047     		bx	lr
+ 681              	.L38:
+ 682              		.align	2
+ 683              	.L37:
+ 684 0038 00000000 		.word	.LANCHOR0
+ 685              		.cfi_endproc
+ 686              	.LFE10:
+ 688              		.section	.text.Cipher,"ax",%progbits
+ 689              		.align	1
+ 690              		.syntax unified
+ 691              		.thumb
+ 692              		.thumb_func
+ 693              		.fpu softvfp
+ 695              	Cipher:
+ 696              	.LFB11:
+ 430:.././crypto/tiny-AES128-C/aes.c **** 
+ 431:.././crypto/tiny-AES128-C/aes.c **** 
+ 432:.././crypto/tiny-AES128-C/aes.c **** // Cipher is the main function that encrypts the PlainText.
+ 433:.././crypto/tiny-AES128-C/aes.c **** static void Cipher(void)
+ 434:.././crypto/tiny-AES128-C/aes.c **** {
+ 697              		.loc 1 434 1 is_stmt 1 view -0
+ 698              		.cfi_startproc
+ 699              		@ args = 0, pretend = 0, frame = 0
+ 700              		@ frame_needed = 0, uses_anonymous_args = 0
+ 435:.././crypto/tiny-AES128-C/aes.c ****   uint8_t round = 0;
+ 701              		.loc 1 435 3 view .LVU227
+ 702              	.LVL42:
+ 436:.././crypto/tiny-AES128-C/aes.c **** 
+ 437:.././crypto/tiny-AES128-C/aes.c ****   // Add the First round key to the state before starting the rounds.
+ 438:.././crypto/tiny-AES128-C/aes.c ****   AddRoundKey(0); 
+ 703              		.loc 1 438 3 view .LVU228
+ 434:.././crypto/tiny-AES128-C/aes.c ****   uint8_t round = 0;
+ 704              		.loc 1 434 1 is_stmt 0 view .LVU229
+ 705 0000 2DE9F84F 		push	{r3, r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 706              	.LCFI5:
+ 707              		.cfi_def_cfa_offset 40
+ 708              		.cfi_offset 3, -40
+ 709              		.cfi_offset 4, -36
+ 710              		.cfi_offset 5, -32
+ 711              		.cfi_offset 6, -28
+ 712              		.cfi_offset 7, -24
+ 713              		.cfi_offset 8, -20
+ 714              		.cfi_offset 9, -16
+ 715              		.cfi_offset 10, -12
+ 716              		.cfi_offset 11, -8
+ 717              		.cfi_offset 14, -4
+ 718              		.loc 1 438 3 view .LVU230
+ 719 0004 0020     		movs	r0, #0
+ 720 0006 FFF7FEFF 		bl	AddRoundKey
+ 721              	.LVL43:
+ 439:.././crypto/tiny-AES128-C/aes.c ****   //for(int i = 0; i<10; i++)asm("nop");
+ 440:.././crypto/tiny-AES128-C/aes.c ****   
+ 441:.././crypto/tiny-AES128-C/aes.c ****   // There will be Nr rounds.
+ 442:.././crypto/tiny-AES128-C/aes.c ****   // The first Nr-1 rounds are identical.
+ 443:.././crypto/tiny-AES128-C/aes.c ****   // These Nr-1 rounds are executed in the loop below.
+ 444:.././crypto/tiny-AES128-C/aes.c ****   for(round = 1; round < Nr; ++round)
+ 722              		.loc 1 444 3 is_stmt 1 view .LVU231
+ 723              		.loc 1 444 18 view .LVU232
+ 724              	.LBB44:
+ 725              	.LBB45:
+ 338:.././crypto/tiny-AES128-C/aes.c ****     Tmp = (*state)[i][0] ^ (*state)[i][1] ^ (*state)[i][2] ^ (*state)[i][3] ;
+ 726              		.loc 1 338 12 is_stmt 0 view .LVU233
+ 727 000a 224F     		ldr	r7, .L44
+ 728              	.LBE45:
+ 729              	.LBE44:
+ 730              		.loc 1 444 13 view .LVU234
+ 731 000c 0124     		movs	r4, #1
+ 732              	.LVL44:
+ 733              	.L41:
+ 445:.././crypto/tiny-AES128-C/aes.c ****   {
+ 446:.././crypto/tiny-AES128-C/aes.c ****     //for(int i = 0; i<10; i++)asm("nop");
+ 447:.././crypto/tiny-AES128-C/aes.c ****     SubBytes();
+ 734              		.loc 1 447 5 is_stmt 1 discriminator 3 view .LVU235
+ 735 000e FFF7FEFF 		bl	SubBytes
+ 736              	.LVL45:
+ 448:.././crypto/tiny-AES128-C/aes.c ****     //for(int i = 0; i<20; i++)asm("nop");
+ 449:.././crypto/tiny-AES128-C/aes.c ****     ShiftRows();
+ 737              		.loc 1 449 5 discriminator 3 view .LVU236
+ 738 0012 FFF7FEFF 		bl	ShiftRows
+ 739              	.LVL46:
+ 450:.././crypto/tiny-AES128-C/aes.c ****     //for(int i = 0; i<20; i++)asm("nop");
+ 451:.././crypto/tiny-AES128-C/aes.c ****     MixColumns();
+ 740              		.loc 1 451 5 discriminator 3 view .LVU237
+ 741              	.LBB47:
+ 742              	.LBI44:
+ 322:.././crypto/tiny-AES128-C/aes.c **** {
+ 743              		.loc 1 322 13 discriminator 3 view .LVU238
+ 744              	.LBB46:
+ 324:.././crypto/tiny-AES128-C/aes.c ****   uint8_t Tmp,Tm,t;
+ 745              		.loc 1 324 3 discriminator 3 view .LVU239
+ 325:.././crypto/tiny-AES128-C/aes.c ****   for(i = 0; i < 4; ++i)
+ 746              		.loc 1 325 3 discriminator 3 view .LVU240
+ 326:.././crypto/tiny-AES128-C/aes.c ****   {  
+ 747              		.loc 1 326 3 discriminator 3 view .LVU241
+ 326:.././crypto/tiny-AES128-C/aes.c ****   {  
+ 748              		.loc 1 326 14 discriminator 3 view .LVU242
+ 749 0016 D7F8B420 		ldr	r2, [r7, #180]
+ 750 001a 02F1100A 		add	r10, r2, #16
+ 751              	.LVL47:
+ 752              	.L40:
+ 338:.././crypto/tiny-AES128-C/aes.c ****     Tmp = (*state)[i][0] ^ (*state)[i][1] ^ (*state)[i][2] ^ (*state)[i][3] ;
+ 753              		.loc 1 338 5 view .LVU243
+ 338:.././crypto/tiny-AES128-C/aes.c ****     Tmp = (*state)[i][0] ^ (*state)[i][1] ^ (*state)[i][2] ^ (*state)[i][3] ;
+ 754              		.loc 1 338 9 is_stmt 0 view .LVU244
+ 755 001e 92F80090 		ldrb	r9, [r2]	@ zero_extendqisi2
+ 756              	.LVL48:
+ 339:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][0] ^ (*state)[i][1] ; Tm = xtime(Tm);  (*state)[i][0] ^= Tm ^ Tmp ;
+ 757              		.loc 1 339 5 is_stmt 1 view .LVU245
+ 339:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][0] ^ (*state)[i][1] ; Tm = xtime(Tm);  (*state)[i][0] ^= Tm ^ Tmp ;
+ 758              		.loc 1 339 39 is_stmt 0 view .LVU246
+ 759 0022 5578     		ldrb	r5, [r2, #1]	@ zero_extendqisi2
+ 339:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][0] ^ (*state)[i][1] ; Tm = xtime(Tm);  (*state)[i][0] ^= Tm ^ Tmp ;
+ 760              		.loc 1 339 56 view .LVU247
+ 761 0024 9178     		ldrb	r1, [r2, #2]	@ zero_extendqisi2
+ 339:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][0] ^ (*state)[i][1] ; Tm = xtime(Tm);  (*state)[i][0] ^= Tm ^ Tmp ;
+ 762              		.loc 1 339 73 view .LVU248
+ 763 0026 92F80380 		ldrb	r8, [r2, #3]	@ zero_extendqisi2
+ 339:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][0] ^ (*state)[i][1] ; Tm = xtime(Tm);  (*state)[i][0] ^= Tm ^ Tmp ;
+ 764              		.loc 1 339 9 view .LVU249
+ 765 002a 89EA0500 		eor	r0, r9, r5
+ 766 002e 81EA080B 		eor	fp, r1, r8
+ 767 0032 8BEA0006 		eor	r6, fp, r0
+ 768              	.LVL49:
+ 340:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][1] ^ (*state)[i][2] ; Tm = xtime(Tm);  (*state)[i][1] ^= Tm ^ Tmp ;
+ 769              		.loc 1 340 5 is_stmt 1 view .LVU250
+ 340:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][1] ^ (*state)[i][2] ; Tm = xtime(Tm);  (*state)[i][1] ^= Tm ^ Tmp ;
+ 770              		.loc 1 340 45 view .LVU251
+ 340:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][1] ^ (*state)[i][2] ; Tm = xtime(Tm);  (*state)[i][1] ^= Tm ^ Tmp ;
+ 771              		.loc 1 340 50 is_stmt 0 view .LVU252
+ 772 0036 FFF7FEFF 		bl	xtime
+ 773              	.LVL50:
+ 340:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][1] ^ (*state)[i][2] ; Tm = xtime(Tm);  (*state)[i][1] ^= Tm ^ Tmp ;
+ 774              		.loc 1 340 62 is_stmt 1 view .LVU253
+ 340:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][1] ^ (*state)[i][2] ; Tm = xtime(Tm);  (*state)[i][1] ^= Tm ^ Tmp ;
+ 775              		.loc 1 340 77 is_stmt 0 view .LVU254
+ 776 003a 89EA0000 		eor	r0, r9, r0
+ 777              	.LVL51:
+ 340:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][1] ^ (*state)[i][2] ; Tm = xtime(Tm);  (*state)[i][1] ^= Tm ^ Tmp ;
+ 778              		.loc 1 340 77 view .LVU255
+ 779 003e 7040     		eors	r0, r0, r6
+ 780 0040 1070     		strb	r0, [r2]
+ 341:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][2] ^ (*state)[i][3] ; Tm = xtime(Tm);  (*state)[i][2] ^= Tm ^ Tmp ;
+ 781              		.loc 1 341 5 is_stmt 1 view .LVU256
+ 782              	.LVL52:
+ 341:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][2] ^ (*state)[i][3] ; Tm = xtime(Tm);  (*state)[i][2] ^= Tm ^ Tmp ;
+ 783              		.loc 1 341 45 view .LVU257
+ 341:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][2] ^ (*state)[i][3] ; Tm = xtime(Tm);  (*state)[i][2] ^= Tm ^ Tmp ;
+ 784              		.loc 1 341 50 is_stmt 0 view .LVU258
+ 785 0042 85EA0100 		eor	r0, r5, r1
+ 786              	.LVL53:
+ 341:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][2] ^ (*state)[i][3] ; Tm = xtime(Tm);  (*state)[i][2] ^= Tm ^ Tmp ;
+ 787              		.loc 1 341 50 view .LVU259
+ 788 0046 FFF7FEFF 		bl	xtime
+ 789              	.LVL54:
+ 341:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][2] ^ (*state)[i][3] ; Tm = xtime(Tm);  (*state)[i][2] ^= Tm ^ Tmp ;
+ 790              		.loc 1 341 62 is_stmt 1 view .LVU260
+ 341:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][2] ^ (*state)[i][3] ; Tm = xtime(Tm);  (*state)[i][2] ^= Tm ^ Tmp ;
+ 791              		.loc 1 341 77 is_stmt 0 view .LVU261
+ 792 004a 4540     		eors	r5, r5, r0
+ 793 004c 7540     		eors	r5, r5, r6
+ 794 004e 5570     		strb	r5, [r2, #1]
+ 342:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][3] ^ t ;        Tm = xtime(Tm);  (*state)[i][3] ^= Tm ^ Tmp ;
+ 795              		.loc 1 342 5 is_stmt 1 view .LVU262
+ 796              	.LVL55:
+ 342:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][3] ^ t ;        Tm = xtime(Tm);  (*state)[i][3] ^= Tm ^ Tmp ;
+ 797              		.loc 1 342 45 view .LVU263
+ 342:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][3] ^ t ;        Tm = xtime(Tm);  (*state)[i][3] ^= Tm ^ Tmp ;
+ 798              		.loc 1 342 50 is_stmt 0 view .LVU264
+ 799 0050 5846     		mov	r0, fp
+ 800 0052 FFF7FEFF 		bl	xtime
+ 801              	.LVL56:
+ 342:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][3] ^ t ;        Tm = xtime(Tm);  (*state)[i][3] ^= Tm ^ Tmp ;
+ 802              		.loc 1 342 62 is_stmt 1 view .LVU265
+ 342:.././crypto/tiny-AES128-C/aes.c ****     Tm  = (*state)[i][3] ^ t ;        Tm = xtime(Tm);  (*state)[i][3] ^= Tm ^ Tmp ;
+ 803              		.loc 1 342 77 is_stmt 0 view .LVU266
+ 804 0056 4140     		eors	r1, r1, r0
+ 805 0058 7140     		eors	r1, r1, r6
+ 806 005a 9170     		strb	r1, [r2, #2]
+ 343:.././crypto/tiny-AES128-C/aes.c ****   }
+ 807              		.loc 1 343 5 is_stmt 1 view .LVU267
+ 808              	.LVL57:
+ 343:.././crypto/tiny-AES128-C/aes.c ****   }
+ 809              		.loc 1 343 39 view .LVU268
+ 343:.././crypto/tiny-AES128-C/aes.c ****   }
+ 810              		.loc 1 343 44 is_stmt 0 view .LVU269
+ 811 005c 89EA0800 		eor	r0, r9, r8
+ 812              	.LVL58:
+ 343:.././crypto/tiny-AES128-C/aes.c ****   }
+ 813              		.loc 1 343 44 view .LVU270
+ 814 0060 FFF7FEFF 		bl	xtime
+ 815              	.LVL59:
+ 343:.././crypto/tiny-AES128-C/aes.c ****   }
+ 816              		.loc 1 343 56 is_stmt 1 view .LVU271
+ 343:.././crypto/tiny-AES128-C/aes.c ****   }
+ 817              		.loc 1 343 71 is_stmt 0 view .LVU272
+ 818 0064 88EA0008 		eor	r8, r8, r0
+ 819 0068 86EA0806 		eor	r6, r6, r8
+ 820              	.LVL60:
+ 343:.././crypto/tiny-AES128-C/aes.c ****   }
+ 821              		.loc 1 343 71 view .LVU273
+ 822 006c D670     		strb	r6, [r2, #3]
+ 326:.././crypto/tiny-AES128-C/aes.c ****   {  
+ 823              		.loc 1 326 21 is_stmt 1 view .LVU274
+ 824              	.LVL61:
+ 326:.././crypto/tiny-AES128-C/aes.c ****   {  
+ 825              		.loc 1 326 14 view .LVU275
+ 326:.././crypto/tiny-AES128-C/aes.c ****   {  
+ 826              		.loc 1 326 3 is_stmt 0 view .LVU276
+ 827 006e 0432     		adds	r2, r2, #4
+ 828              	.LVL62:
+ 326:.././crypto/tiny-AES128-C/aes.c ****   {  
+ 829              		.loc 1 326 3 view .LVU277
+ 830 0070 9245     		cmp	r10, r2
+ 831 0072 D4D1     		bne	.L40
+ 832              	.LVL63:
+ 326:.././crypto/tiny-AES128-C/aes.c ****   {  
+ 833              		.loc 1 326 3 view .LVU278
+ 834              	.LBE46:
+ 835              	.LBE47:
+ 452:.././crypto/tiny-AES128-C/aes.c ****     //for(int i = 0; i<10; i++)asm("nop");
+ 453:.././crypto/tiny-AES128-C/aes.c ****     AddRoundKey(round);
+ 836              		.loc 1 453 5 is_stmt 1 discriminator 3 view .LVU279
+ 837 0074 2046     		mov	r0, r4
+ 444:.././crypto/tiny-AES128-C/aes.c ****   {
+ 838              		.loc 1 444 30 is_stmt 0 discriminator 3 view .LVU280
+ 839 0076 0134     		adds	r4, r4, #1
+ 840              	.LVL64:
+ 444:.././crypto/tiny-AES128-C/aes.c ****   {
+ 841              		.loc 1 444 30 discriminator 3 view .LVU281
+ 842 0078 E4B2     		uxtb	r4, r4
+ 843              		.loc 1 453 5 discriminator 3 view .LVU282
+ 844 007a FFF7FEFF 		bl	AddRoundKey
+ 845              	.LVL65:
+ 444:.././crypto/tiny-AES128-C/aes.c ****   {
+ 846              		.loc 1 444 30 is_stmt 1 discriminator 3 view .LVU283
+ 444:.././crypto/tiny-AES128-C/aes.c ****   {
+ 847              		.loc 1 444 18 discriminator 3 view .LVU284
+ 444:.././crypto/tiny-AES128-C/aes.c ****   {
+ 848              		.loc 1 444 3 is_stmt 0 discriminator 3 view .LVU285
+ 849 007e 0A2C     		cmp	r4, #10
+ 850 0080 C5D1     		bne	.L41
+ 454:.././crypto/tiny-AES128-C/aes.c ****     //for(int i = 0; i<10; i++)asm("nop");
+ 455:.././crypto/tiny-AES128-C/aes.c ****   }
+ 456:.././crypto/tiny-AES128-C/aes.c ****   
+ 457:.././crypto/tiny-AES128-C/aes.c ****   // The last round is given below.
+ 458:.././crypto/tiny-AES128-C/aes.c ****   // The MixColumns function is not here in the last round.
+ 459:.././crypto/tiny-AES128-C/aes.c ****   SubBytes();
+ 851              		.loc 1 459 3 is_stmt 1 view .LVU286
+ 852 0082 FFF7FEFF 		bl	SubBytes
+ 853              	.LVL66:
+ 460:.././crypto/tiny-AES128-C/aes.c ****   ShiftRows();
+ 854              		.loc 1 460 3 view .LVU287
+ 855 0086 FFF7FEFF 		bl	ShiftRows
+ 856              	.LVL67:
+ 461:.././crypto/tiny-AES128-C/aes.c ****   AddRoundKey(Nr);
+ 857              		.loc 1 461 3 view .LVU288
+ 858 008a 2046     		mov	r0, r4
+ 462:.././crypto/tiny-AES128-C/aes.c **** }
+ 859              		.loc 1 462 1 is_stmt 0 view .LVU289
+ 860 008c BDE8F84F 		pop	{r3, r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 861              	.LCFI6:
+ 862              		.cfi_restore 14
+ 863              		.cfi_restore 11
+ 864              		.cfi_restore 10
+ 865              		.cfi_restore 9
+ 866              		.cfi_restore 8
+ 867              		.cfi_restore 7
+ 868              		.cfi_restore 6
+ 869              		.cfi_restore 5
+ 870              		.cfi_restore 4
+ 871              		.cfi_restore 3
+ 872              		.cfi_def_cfa_offset 0
+ 873              	.LVL68:
+ 461:.././crypto/tiny-AES128-C/aes.c ****   AddRoundKey(Nr);
+ 874              		.loc 1 461 3 view .LVU290
+ 875 0090 FFF7FEBF 		b	AddRoundKey
+ 876              	.LVL69:
+ 877              	.L45:
+ 461:.././crypto/tiny-AES128-C/aes.c ****   AddRoundKey(Nr);
+ 878              		.loc 1 461 3 view .LVU291
+ 879              		.align	2
+ 880              	.L44:
+ 881 0094 00000000 		.word	.LANCHOR0
+ 882              		.cfi_endproc
+ 883              	.LFE11:
+ 885              		.section	.text.AES128_ECB_indp_setkey,"ax",%progbits
+ 886              		.align	1
+ 887              		.global	AES128_ECB_indp_setkey
+ 888              		.syntax unified
+ 889              		.thumb
+ 890              		.thumb_func
+ 891              		.fpu softvfp
+ 893              	AES128_ECB_indp_setkey:
+ 894              	.LVL70:
+ 895              	.LFB14:
+ 463:.././crypto/tiny-AES128-C/aes.c **** 
+ 464:.././crypto/tiny-AES128-C/aes.c **** static void InvCipher(void)
+ 465:.././crypto/tiny-AES128-C/aes.c **** {
+ 466:.././crypto/tiny-AES128-C/aes.c ****   uint8_t round=0;
+ 467:.././crypto/tiny-AES128-C/aes.c **** 
+ 468:.././crypto/tiny-AES128-C/aes.c ****   // Add the First round key to the state before starting the rounds.
+ 469:.././crypto/tiny-AES128-C/aes.c ****   AddRoundKey(Nr); 
+ 470:.././crypto/tiny-AES128-C/aes.c **** 
+ 471:.././crypto/tiny-AES128-C/aes.c ****   // There will be Nr rounds.
+ 472:.././crypto/tiny-AES128-C/aes.c ****   // The first Nr-1 rounds are identical.
+ 473:.././crypto/tiny-AES128-C/aes.c ****   // These Nr-1 rounds are executed in the loop below.
+ 474:.././crypto/tiny-AES128-C/aes.c ****   for(round=Nr-1;round>0;round--)
+ 475:.././crypto/tiny-AES128-C/aes.c ****   {
+ 476:.././crypto/tiny-AES128-C/aes.c ****     InvShiftRows();
+ 477:.././crypto/tiny-AES128-C/aes.c ****     InvSubBytes();
+ 478:.././crypto/tiny-AES128-C/aes.c ****     AddRoundKey(round);
+ 479:.././crypto/tiny-AES128-C/aes.c ****     InvMixColumns();
+ 480:.././crypto/tiny-AES128-C/aes.c ****   }
+ 481:.././crypto/tiny-AES128-C/aes.c ****   
+ 482:.././crypto/tiny-AES128-C/aes.c ****   // The last round is given below.
+ 483:.././crypto/tiny-AES128-C/aes.c ****   // The MixColumns function is not here in the last round.
+ 484:.././crypto/tiny-AES128-C/aes.c ****   InvShiftRows();
+ 485:.././crypto/tiny-AES128-C/aes.c ****   InvSubBytes();
+ 486:.././crypto/tiny-AES128-C/aes.c ****   AddRoundKey(0);
+ 487:.././crypto/tiny-AES128-C/aes.c **** }
+ 488:.././crypto/tiny-AES128-C/aes.c **** 
+ 489:.././crypto/tiny-AES128-C/aes.c **** static void BlockCopy(uint8_t* output, const uint8_t* input)
+ 490:.././crypto/tiny-AES128-C/aes.c **** {
+ 491:.././crypto/tiny-AES128-C/aes.c ****   uint8_t i;
+ 492:.././crypto/tiny-AES128-C/aes.c ****   for (i=0;i<KEYLEN;++i)
+ 493:.././crypto/tiny-AES128-C/aes.c ****   {
+ 494:.././crypto/tiny-AES128-C/aes.c ****     output[i] = input[i];
+ 495:.././crypto/tiny-AES128-C/aes.c ****   }
+ 496:.././crypto/tiny-AES128-C/aes.c **** }
+ 497:.././crypto/tiny-AES128-C/aes.c **** 
+ 498:.././crypto/tiny-AES128-C/aes.c **** 
+ 499:.././crypto/tiny-AES128-C/aes.c **** 
+ 500:.././crypto/tiny-AES128-C/aes.c **** /*****************************************************************************/
+ 501:.././crypto/tiny-AES128-C/aes.c **** /* Public functions:                                                         */
+ 502:.././crypto/tiny-AES128-C/aes.c **** /*****************************************************************************/
+ 503:.././crypto/tiny-AES128-C/aes.c **** 
+ 504:.././crypto/tiny-AES128-C/aes.c **** void AES128_ECB_indp_setkey(uint8_t* key)
+ 505:.././crypto/tiny-AES128-C/aes.c **** {
+ 896              		.loc 1 505 1 is_stmt 1 view -0
+ 897              		.cfi_startproc
+ 898              		@ args = 0, pretend = 0, frame = 0
+ 899              		@ frame_needed = 0, uses_anonymous_args = 0
+ 900              		@ link register save eliminated.
+ 506:.././crypto/tiny-AES128-C/aes.c ****   Key = key;
+ 901              		.loc 1 506 3 view .LVU293
+ 902              		.loc 1 506 7 is_stmt 0 view .LVU294
+ 903 0000 014B     		ldr	r3, .L47
+ 904 0002 1860     		str	r0, [r3]
+ 507:.././crypto/tiny-AES128-C/aes.c ****   KeyExpansion();
+ 905              		.loc 1 507 3 is_stmt 1 view .LVU295
+ 906 0004 FFF7FEBF 		b	KeyExpansion
+ 907              	.LVL71:
+ 908              	.L48:
+ 909              		.loc 1 507 3 is_stmt 0 view .LVU296
+ 910              		.align	2
+ 911              	.L47:
+ 912 0008 00000000 		.word	.LANCHOR0
+ 913              		.cfi_endproc
+ 914              	.LFE14:
+ 916              		.section	.text.AES128_ECB_indp_crypto,"ax",%progbits
+ 917              		.align	1
+ 918              		.global	AES128_ECB_indp_crypto
+ 919              		.syntax unified
+ 920              		.thumb
+ 921              		.thumb_func
+ 922              		.fpu softvfp
+ 924              	AES128_ECB_indp_crypto:
+ 925              	.LVL72:
+ 926              	.LFB15:
+ 508:.././crypto/tiny-AES128-C/aes.c **** }
+ 509:.././crypto/tiny-AES128-C/aes.c **** 
+ 510:.././crypto/tiny-AES128-C/aes.c **** void AES128_ECB_indp_crypto(uint8_t* input)
+ 511:.././crypto/tiny-AES128-C/aes.c **** {
+ 927              		.loc 1 511 1 is_stmt 1 view -0
+ 928              		.cfi_startproc
+ 929              		@ args = 0, pretend = 0, frame = 0
+ 930              		@ frame_needed = 0, uses_anonymous_args = 0
+ 931              		@ link register save eliminated.
+ 512:.././crypto/tiny-AES128-C/aes.c ****   state = (state_t*)input;
+ 932              		.loc 1 512 3 view .LVU298
+ 933              		.loc 1 512 9 is_stmt 0 view .LVU299
+ 934 0000 024B     		ldr	r3, .L50
+ 935 0002 C3F8B400 		str	r0, [r3, #180]
+ 513:.././crypto/tiny-AES128-C/aes.c ****   //BlockCopy(input_save, input);
+ 514:.././crypto/tiny-AES128-C/aes.c ****   Cipher();
+ 936              		.loc 1 514 3 is_stmt 1 view .LVU300
+ 937 0006 FFF7FEBF 		b	Cipher
+ 938              	.LVL73:
+ 939              	.L51:
+ 940              		.loc 1 514 3 is_stmt 0 view .LVU301
+ 941 000a 00BF     		.align	2
+ 942              	.L50:
+ 943 000c 00000000 		.word	.LANCHOR0
+ 944              		.cfi_endproc
+ 945              	.LFE15:
+ 947              		.section	.text.AES128_ECB_encrypt,"ax",%progbits
+ 948              		.align	1
+ 949              		.global	AES128_ECB_encrypt
+ 950              		.syntax unified
+ 951              		.thumb
+ 952              		.thumb_func
+ 953              		.fpu softvfp
+ 955              	AES128_ECB_encrypt:
+ 956              	.LVL74:
+ 957              	.LFB16:
+ 515:.././crypto/tiny-AES128-C/aes.c **** }
+ 516:.././crypto/tiny-AES128-C/aes.c **** 
+ 517:.././crypto/tiny-AES128-C/aes.c **** void AES128_ECB_encrypt(uint8_t* input, uint8_t* key, uint8_t* output)
+ 518:.././crypto/tiny-AES128-C/aes.c **** {
+ 958              		.loc 1 518 1 is_stmt 1 view -0
+ 959              		.cfi_startproc
+ 960              		@ args = 0, pretend = 0, frame = 0
+ 961              		@ frame_needed = 0, uses_anonymous_args = 0
+ 519:.././crypto/tiny-AES128-C/aes.c ****   // Copy input to output, and work in-memory on output
+ 520:.././crypto/tiny-AES128-C/aes.c ****   BlockCopy(output, input);
+ 962              		.loc 1 520 3 view .LVU303
+ 963              	.LBB50:
+ 964              	.LBI50:
+ 489:.././crypto/tiny-AES128-C/aes.c **** {
+ 965              		.loc 1 489 13 view .LVU304
+ 966              	.LBB51:
+ 491:.././crypto/tiny-AES128-C/aes.c ****   for (i=0;i<KEYLEN;++i)
+ 967              		.loc 1 491 3 view .LVU305
+ 492:.././crypto/tiny-AES128-C/aes.c ****   {
+ 968              		.loc 1 492 3 view .LVU306
+ 492:.././crypto/tiny-AES128-C/aes.c ****   {
+ 969              		.loc 1 492 12 view .LVU307
+ 970              	.LBE51:
+ 971              	.LBE50:
+ 518:.././crypto/tiny-AES128-C/aes.c ****   // Copy input to output, and work in-memory on output
+ 972              		.loc 1 518 1 is_stmt 0 view .LVU308
+ 973 0000 38B5     		push	{r3, r4, r5, lr}
+ 974              	.LCFI7:
+ 975              		.cfi_def_cfa_offset 16
+ 976              		.cfi_offset 3, -16
+ 977              		.cfi_offset 4, -12
+ 978              		.cfi_offset 5, -8
+ 979              		.cfi_offset 14, -4
+ 980 0002 431E     		subs	r3, r0, #1
+ 981 0004 541E     		subs	r4, r2, #1
+ 982 0006 0F30     		adds	r0, r0, #15
+ 983              	.LVL75:
+ 984              	.L53:
+ 985              	.LBB53:
+ 986              	.LBB52:
+ 494:.././crypto/tiny-AES128-C/aes.c ****   }
+ 987              		.loc 1 494 5 is_stmt 1 view .LVU309
+ 494:.././crypto/tiny-AES128-C/aes.c ****   }
+ 988              		.loc 1 494 22 is_stmt 0 view .LVU310
+ 989 0008 13F8015F 		ldrb	r5, [r3, #1]!	@ zero_extendqisi2
+ 990              	.LVL76:
+ 494:.././crypto/tiny-AES128-C/aes.c ****   }
+ 991              		.loc 1 494 15 view .LVU311
+ 992 000c 04F8015F 		strb	r5, [r4, #1]!
+ 492:.././crypto/tiny-AES128-C/aes.c ****   {
+ 993              		.loc 1 492 21 is_stmt 1 view .LVU312
+ 994              	.LVL77:
+ 492:.././crypto/tiny-AES128-C/aes.c ****   {
+ 995              		.loc 1 492 12 view .LVU313
+ 492:.././crypto/tiny-AES128-C/aes.c ****   {
+ 996              		.loc 1 492 3 is_stmt 0 view .LVU314
+ 997 0010 8342     		cmp	r3, r0
+ 998 0012 F9D1     		bne	.L53
+ 999              	.LVL78:
+ 492:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1000              		.loc 1 492 3 view .LVU315
+ 1001              	.LBE52:
+ 1002              	.LBE53:
+ 521:.././crypto/tiny-AES128-C/aes.c ****   state = (state_t*)output;
+ 1003              		.loc 1 521 3 is_stmt 1 view .LVU316
+ 1004              		.loc 1 521 9 is_stmt 0 view .LVU317
+ 1005 0014 044B     		ldr	r3, .L55
+ 1006 0016 C3F8B420 		str	r2, [r3, #180]
+ 522:.././crypto/tiny-AES128-C/aes.c **** 
+ 523:.././crypto/tiny-AES128-C/aes.c ****   Key = key;
+ 1007              		.loc 1 523 3 is_stmt 1 view .LVU318
+ 1008              		.loc 1 523 7 is_stmt 0 view .LVU319
+ 1009 001a 1960     		str	r1, [r3]
+ 524:.././crypto/tiny-AES128-C/aes.c ****   KeyExpansion();
+ 1010              		.loc 1 524 3 is_stmt 1 view .LVU320
+ 1011 001c FFF7FEFF 		bl	KeyExpansion
+ 1012              	.LVL79:
+ 525:.././crypto/tiny-AES128-C/aes.c **** 
+ 526:.././crypto/tiny-AES128-C/aes.c ****   // The next function call encrypts the PlainText with the Key using AES algorithm.
+ 527:.././crypto/tiny-AES128-C/aes.c ****   Cipher();
+ 1013              		.loc 1 527 3 view .LVU321
+ 528:.././crypto/tiny-AES128-C/aes.c **** }
+ 1014              		.loc 1 528 1 is_stmt 0 view .LVU322
+ 1015 0020 BDE83840 		pop	{r3, r4, r5, lr}
+ 1016              	.LCFI8:
+ 1017              		.cfi_restore 14
+ 1018              		.cfi_restore 5
+ 1019              		.cfi_restore 4
+ 1020              		.cfi_restore 3
+ 1021              		.cfi_def_cfa_offset 0
+ 527:.././crypto/tiny-AES128-C/aes.c **** }
+ 1022              		.loc 1 527 3 view .LVU323
+ 1023 0024 FFF7FEBF 		b	Cipher
+ 1024              	.LVL80:
+ 1025              	.L56:
+ 1026              		.align	2
+ 1027              	.L55:
+ 1028 0028 00000000 		.word	.LANCHOR0
+ 1029              		.cfi_endproc
+ 1030              	.LFE16:
+ 1032              		.section	.text.AES128_ECB_decrypt,"ax",%progbits
+ 1033              		.align	1
+ 1034              		.global	AES128_ECB_decrypt
+ 1035              		.syntax unified
+ 1036              		.thumb
+ 1037              		.thumb_func
+ 1038              		.fpu softvfp
+ 1040              	AES128_ECB_decrypt:
+ 1041              	.LVL81:
+ 1042              	.LFB17:
+ 529:.././crypto/tiny-AES128-C/aes.c **** 
+ 530:.././crypto/tiny-AES128-C/aes.c **** void AES128_ECB_decrypt(uint8_t* input, uint8_t* key, uint8_t *output)
+ 531:.././crypto/tiny-AES128-C/aes.c **** {
+ 1043              		.loc 1 531 1 is_stmt 1 view -0
+ 1044              		.cfi_startproc
+ 1045              		@ args = 0, pretend = 0, frame = 40
+ 1046              		@ frame_needed = 0, uses_anonymous_args = 0
+ 532:.././crypto/tiny-AES128-C/aes.c ****   // Copy input to output, and work in-memory on output
+ 533:.././crypto/tiny-AES128-C/aes.c ****   BlockCopy(output, input);
+ 1047              		.loc 1 533 3 view .LVU325
+ 1048              	.LBB60:
+ 1049              	.LBI60:
+ 489:.././crypto/tiny-AES128-C/aes.c **** {
+ 1050              		.loc 1 489 13 view .LVU326
+ 1051              	.LBB61:
+ 491:.././crypto/tiny-AES128-C/aes.c ****   for (i=0;i<KEYLEN;++i)
+ 1052              		.loc 1 491 3 view .LVU327
+ 492:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1053              		.loc 1 492 3 view .LVU328
+ 492:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1054              		.loc 1 492 12 view .LVU329
+ 1055              	.LBE61:
+ 1056              	.LBE60:
+ 531:.././crypto/tiny-AES128-C/aes.c ****   // Copy input to output, and work in-memory on output
+ 1057              		.loc 1 531 1 is_stmt 0 view .LVU330
+ 1058 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 1059              	.LCFI9:
+ 1060              		.cfi_def_cfa_offset 36
+ 1061              		.cfi_offset 4, -36
+ 1062              		.cfi_offset 5, -32
+ 1063              		.cfi_offset 6, -28
+ 1064              		.cfi_offset 7, -24
+ 1065              		.cfi_offset 8, -20
+ 1066              		.cfi_offset 9, -16
+ 1067              		.cfi_offset 10, -12
+ 1068              		.cfi_offset 11, -8
+ 1069              		.cfi_offset 14, -4
+ 1070 0004 431E     		subs	r3, r0, #1
+ 1071 0006 9046     		mov	r8, r2
+ 1072 0008 8BB0     		sub	sp, sp, #44
+ 1073              	.LCFI10:
+ 1074              		.cfi_def_cfa_offset 80
+ 1075 000a 013A     		subs	r2, r2, #1
+ 1076              	.LVL82:
+ 531:.././crypto/tiny-AES128-C/aes.c ****   // Copy input to output, and work in-memory on output
+ 1077              		.loc 1 531 1 view .LVU331
+ 1078 000c 0F30     		adds	r0, r0, #15
+ 1079              	.LVL83:
+ 1080              	.L58:
+ 1081              	.LBB63:
+ 1082              	.LBB62:
+ 494:.././crypto/tiny-AES128-C/aes.c ****   }
+ 1083              		.loc 1 494 5 is_stmt 1 view .LVU332
+ 494:.././crypto/tiny-AES128-C/aes.c ****   }
+ 1084              		.loc 1 494 22 is_stmt 0 view .LVU333
+ 1085 000e 13F8014F 		ldrb	r4, [r3, #1]!	@ zero_extendqisi2
+ 1086              	.LVL84:
+ 494:.././crypto/tiny-AES128-C/aes.c ****   }
+ 1087              		.loc 1 494 15 view .LVU334
+ 1088 0012 02F8014F 		strb	r4, [r2, #1]!
+ 492:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1089              		.loc 1 492 21 is_stmt 1 view .LVU335
+ 1090              	.LVL85:
+ 492:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1091              		.loc 1 492 12 view .LVU336
+ 492:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1092              		.loc 1 492 3 is_stmt 0 view .LVU337
+ 1093 0016 9842     		cmp	r0, r3
+ 1094 0018 F9D1     		bne	.L58
+ 1095              	.LVL86:
+ 492:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1096              		.loc 1 492 3 view .LVU338
+ 1097              	.LBE62:
+ 1098              	.LBE63:
+ 534:.././crypto/tiny-AES128-C/aes.c ****   state = (state_t*)output;
+ 1099              		.loc 1 534 3 is_stmt 1 view .LVU339
+ 1100              		.loc 1 534 9 is_stmt 0 view .LVU340
+ 1101 001a 564B     		ldr	r3, .L64
+ 1102 001c C3F8B480 		str	r8, [r3, #180]
+ 535:.././crypto/tiny-AES128-C/aes.c **** 
+ 536:.././crypto/tiny-AES128-C/aes.c ****   // The KeyExpansion routine must be called before encryption.
+ 537:.././crypto/tiny-AES128-C/aes.c ****   Key = key;
+ 1103              		.loc 1 537 3 is_stmt 1 view .LVU341
+ 1104              		.loc 1 537 7 is_stmt 0 view .LVU342
+ 1105 0020 1960     		str	r1, [r3]
+ 538:.././crypto/tiny-AES128-C/aes.c ****   KeyExpansion();
+ 1106              		.loc 1 538 3 is_stmt 1 view .LVU343
+ 1107 0022 FFF7FEFF 		bl	KeyExpansion
+ 1108              	.LVL87:
+ 539:.././crypto/tiny-AES128-C/aes.c **** 
+ 540:.././crypto/tiny-AES128-C/aes.c ****   InvCipher();
+ 1109              		.loc 1 540 3 view .LVU344
+ 1110              	.LBB64:
+ 1111              	.LBI64:
+ 464:.././crypto/tiny-AES128-C/aes.c **** {
+ 1112              		.loc 1 464 13 view .LVU345
+ 1113              	.LBB65:
+ 466:.././crypto/tiny-AES128-C/aes.c **** 
+ 1114              		.loc 1 466 3 view .LVU346
+ 469:.././crypto/tiny-AES128-C/aes.c **** 
+ 1115              		.loc 1 469 3 view .LVU347
+ 1116 0026 0A20     		movs	r0, #10
+ 1117 0028 FFF7FEFF 		bl	AddRoundKey
+ 1118              	.LVL88:
+ 474:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1119              		.loc 1 474 3 view .LVU348
+ 474:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1120              		.loc 1 474 18 view .LVU349
+ 1121 002c 08F11003 		add	r3, r8, #16
+ 474:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1122              		.loc 1 474 12 is_stmt 0 view .LVU350
+ 1123 0030 0927     		movs	r7, #9
+ 1124 0032 0893     		str	r3, [sp, #32]
+ 1125              	.LVL89:
+ 1126              	.L60:
+ 476:.././crypto/tiny-AES128-C/aes.c ****     InvSubBytes();
+ 1127              		.loc 1 476 5 is_stmt 1 view .LVU351
+ 1128 0034 FFF7FEFF 		bl	InvShiftRows
+ 1129              	.LVL90:
+ 477:.././crypto/tiny-AES128-C/aes.c ****     AddRoundKey(round);
+ 1130              		.loc 1 477 5 view .LVU352
+ 1131 0038 FFF7FEFF 		bl	InvSubBytes
+ 1132              	.LVL91:
+ 478:.././crypto/tiny-AES128-C/aes.c ****     InvMixColumns();
+ 1133              		.loc 1 478 5 view .LVU353
+ 1134 003c 3846     		mov	r0, r7
+ 1135 003e FFF7FEFF 		bl	AddRoundKey
+ 1136              	.LVL92:
+ 479:.././crypto/tiny-AES128-C/aes.c ****   }
+ 1137              		.loc 1 479 5 view .LVU354
+ 1138              	.LBB66:
+ 1139              	.LBI66:
+ 370:.././crypto/tiny-AES128-C/aes.c **** {
+ 1140              		.loc 1 370 13 view .LVU355
+ 1141              	.LBB67:
+ 372:.././crypto/tiny-AES128-C/aes.c ****   uint8_t a,b,c,d;
+ 1142              		.loc 1 372 3 view .LVU356
+ 373:.././crypto/tiny-AES128-C/aes.c ****   for(i=0;i<4;++i)
+ 1143              		.loc 1 373 3 view .LVU357
+ 374:.././crypto/tiny-AES128-C/aes.c ****   { 
+ 1144              		.loc 1 374 3 view .LVU358
+ 374:.././crypto/tiny-AES128-C/aes.c ****   { 
+ 1145              		.loc 1 374 11 view .LVU359
+ 1146 0042 4446     		mov	r4, r8
+ 1147              	.LVL93:
+ 1148              	.L59:
+ 376:.././crypto/tiny-AES128-C/aes.c ****     b = (*state)[i][1];
+ 1149              		.loc 1 376 5 view .LVU360
+ 376:.././crypto/tiny-AES128-C/aes.c ****     b = (*state)[i][1];
+ 1150              		.loc 1 376 7 is_stmt 0 view .LVU361
+ 1151 0044 94F800A0 		ldrb	r10, [r4]	@ zero_extendqisi2
+ 1152              	.LVL94:
+ 377:.././crypto/tiny-AES128-C/aes.c ****     c = (*state)[i][2];
+ 1153              		.loc 1 377 5 is_stmt 1 view .LVU362
+ 378:.././crypto/tiny-AES128-C/aes.c ****     d = (*state)[i][3];
+ 1154              		.loc 1 378 7 is_stmt 0 view .LVU363
+ 1155 0048 A378     		ldrb	r3, [r4, #2]	@ zero_extendqisi2
+ 1156 004a 0093     		str	r3, [sp]
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1157              		.loc 1 381 22 view .LVU364
+ 1158 004c 5046     		mov	r0, r10
+ 379:.././crypto/tiny-AES128-C/aes.c **** 
+ 1159              		.loc 1 379 7 view .LVU365
+ 1160 004e E378     		ldrb	r3, [r4, #3]	@ zero_extendqisi2
+ 1161 0050 0693     		str	r3, [sp, #24]
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1162              		.loc 1 381 22 view .LVU366
+ 1163 0052 FFF7FEFF 		bl	xtime
+ 1164              	.LVL95:
+ 1165 0056 0190     		str	r0, [sp, #4]
+ 1166 0058 FFF7FEFF 		bl	xtime
+ 1167              	.LVL96:
+ 1168 005c 0290     		str	r0, [sp, #8]
+ 1169 005e FFF7FEFF 		bl	xtime
+ 1170              	.LVL97:
+ 377:.././crypto/tiny-AES128-C/aes.c ****     c = (*state)[i][2];
+ 1171              		.loc 1 377 7 view .LVU367
+ 1172 0062 94F80190 		ldrb	r9, [r4, #1]	@ zero_extendqisi2
+ 1173              	.LVL98:
+ 378:.././crypto/tiny-AES128-C/aes.c ****     d = (*state)[i][3];
+ 1174              		.loc 1 378 5 is_stmt 1 view .LVU368
+ 379:.././crypto/tiny-AES128-C/aes.c **** 
+ 1175              		.loc 1 379 5 view .LVU369
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1176              		.loc 1 381 5 view .LVU370
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1177              		.loc 1 381 22 is_stmt 0 view .LVU371
+ 1178 0066 8346     		mov	fp, r0
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1179              		.loc 1 381 42 view .LVU372
+ 1180 0068 4846     		mov	r0, r9
+ 1181 006a FFF7FEFF 		bl	xtime
+ 1182              	.LVL99:
+ 1183 006e 0146     		mov	r1, r0
+ 1184 0070 FFF7FEFF 		bl	xtime
+ 1185              	.LVL100:
+ 1186 0074 0390     		str	r0, [sp, #12]
+ 1187 0076 FFF7FEFF 		bl	xtime
+ 1188              	.LVL101:
+ 1189 007a 0646     		mov	r6, r0
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1190              		.loc 1 381 62 view .LVU373
+ 1191 007c 0098     		ldr	r0, [sp]
+ 1192 007e FFF7FEFF 		bl	xtime
+ 1193              	.LVL102:
+ 1194 0082 0490     		str	r0, [sp, #16]
+ 1195 0084 FFF7FEFF 		bl	xtime
+ 1196              	.LVL103:
+ 1197 0088 0590     		str	r0, [sp, #20]
+ 1198 008a FFF7FEFF 		bl	xtime
+ 1199              	.LVL104:
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1200              		.loc 1 381 82 view .LVU374
+ 1201 008e 069B     		ldr	r3, [sp, #24]
+ 1202 0090 0993     		str	r3, [sp, #36]
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1203              		.loc 1 381 62 view .LVU375
+ 1204 0092 0546     		mov	r5, r0
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1205              		.loc 1 381 82 view .LVU376
+ 1206 0094 1846     		mov	r0, r3
+ 1207 0096 FFF7FEFF 		bl	xtime
+ 1208              	.LVL105:
+ 1209 009a 0690     		str	r0, [sp, #24]
+ 1210              	.LVL106:
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1211              		.loc 1 381 82 view .LVU377
+ 1212 009c FFF7FEFF 		bl	xtime
+ 1213              	.LVL107:
+ 1214 00a0 0790     		str	r0, [sp, #28]
+ 1215 00a2 FFF7FEFF 		bl	xtime
+ 1216              	.LVL108:
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1217              		.loc 1 381 80 view .LVU378
+ 1218 00a6 DDE90132 		ldrd	r3, r2, [sp, #4]
+ 1219 00aa 83EA020C 		eor	ip, r3, r2
+ 1220 00ae 8BEA0C0C 		eor	ip, fp, ip
+ 382:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][2] = Multiply(a, 0x0d) ^ Multiply(b, 0x09) ^ Multiply(c, 0x0e) ^ Multiply(d, 0x0b);
+ 1221              		.loc 1 382 80 view .LVU379
+ 1222 00b2 039A     		ldr	r2, [sp, #12]
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1223              		.loc 1 381 80 view .LVU380
+ 1224 00b4 059B     		ldr	r3, [sp, #20]
+ 1225 00b6 81EA0C0C 		eor	ip, r1, ip
+ 382:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][2] = Multiply(a, 0x0d) ^ Multiply(b, 0x09) ^ Multiply(c, 0x0e) ^ Multiply(d, 0x0b);
+ 1226              		.loc 1 382 80 view .LVU381
+ 1227 00ba 8BEA0101 		eor	r1, fp, r1
+ 1228 00be 5140     		eors	r1, r1, r2
+ 1229 00c0 049A     		ldr	r2, [sp, #16]
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1230              		.loc 1 381 80 view .LVU382
+ 1231 00c2 86EA0C0C 		eor	ip, r6, ip
+ 382:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][2] = Multiply(a, 0x0d) ^ Multiply(b, 0x09) ^ Multiply(c, 0x0e) ^ Multiply(d, 0x0b);
+ 1232              		.loc 1 382 80 view .LVU383
+ 1233 00c6 7140     		eors	r1, r1, r6
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1234              		.loc 1 381 80 view .LVU384
+ 1235 00c8 83EA0C0C 		eor	ip, r3, ip
+ 382:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][2] = Multiply(a, 0x0d) ^ Multiply(b, 0x09) ^ Multiply(c, 0x0e) ^ Multiply(d, 0x0b);
+ 1236              		.loc 1 382 80 view .LVU385
+ 1237 00cc 5140     		eors	r1, r1, r2
+ 1238 00ce 079A     		ldr	r2, [sp, #28]
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1239              		.loc 1 381 80 view .LVU386
+ 1240 00d0 009B     		ldr	r3, [sp]
+ 1241 00d2 85EA0C0C 		eor	ip, r5, ip
+ 382:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][2] = Multiply(a, 0x0d) ^ Multiply(b, 0x09) ^ Multiply(c, 0x0e) ^ Multiply(d, 0x0b);
+ 1242              		.loc 1 382 80 view .LVU387
+ 1243 00d6 6940     		eors	r1, r1, r5
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1244              		.loc 1 381 80 view .LVU388
+ 1245 00d8 80EA0C0C 		eor	ip, r0, ip
+ 382:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][2] = Multiply(a, 0x0d) ^ Multiply(b, 0x09) ^ Multiply(c, 0x0e) ^ Multiply(d, 0x0b);
+ 1246              		.loc 1 382 80 view .LVU389
+ 1247 00dc 5140     		eors	r1, r1, r2
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1248              		.loc 1 381 80 view .LVU390
+ 1249 00de 89EA0C0C 		eor	ip, r9, ip
+ 382:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][2] = Multiply(a, 0x0d) ^ Multiply(b, 0x09) ^ Multiply(c, 0x0e) ^ Multiply(d, 0x0b);
+ 1250              		.loc 1 382 80 view .LVU391
+ 1251 00e2 009A     		ldr	r2, [sp]
+ 1252 00e4 4140     		eors	r1, r1, r0
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1253              		.loc 1 381 80 view .LVU392
+ 1254 00e6 83EA0C0C 		eor	ip, r3, ip
+ 382:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][2] = Multiply(a, 0x0d) ^ Multiply(b, 0x09) ^ Multiply(c, 0x0e) ^ Multiply(d, 0x0b);
+ 1255              		.loc 1 382 80 view .LVU393
+ 1256 00ea 8AEA0101 		eor	r1, r10, r1
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1257              		.loc 1 381 80 view .LVU394
+ 1258 00ee 099B     		ldr	r3, [sp, #36]
+ 382:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][2] = Multiply(a, 0x0d) ^ Multiply(b, 0x09) ^ Multiply(c, 0x0e) ^ Multiply(d, 0x0b);
+ 1259              		.loc 1 382 80 view .LVU395
+ 1260 00f0 5140     		eors	r1, r1, r2
+ 383:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][3] = Multiply(a, 0x0b) ^ Multiply(b, 0x0d) ^ Multiply(c, 0x09) ^ Multiply(d, 0x0e);
+ 1261              		.loc 1 383 80 view .LVU396
+ 1262 00f2 029A     		ldr	r2, [sp, #8]
+ 382:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][2] = Multiply(a, 0x0d) ^ Multiply(b, 0x09) ^ Multiply(c, 0x0e) ^ Multiply(d, 0x0b);
+ 1263              		.loc 1 382 80 view .LVU397
+ 1264 00f4 5940     		eors	r1, r1, r3
+ 382:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][2] = Multiply(a, 0x0d) ^ Multiply(b, 0x09) ^ Multiply(c, 0x0e) ^ Multiply(d, 0x0b);
+ 1265              		.loc 1 382 20 view .LVU398
+ 1266 00f6 6170     		strb	r1, [r4, #1]
+ 383:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][3] = Multiply(a, 0x0b) ^ Multiply(b, 0x0d) ^ Multiply(c, 0x09) ^ Multiply(d, 0x0e);
+ 1267              		.loc 1 383 80 view .LVU399
+ 1268 00f8 82EA0B01 		eor	r1, r2, fp
+ 1269 00fc 049A     		ldr	r2, [sp, #16]
+ 1270 00fe 7140     		eors	r1, r1, r6
+ 1271 0100 5140     		eors	r1, r1, r2
+ 1272 0102 059A     		ldr	r2, [sp, #20]
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1273              		.loc 1 381 80 view .LVU400
+ 1274 0104 83EA0C0C 		eor	ip, r3, ip
+ 381:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][1] = Multiply(a, 0x09) ^ Multiply(b, 0x0e) ^ Multiply(c, 0x0b) ^ Multiply(d, 0x0d);
+ 1275              		.loc 1 381 20 view .LVU401
+ 1276 0108 84F800C0 		strb	ip, [r4]
+ 382:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][2] = Multiply(a, 0x0d) ^ Multiply(b, 0x09) ^ Multiply(c, 0x0e) ^ Multiply(d, 0x0b);
+ 1277              		.loc 1 382 5 is_stmt 1 view .LVU402
+ 383:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][3] = Multiply(a, 0x0b) ^ Multiply(b, 0x0d) ^ Multiply(c, 0x09) ^ Multiply(d, 0x0e);
+ 1278              		.loc 1 383 5 view .LVU403
+ 383:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][3] = Multiply(a, 0x0b) ^ Multiply(b, 0x0d) ^ Multiply(c, 0x09) ^ Multiply(d, 0x0e);
+ 1279              		.loc 1 383 80 is_stmt 0 view .LVU404
+ 1280 010c 5140     		eors	r1, r1, r2
+ 1281 010e 069A     		ldr	r2, [sp, #24]
+ 1282 0110 6940     		eors	r1, r1, r5
+ 1283 0112 5140     		eors	r1, r1, r2
+ 1284 0114 4140     		eors	r1, r1, r0
+ 1285 0116 8AEA0101 		eor	r1, r10, r1
+ 1286 011a 89EA0101 		eor	r1, r9, r1
+ 1287 011e 4B40     		eors	r3, r3, r1
+ 383:.././crypto/tiny-AES128-C/aes.c ****     (*state)[i][3] = Multiply(a, 0x0b) ^ Multiply(b, 0x0d) ^ Multiply(c, 0x09) ^ Multiply(d, 0x0e);
+ 1288              		.loc 1 383 20 view .LVU405
+ 1289 0120 A370     		strb	r3, [r4, #2]
+ 384:.././crypto/tiny-AES128-C/aes.c ****   }
+ 1290              		.loc 1 384 5 is_stmt 1 view .LVU406
+ 384:.././crypto/tiny-AES128-C/aes.c ****   }
+ 1291              		.loc 1 384 80 is_stmt 0 view .LVU407
+ 1292 0122 019B     		ldr	r3, [sp, #4]
+ 1293 0124 83EA0B0B 		eor	fp, r3, fp
+ 1294 0128 039B     		ldr	r3, [sp, #12]
+ 1295 012a 83EA0B0B 		eor	fp, r3, fp
+ 1296 012e 86EA0B06 		eor	r6, r6, fp
+ 1297 0132 079B     		ldr	r3, [sp, #28]
+ 1298 0134 7540     		eors	r5, r5, r6
+ 1299 0136 5540     		eors	r5, r5, r2
+ 1300 0138 5D40     		eors	r5, r5, r3
+ 1301 013a 6840     		eors	r0, r0, r5
+ 1302 013c 009B     		ldr	r3, [sp]
+ 1303 013e 8AEA000A 		eor	r10, r10, r0
+ 1304              	.LVL109:
+ 384:.././crypto/tiny-AES128-C/aes.c ****   }
+ 1305              		.loc 1 384 80 view .LVU408
+ 1306 0142 89EA0A09 		eor	r9, r9, r10
+ 1307              	.LVL110:
+ 384:.././crypto/tiny-AES128-C/aes.c ****   }
+ 1308              		.loc 1 384 80 view .LVU409
+ 1309 0146 83EA0902 		eor	r2, r3, r9
+ 374:.././crypto/tiny-AES128-C/aes.c ****   { 
+ 1310              		.loc 1 374 3 view .LVU410
+ 1311 014a 089B     		ldr	r3, [sp, #32]
+ 384:.././crypto/tiny-AES128-C/aes.c ****   }
+ 1312              		.loc 1 384 20 view .LVU411
+ 1313 014c E270     		strb	r2, [r4, #3]
+ 374:.././crypto/tiny-AES128-C/aes.c ****   { 
+ 1314              		.loc 1 374 15 is_stmt 1 view .LVU412
+ 374:.././crypto/tiny-AES128-C/aes.c ****   { 
+ 1315              		.loc 1 374 11 view .LVU413
+ 374:.././crypto/tiny-AES128-C/aes.c ****   { 
+ 1316              		.loc 1 374 3 is_stmt 0 view .LVU414
+ 1317 014e 0434     		adds	r4, r4, #4
+ 1318 0150 A342     		cmp	r3, r4
+ 1319 0152 7FF477AF 		bne	.L59
+ 1320              	.LVL111:
+ 374:.././crypto/tiny-AES128-C/aes.c ****   { 
+ 1321              		.loc 1 374 3 view .LVU415
+ 1322              	.LBE67:
+ 1323              	.LBE66:
+ 474:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1324              		.loc 1 474 26 is_stmt 1 view .LVU416
+ 474:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1325              		.loc 1 474 31 is_stmt 0 view .LVU417
+ 1326 0156 013F     		subs	r7, r7, #1
+ 1327              	.LVL112:
+ 474:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1328              		.loc 1 474 18 is_stmt 1 view .LVU418
+ 474:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1329              		.loc 1 474 3 is_stmt 0 view .LVU419
+ 1330 0158 17F0FF07 		ands	r7, r7, #255
+ 1331              	.LVL113:
+ 474:.././crypto/tiny-AES128-C/aes.c ****   {
+ 1332              		.loc 1 474 3 view .LVU420
+ 1333 015c 7FF46AAF 		bne	.L60
+ 484:.././crypto/tiny-AES128-C/aes.c ****   InvSubBytes();
+ 1334              		.loc 1 484 3 is_stmt 1 view .LVU421
+ 1335 0160 FFF7FEFF 		bl	InvShiftRows
+ 1336              	.LVL114:
+ 485:.././crypto/tiny-AES128-C/aes.c ****   AddRoundKey(0);
+ 1337              		.loc 1 485 3 view .LVU422
+ 1338 0164 FFF7FEFF 		bl	InvSubBytes
+ 1339              	.LVL115:
+ 486:.././crypto/tiny-AES128-C/aes.c **** }
+ 1340              		.loc 1 486 3 view .LVU423
+ 1341 0168 3846     		mov	r0, r7
+ 1342              	.LBE65:
+ 1343              	.LBE64:
+ 541:.././crypto/tiny-AES128-C/aes.c **** }
+ 1344              		.loc 1 541 1 is_stmt 0 view .LVU424
+ 1345 016a 0BB0     		add	sp, sp, #44
+ 1346              	.LCFI11:
+ 1347              		.cfi_def_cfa_offset 36
+ 1348              		@ sp needed
+ 1349 016c BDE8F04F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 1350              	.LCFI12:
+ 1351              		.cfi_restore 14
+ 1352              		.cfi_restore 11
+ 1353              		.cfi_restore 10
+ 1354              		.cfi_restore 9
+ 1355              		.cfi_restore 8
+ 1356              		.cfi_restore 7
+ 1357              		.cfi_restore 6
+ 1358              		.cfi_restore 5
+ 1359              		.cfi_restore 4
+ 1360              		.cfi_def_cfa_offset 0
+ 1361              	.LVL116:
+ 1362              	.LBB69:
+ 1363              	.LBB68:
+ 486:.././crypto/tiny-AES128-C/aes.c **** }
+ 1364              		.loc 1 486 3 view .LVU425
+ 1365 0170 FFF7FEBF 		b	AddRoundKey
+ 1366              	.LVL117:
+ 1367              	.L65:
+ 1368              		.align	2
+ 1369              	.L64:
+ 1370 0174 00000000 		.word	.LANCHOR0
+ 1371              	.LBE68:
+ 1372              	.LBE69:
+ 1373              		.cfi_endproc
+ 1374              	.LFE17:
+ 1376              		.global	Rcon
+ 1377              		.global	rsbox
+ 1378              		.global	sbox
+ 1379              		.data
+ 1380              		.set	.LANCHOR1,. + 0
+ 1383              	sbox:
+ 1384 0000 637C777B 		.ascii	"c|w{\362ko\3050\001g+\376\327\253v\312\202\311}\372"
+ 1384      F26B6FC5 
+ 1384      3001672B 
+ 1384      FED7AB76 
+ 1384      CA82C97D 
+ 1385 0015 5947F0AD 		.ascii	"YG\360\255\324\242\257\234\244r\300\267\375\223&6?\367"
+ 1385      D4A2AF9C 
+ 1385      A472C0B7 
+ 1385      FD932636 
+ 1385      3FF7
+ 1386 0027 CC34A5E5 		.ascii	"\3144\245\345\361q\3301\025\004\307#\303\030\226\005"
+ 1386      F171D831 
+ 1386      1504C723 
+ 1386      C3189605 
+ 1387 0037 9A071280 		.ascii	"\232\007\022\200\342\353'\262u\011\203,\032\033nZ\240"
+ 1387      E2EB27B2 
+ 1387      7509832C 
+ 1387      1A1B6E5A 
+ 1387      A0
+ 1388 0048 523BD6B3 		.ascii	"R;\326\263)\343/\204S\321\000\355 \374\261[j\313\276"
+ 1388      29E32F84 
+ 1388      53D100ED 
+ 1388      20FCB15B 
+ 1388      6ACBBE
+ 1389 005b 394A4C58 		.ascii	"9JLX\317\320\357\252\373CM3\205E\371\002\177P<\237\250"
+ 1389      CFD0EFAA 
+ 1389      FB434D33 
+ 1389      8545F902 
+ 1389      7F503C9F 
+ 1390 0070 51A3408F 		.ascii	"Q\243@\217\222\2358\365\274\266\332!\020\377\363\322"
+ 1390      929D38F5 
+ 1390      BCB6DA21 
+ 1390      10FFF3D2 
+ 1391 0080 CD0C13EC 		.ascii	"\315\014\023\354_\227D\027\304\247~=d]\031s`\201O\334"
+ 1391      5F974417 
+ 1391      C4A77E3D 
+ 1391      645D1973 
+ 1391      60814FDC 
+ 1392 0094 222A9088 		.ascii	"\"*\220\210F\356\270\024\336^\013\333\3402:\012I\006"
+ 1392      46EEB814 
+ 1392      DE5E0BDB 
+ 1392      E0323A0A 
+ 1392      4906
+ 1393 00a6 245CC2D3 		.ascii	"$\\\302\323\254b\221\225\344y\347\3107m\215\325N\251"
+ 1393      AC629195 
+ 1393      E479E7C8 
+ 1393      376D8DD5 
+ 1393      4EA9
+ 1394 00b8 6C56F4EA 		.ascii	"lV\364\352ez\256\010\272x%.\034\246\264\306\350\335"
+ 1394      657AAE08 
+ 1394      BA78252E 
+ 1394      1CA6B4C6 
+ 1394      E8DD
+ 1395 00ca 741F4BBD 		.ascii	"t\037K\275\213\212p>\265fH\003\366\016a5W\271\206\301"
+ 1395      8B8A703E 
+ 1395      B5664803 
+ 1395      F60E6135 
+ 1395      57B986C1 
+ 1396 00de 1D9EE1F8 		.ascii	"\035\236\341\370\230\021i\331\216\224\233\036\207\351"
+ 1396      981169D9 
+ 1396      8E949B1E 
+ 1396      87E9
+ 1397 00ec CE5528DF 		.ascii	"\316U(\337\214\241\211\015\277\346BhA\231-\017\260T"
+ 1397      8CA1890D 
+ 1397      BFE64268 
+ 1397      41992D0F 
+ 1397      B054
+ 1398 00fe BB16     		.ascii	"\273\026"
+ 1401              	Rcon:
+ 1402 0100 8D010204 		.ascii	"\215\001\002\004\010\020 @\200\0336"
+ 1402      08102040 
+ 1402      801B36
+ 1405              	rsbox:
+ 1406 010b 52096AD5 		.ascii	"R\011j\32506\2458\277@\243\236\201\363\327\373|\343"
+ 1406      3036A538 
+ 1406      BF40A39E 
+ 1406      81F3D7FB 
+ 1406      7CE3
+ 1407 011d 39829B2F 		.ascii	"9\202\233/\377\2074\216CD\304\336\351\313T{\2242\246"
+ 1407      FF87348E 
+ 1407      4344C4DE 
+ 1407      E9CB547B 
+ 1407      9432A6
+ 1408 0130 C2233DEE 		.ascii	"\302#=\356L\225\013B\372\303N\010.\241f(\331$\262v["
+ 1408      4C950B42 
+ 1408      FAC34E08 
+ 1408      2EA16628 
+ 1408      D924B276 
+ 1409 0145 A2496D8B 		.ascii	"\242Im\213\321%r\370\366d\206h\230\026\324\244\\\314"
+ 1409      D12572F8 
+ 1409      F6648668 
+ 1409      9816D4A4 
+ 1409      5CCC
+ 1410 0157 5D65B692 		.ascii	"]e\266\222lpHP\375\355\271\332^\025FW\247\215\235\204"
+ 1410      6C704850 
+ 1410      FDEDB9DA 
+ 1410      5E154657 
+ 1410      A78D9D84 
+ 1411 016b 90D8AB00 		.ascii	"\220\330\253\000\214\274\323\012\367\344X\005\270\263"
+ 1411      8CBCD30A 
+ 1411      F7E45805 
+ 1411      B8B3
+ 1412 0179 4506D02C 		.ascii	"E\006\320,\036\217\312?\017\002\301\257\275\003\001"
+ 1412      1E8FCA3F 
+ 1412      0F02C1AF 
+ 1412      BD0301
+ 1413 0188 138A6B3A 		.ascii	"\023\212k:\221\021AOg\334\352\227\362\317\316\360\264"
+ 1413      9111414F 
+ 1413      67DCEA97 
+ 1413      F2CFCEF0 
+ 1413      B4
+ 1414 0199 E67396AC 		.ascii	"\346s\226\254t\"\347\2555\205\342\3717\350\034u\337"
+ 1414      7422E7AD 
+ 1414      3585E2F9 
+ 1414      37E81C75 
+ 1414      DF
+ 1415 01aa 6E47F11A 		.ascii	"nG\361\032q\035)\305\211o\267b\016\252\030\276\033\374"
+ 1415      711D29C5 
+ 1415      896FB762 
+ 1415      0EAA18BE 
+ 1415      1BFC
+ 1416 01bc 563E4BC6 		.ascii	"V>K\306\322y \232\333\300\376x\315Z\364\037\335\250"
+ 1416      D279209A 
+ 1416      DBC0FE78 
+ 1416      CD5AF41F 
+ 1416      DDA8
+ 1417 01ce 338807C7 		.ascii	"3\210\007\3071\261\022\020Y'\200\354_`Q\177\251\031"
+ 1417      31B11210 
+ 1417      592780EC 
+ 1417      5F60517F 
+ 1417      A919
+ 1418 01e0 B54A0D2D 		.ascii	"\265J\015-\345z\237\223\311\234\357\240\340;M\256*\365"
+ 1418      E57A9F93 
+ 1418      C99CEFA0 
+ 1418      E03B4DAE 
+ 1418      2AF5
+ 1419 01f2 B0C8EBBB 		.ascii	"\260\310\353\273<\203S\231a\027+\004~\272w\326&\341"
+ 1419      3C835399 
+ 1419      61172B04 
+ 1419      7EBA77D6 
+ 1419      26E1
+ 1420 0204 69146355 		.ascii	"i\024cU!\014}"
+ 1420      210C7D
+ 1421              		.bss
+ 1422              		.align	2
+ 1423              		.set	.LANCHOR0,. + 0
+ 1426              	Key:
+ 1427 0000 00000000 		.space	4
+ 1430              	RoundKey:
+ 1431 0004 00000000 		.space	176
+ 1431      00000000 
+ 1431      00000000 
+ 1431      00000000 
+ 1431      00000000 
+ 1434              	state:
+ 1435 00b4 00000000 		.space	4
+ 1436              		.text
+ 1437              	.Letext0:
+ 1438              		.file 2 "/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/arm-none-eabi/include/machine/_
+ 1439              		.file 3 "/scratch-local/ARM_GCC/gcc-arm-none-eabi-10-2020-q4-major/arm-none-eabi/include/sys/_stdi
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 aes.c
+     /tmp/ccJmooJE.s:16     .text.KeyExpansion:0000000000000000 $t
+     /tmp/ccJmooJE.s:23     .text.KeyExpansion:0000000000000000 KeyExpansion
+     /tmp/ccJmooJE.s:232    .text.KeyExpansion:00000000000000a0 $d
+     /tmp/ccJmooJE.s:239    .text.AddRoundKey:0000000000000000 $t
+     /tmp/ccJmooJE.s:245    .text.AddRoundKey:0000000000000000 AddRoundKey
+     /tmp/ccJmooJE.s:306    .text.AddRoundKey:0000000000000030 $d
+     /tmp/ccJmooJE.s:311    .text.SubBytes:0000000000000000 $t
+     /tmp/ccJmooJE.s:317    .text.SubBytes:0000000000000000 SubBytes
+     /tmp/ccJmooJE.s:388    .text.SubBytes:0000000000000028 $d
+     /tmp/ccJmooJE.s:394    .text.ShiftRows:0000000000000000 $t
+     /tmp/ccJmooJE.s:400    .text.ShiftRows:0000000000000000 ShiftRows
+     /tmp/ccJmooJE.s:480    .text.ShiftRows:0000000000000038 $d
+     /tmp/ccJmooJE.s:485    .text.xtime:0000000000000000 $t
+     /tmp/ccJmooJE.s:491    .text.xtime:0000000000000000 xtime
+     /tmp/ccJmooJE.s:513    .text.InvSubBytes:0000000000000000 $t
+     /tmp/ccJmooJE.s:519    .text.InvSubBytes:0000000000000000 InvSubBytes
+     /tmp/ccJmooJE.s:592    .text.InvSubBytes:000000000000002c $d
+     /tmp/ccJmooJE.s:598    .text.InvShiftRows:0000000000000000 $t
+     /tmp/ccJmooJE.s:604    .text.InvShiftRows:0000000000000000 InvShiftRows
+     /tmp/ccJmooJE.s:684    .text.InvShiftRows:0000000000000038 $d
+     /tmp/ccJmooJE.s:689    .text.Cipher:0000000000000000 $t
+     /tmp/ccJmooJE.s:695    .text.Cipher:0000000000000000 Cipher
+     /tmp/ccJmooJE.s:881    .text.Cipher:0000000000000094 $d
+     /tmp/ccJmooJE.s:886    .text.AES128_ECB_indp_setkey:0000000000000000 $t
+     /tmp/ccJmooJE.s:893    .text.AES128_ECB_indp_setkey:0000000000000000 AES128_ECB_indp_setkey
+     /tmp/ccJmooJE.s:912    .text.AES128_ECB_indp_setkey:0000000000000008 $d
+     /tmp/ccJmooJE.s:917    .text.AES128_ECB_indp_crypto:0000000000000000 $t
+     /tmp/ccJmooJE.s:924    .text.AES128_ECB_indp_crypto:0000000000000000 AES128_ECB_indp_crypto
+     /tmp/ccJmooJE.s:943    .text.AES128_ECB_indp_crypto:000000000000000c $d
+     /tmp/ccJmooJE.s:948    .text.AES128_ECB_encrypt:0000000000000000 $t
+     /tmp/ccJmooJE.s:955    .text.AES128_ECB_encrypt:0000000000000000 AES128_ECB_encrypt
+     /tmp/ccJmooJE.s:1028   .text.AES128_ECB_encrypt:0000000000000028 $d
+     /tmp/ccJmooJE.s:1033   .text.AES128_ECB_decrypt:0000000000000000 $t
+     /tmp/ccJmooJE.s:1040   .text.AES128_ECB_decrypt:0000000000000000 AES128_ECB_decrypt
+     /tmp/ccJmooJE.s:1370   .text.AES128_ECB_decrypt:0000000000000174 $d
+     /tmp/ccJmooJE.s:1401   .data:0000000000000100 Rcon
+     /tmp/ccJmooJE.s:1405   .data:000000000000010b rsbox
+     /tmp/ccJmooJE.s:1383   .data:0000000000000000 sbox
+     /tmp/ccJmooJE.s:1422   .bss:0000000000000000 $d
+     /tmp/ccJmooJE.s:1426   .bss:0000000000000000 Key
+     /tmp/ccJmooJE.s:1430   .bss:0000000000000004 RoundKey
+     /tmp/ccJmooJE.s:1434   .bss:00000000000000b4 state
+
+NO UNDEFINED SYMBOLS
